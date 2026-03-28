@@ -1,4 +1,4 @@
-version: '3.9'
+name: blades-crew
 
 services:
   # ─── PostgreSQL ─────────────────────────────────────────────────────────────
@@ -51,24 +51,24 @@ services:
     restart: always
 
   # ─── Backend NestJS ─────────────────────────────────────────────────────────
-  backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    container_name: blades-crew-backend
-    restart: unless-stopped
-    env_file: ./backend/.env
-    environment:
-      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/beyblade
-      MINIO_ENDPOINT: minio
-      MINIO_PORT: 9000
-    ports:
-      - "3000:3000"
-    depends_on:
-      postgres:
-        condition: service_healthy
-      minio:
-        condition: service_started
+  #backend:
+  #  build:
+  #    context: ./backend
+  #    dockerfile: Dockerfile
+  #  container_name: blades-crew-backend
+  #  restart: unless-stopped
+  #  env_file: ./backend/.env
+  #  environment:
+  #    DATABASE_URL: postgresql://postgres:postgres@postgres:5432/beyblade
+  #    MINIO_ENDPOINT: minio
+  #    MINIO_PORT: 9000
+  #  ports:
+  #    - "3000:3000"
+  #  depends_on:
+  #    postgres:
+  #      condition: service_healthy
+  #    minio:
+  #      condition: service_started
 
 volumes:
   postgres_data:
