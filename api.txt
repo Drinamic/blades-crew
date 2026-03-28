@@ -1,0 +1,40 @@
+## Struttura API
+
+| Endpoint | Metodo | Auth | Descrizione |
+|----------|--------|------|-------------|
+| `/api/auth/register` | POST | — | Registrazione |
+| `/api/auth/login` | POST | — | Login (username o email) |
+| `/api/auth/me` | GET | JWT | Profilo dal token |
+| `/api/users/me` | GET | JWT | Profilo completo |
+| `/api/users/me` | PATCH | JWT | Aggiorna avatar/fcmToken |
+| `/api/users/:id/role` | PATCH | SUPER_ADMIN | Cambia ruolo utente |
+| `/api/blades` | POST | JWT | Crea blade |
+| `/api/blades/my` | GET | JWT | Le tue blade |
+| `/api/blades/:id` | GET/PATCH/DELETE | JWT | CRUD blade |
+| `/api/rackets` | POST | JWT | Crea racket |
+| `/api/rackets/my` | GET | JWT | I tuoi racket |
+| `/api/tips` | POST | JWT | Crea tip/bit |
+| `/api/tips/my` | GET | JWT | I tuoi tip |
+| `/api/combos` | POST | JWT | Crea combo (immutabile) |
+| `/api/combos/my` | GET | JWT | Le tue combo |
+| `/api/tournaments` | POST | ADMIN | Crea torneo |
+| `/api/tournaments` | GET | JWT | Lista tornei |
+| `/api/tournaments/:id` | GET | JWT | Dettaglio torneo |
+| `/api/tournaments/:id/register` | POST | JWT | Iscrizione con combo |
+| `/api/tournaments/:id/register` | DELETE | JWT | Annulla iscrizione |
+| `/api/tournaments/:id/start` | POST | ADMIN | Avvia torneo + bracket |
+| `/api/matches/:id` | GET | JWT | Dettaglio match |
+| `/api/matches/:id/rounds` | POST | ADMIN | Sottometti round |
+
+---
+
+## Logica punteggio round
+
+| Risultato | Punti |
+|-----------|-------|
+| SPIN      | 1     |
+| OVER      | 2     |
+| BURST     | 2     |
+| EXTREME   | 3     |
+
+**Primo giocatore a raggiungere 4 punti vince il match.**

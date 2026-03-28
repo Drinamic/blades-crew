@@ -1,6 +1,7 @@
 version: '3.9'
 
 services:
+  # ─── PostgreSQL ─────────────────────────────────────────────────────────────
   postgres:
     image: postgres:15
     container_name: blades-crew-postgres
@@ -13,7 +14,13 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
+  # ─── PgAdmin ────────────────────────────────────────────────────────────────
   pgadmin:
     image: dpage/pgadmin4:7
     container_name: blades-crew-pgadmin
@@ -28,6 +35,7 @@ services:
     volumes:
       - pgadmin_data:/var/lib/pgadmin
 
+  # ─── MinIO ──────────────────────────────────────────────────────────────────
   minio:
     image: minio/minio:latest
     container_name: blades-crew-minio
@@ -36,11 +44,31 @@ services:
       MINIO_ROOT_USER: admin
       MINIO_ROOT_PASSWORD: password123
     ports:
-      - "9000:9000"   # API
-      - "9001:9001"   # Console web
+      - "9000:9000"
+      - "9001:9001"
     volumes:
       - minio_data:/data
     restart: always
+
+  # ─── Backend NestJS ─────────────────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: blades-crew-backend
+    restart: unless-stopped
+    env_file: ./backend/.env
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/beyblade
+      MINIO_ENDPOINT: minio
+      MINIO_PORT: 9000
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_started
 
 volumes:
   postgres_data:

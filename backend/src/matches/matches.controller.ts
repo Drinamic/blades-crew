@@ -1,18 +1,23 @@
 import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
 import { Role } from '@prisma/client';
 import { MatchesService } from './matches.service';
-import { SubmitRoundDto } from './dto/submit-round.dto';
 import { CreateMatchDto } from './dto/create-match.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
+import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
 
+/**
+ * Controller match.
+ * L'inserimento dei round è in RoundsController: POST /api/matches/:matchId/rounds
+ */
 @Controller('matches')
 @UseGuards(JwtAuthGuard)
 export class MatchesController {
   constructor(private readonly matchesService: MatchesService) {}
 
-  /** Crea match manualmente (solo admin — per fase knockout) */
+  /** Crea match manualmente (admin) */
   @Post()
   @UseGuards(RolesGuard)
   @Roles(Role.ADMIN, Role.SUPER_ADMIN)
@@ -20,10 +25,10 @@ export class MatchesController {
     return this.matchesService.createMatch(dto);
   }
 
-  /** Dettaglio match con tutti i round */
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.matchesService.findById(id);
+  /** Match dell'utente autenticato */
+  @Get('my')
+  findMyMatches(@CurrentUser() user: JwtPayload) {
+    return this.matchesService.findByUser(user.sub);
   }
 
   /** Lista match di un torneo */
@@ -32,15 +37,17 @@ export class MatchesController {
     return this.matchesService.findByTournament(tournamentId);
   }
 
-  /**
-   * Sottomette un round a un match (solo admin).
-   * Calcola punti, aggiorna score, chiude il match se raggiunge 4 punti
-   * e aggiorna tutte le statistiche (classifica, combo, blade, utente).
-   */
-  @Post(':id/rounds')
+  /** Dettaglio match con round */
+  @Get(':id')
+  findOne(@Param('id') id: string) {
+    return this.matchesService.findById(id);
+  }
+
+  /** Apri match manualmente — PENDING → IN_PROGRESS (admin) */
+  @Post(':id/open')
   @UseGuards(RolesGuard)
   @Roles(Role.ADMIN, Role.SUPER_ADMIN)
-  submitRound(@Param('id') matchId: string, @Body() dto: SubmitRoundDto) {
-    return this.matchesService.submitRound(matchId, dto);
+  openMatch(@Param('id') id: string) {
+    return this.matchesService.openMatch(id);
   }
 }

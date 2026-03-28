@@ -13,7 +13,7 @@ import { CreateBladeDto } from './dto/create-blade.dto';
 import { UpdateBladeDto } from './dto/update-blade.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
-import { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
+import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
 
 @Controller('blades')
 @UseGuards(JwtAuthGuard)

@@ -1,6 +1,6 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Prisma Schema — Blades Crew Tournament PWA
-// Postgres via prisma-client-js, importato come @prisma/client
+// Prisma 7 — generator: prisma-client, URL gestita da prisma.config.ts
 // ─────────────────────────────────────────────────────────────────────────────
 
 generator client {
@@ -9,7 +9,6 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 // ─── ENUMS ───────────────────────────────────────────────────────────────────
@@ -288,8 +287,9 @@ model TournamentStanding {
   userId       String
   user         User       @relation(fields: [userId], references: [id])
 
-  /// Identificatore gruppo (es. "A", "B") per tornei a gironi
-  groupId String?
+  /// Identificatore gruppo: "MAIN" per tornei senza gironi, "A"/"B"/… per gironi.
+  /// Non nullable per evitare il comportamento NULLS DISTINCT di PostgreSQL.
+  groupId String @default("MAIN")
 
   points    Int @default(0) // Punti classifica (vittoria=3, pareggio=1, sconfitta=0)
   wins      Int @default(0)

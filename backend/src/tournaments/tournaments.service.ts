@@ -2,20 +2,34 @@ import {
   Injectable,
   NotFoundException,
   BadRequestException,
-  ForbiddenException,
+  Logger,
 } from '@nestjs/common';
-import { TournamentType, TournamentStatus, MatchPhase, MatchStatus } from '@prisma/client';
+import { TournamentType, TournamentStatus, MatchStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { RoundsService } from '../rounds/rounds.service';
 import { CreateTournamentDto } from './dto/create-tournament.dto';
 import { RegisterTournamentDto } from './dto/register-tournament.dto';
 
+/** Configuratione JSON del torneo (campi opzionali per format specifici) */
+interface TournamentConfig {
+  swissRounds?: number;       // Turni Swiss (default: ceil(log2(n)))
+  topCut?: number;            // Giocatori nel knockout finale Swiss (default: 4)
+  groupSize?: number;         // Giocatori per girone (default: 4)
+  qualifiedPerGroup?: number; // Qualificati per girone (default: 2)
+  maxParticipants?: number;
+}
+
 @Injectable()
 export class TournamentsService {
-  constructor(private readonly prisma: PrismaService) {}
+  private readonly logger = new Logger(TournamentsService.name);
 
-  // ─── CRUD torneo ────────────────────────────────────────────────────────────
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly roundsService: RoundsService,
+  ) {}
 
-  /** Crea un torneo (solo admin/super_admin) */
+  // ─── CRUD ────────────────────────────────────────────────────────────────
+
   async create(createdById: string, dto: CreateTournamentDto) {
     return this.prisma.tournament.create({
       data: {
@@ -27,18 +41,16 @@ export class TournamentsService {
     });
   }
 
-  /** Lista tutti i tornei con conteggio iscritti */
   async findAll() {
     return this.prisma.tournament.findMany({
       include: {
         createdBy: { select: { id: true, username: true } },
-        _count: { select: { registrations: true } },
+        _count: { select: { registrations: true, matches: true } },
       },
       orderBy: { createdAt: 'desc' },
     });
   }
 
-  /** Dettaglio torneo con iscritti, match e classifica */
   async findById(id: string) {
     const tournament = await this.prisma.tournament.findUnique({
       where: { id },
@@ -49,24 +61,28 @@ export class TournamentsService {
             user: { select: { id: true, username: true, avatarUrl: true } },
             selectedCombos: {
               include: {
-                combo: {
-                  include: { blade: true, racket: true, tip: true },
-                },
+                combo: { include: { blade: true, racket: true, tip: true } },
               },
             },
           },
         },
         standings: {
           include: { user: { select: { id: true, username: true } } },
-          orderBy: [{ points: 'desc' }, { wins: 'desc' }],
+          orderBy: [
+            { groupId: 'asc' },
+            { points: 'desc' },
+            { wins: 'desc' },
+            { pointDiff: 'desc' },
+          ],
         },
         matches: {
           include: {
             player1: { select: { id: true, username: true } },
             player2: { select: { id: true, username: true } },
             winner: { select: { id: true, username: true } },
+            _count: { select: { rounds: true } },
           },
-          orderBy: { createdAt: 'asc' },
+          orderBy: [{ roundNumber: 'asc' }, { groupId: 'asc' }, { createdAt: 'asc' }],
         },
       },
     });
@@ -75,34 +91,43 @@ export class TournamentsService {
     return tournament;
   }
 
-  // ─── Iscrizione ─────────────────────────────────────────────────────────────
+  // ─── Iscrizione ──────────────────────────────────────────────────────────
 
   /**
-   * Iscrive un utente a un torneo selezionando le sue combo.
-   * Verifica: torneo in PENDING, utente non già iscritto, combo di proprietà dell'utente.
+   * Iscrive un utente al torneo selezionando le sue combo (max 3).
+   * Le combo vengono bloccate per tutta la durata del torneo.
    */
-  async register(tournamentId: string, userId: string, dto: RegisterTournamentDto) {
+  async register(
+    tournamentId: string,
+    userId: string,
+    dto: RegisterTournamentDto,
+  ) {
     const tournament = await this.prisma.tournament.findUnique({
       where: { id: tournamentId },
-      include: { registrations: true },
+      select: { status: true, config: true, registrations: { select: { userId: true } } },
     });
 
     if (!tournament) throw new NotFoundException(`Torneo ${tournamentId} non trovato.`);
     if (tournament.status !== TournamentStatus.PENDING) {
-      throw new BadRequestException('Le iscrizioni sono chiuse per questo torneo.');
+      throw new BadRequestException('Le iscrizioni sono chiuse: il torneo non è in PENDING.');
     }
 
-    // Verifica duplicato
+    const config = tournament.config as TournamentConfig;
+    if (config.maxParticipants) {
+      if (tournament.registrations.length >= config.maxParticipants) {
+        throw new BadRequestException('Il torneo ha raggiunto il numero massimo di partecipanti.');
+      }
+    }
+
     const alreadyRegistered = tournament.registrations.some((r) => r.userId === userId);
     if (alreadyRegistered) {
       throw new BadRequestException('Sei già iscritto a questo torneo.');
     }
 
-    // Verifica combo di proprietà dell'utente
+    // Verifica che le combo appartengano all'utente
     const combos = await this.prisma.combo.findMany({
       where: { id: { in: dto.comboIds }, userId },
     });
-
     if (combos.length !== dto.comboIds.length) {
       throw new BadRequestException(
         'Una o più combo non trovate o non di tua proprietà.',
@@ -125,11 +150,10 @@ export class TournamentsService {
     });
   }
 
-  /** Annulla iscrizione (solo se torneo ancora in PENDING) */
   async unregister(tournamentId: string, userId: string) {
     const registration = await this.prisma.tournamentRegistration.findUnique({
       where: { tournamentId_userId: { tournamentId, userId } },
-      include: { tournament: true },
+      include: { tournament: { select: { status: true } } },
     });
 
     if (!registration) throw new NotFoundException('Iscrizione non trovata.');
@@ -142,20 +166,16 @@ export class TournamentsService {
     });
   }
 
-  // ─── Generazione bracket ────────────────────────────────────────────────────
+  // ─── Avvio torneo ────────────────────────────────────────────────────────
 
   /**
-   * Avvia il torneo e genera la struttura dei match in base al format.
-   * Solo admin. Passa lo stato da PENDING ad ACTIVE.
+   * Avvia il torneo: passa da PENDING ad ACTIVE e genera la struttura dei match.
+   * La generazione del bracket dipende dal tipo di torneo.
    */
   async startTournament(tournamentId: string) {
     const tournament = await this.prisma.tournament.findUnique({
       where: { id: tournamentId },
-      include: {
-        registrations: {
-          include: { user: true },
-        },
-      },
+      include: { registrations: { select: { userId: true } } },
     });
 
     if (!tournament) throw new NotFoundException(`Torneo ${tournamentId} non trovato.`);
@@ -168,25 +188,28 @@ export class TournamentsService {
       throw new BadRequestException('Servono almeno 2 iscritti per avviare il torneo.');
     }
 
-    // Inizializza classifica per ogni partecipante
-    await this.prisma.tournamentStanding.createMany({
-      data: participants.map((userId) => ({ tournamentId, userId })),
-      skipDuplicates: true,
-    });
+    const config = tournament.config as TournamentConfig;
 
-    // Genera match in base al format
+    // Genera struttura match + standings in base al format
     switch (tournament.type) {
       case TournamentType.ROUND_ROBIN:
-        await this.generateRoundRobin(tournamentId, participants);
+        await this.setupRoundRobin(tournamentId, participants);
         break;
+
       case TournamentType.SINGLE_ELIMINATION:
-        await this.generateSingleElimination(tournamentId, participants);
+        await this.initStandings(tournamentId, participants, 'MAIN');
+        await this.roundsService.generateSingleEliminationBracket(
+          tournamentId,
+          participants,
+        );
         break;
+
       case TournamentType.GROUPS_ELIMINATION:
-        await this.generateGroupsElimination(tournamentId, participants, tournament.config as any);
+        await this.setupGroupsElimination(tournamentId, participants, config);
         break;
+
       case TournamentType.SWISS:
-        await this.generateSwissRound(tournamentId, participants, 1);
+        await this.setupSwiss(tournamentId, participants, config);
         break;
     }
 
@@ -196,64 +219,21 @@ export class TournamentsService {
     });
   }
 
-  // ─── Generatori bracket privati ─────────────────────────────────────────────
+  // ─── Setup per format ────────────────────────────────────────────────────
 
-  /**
-   * Round Robin: genera tutte le coppie possibili.
-   * Formula: n * (n-1) / 2
-   */
-  private async generateRoundRobin(tournamentId: string, playerIds: string[]) {
-    const matches: { tournamentId: string; player1Id: string; player2Id: string; phase: MatchPhase }[] = [];
+  /** Round Robin: tutti contro tutti (n*(n-1)/2 match) */
+  private async setupRoundRobin(tournamentId: string, playerIds: string[]) {
+    await this.initStandings(tournamentId, playerIds, 'MAIN');
 
+    const matchData = [];
     for (let i = 0; i < playerIds.length; i++) {
       for (let j = i + 1; j < playerIds.length; j++) {
-        matches.push({
+        matchData.push({
           tournamentId,
           player1Id: playerIds[i],
           player2Id: playerIds[j],
-          phase: MatchPhase.GROUP,
-        });
-      }
-    }
-
-    await this.prisma.match.createMany({ data: matches });
-  }
-
-  /**
-   * Eliminazione Diretta con BYE automatici se i partecipanti non sono potenza di 2.
-   * I BYE vengono assegnati ai giocatori con posizione più alta nel seeding.
-   */
-  private async generateSingleElimination(tournamentId: string, playerIds: string[]) {
-    const bracketSize = this.nextPowerOfTwo(playerIds.length);
-    const byeCount = bracketSize - playerIds.length;
-
-    // Shuffle per randomizzare il bracket
-    const shuffled = [...playerIds].sort(() => Math.random() - 0.5);
-
-    const matchData: any[] = [];
-
-    // Coppie del primo turno
-    for (let i = 0; i < bracketSize / 2; i++) {
-      const p1 = shuffled[i * 2] ?? null;
-      const p2 = shuffled[i * 2 + 1] ?? null;
-
-      if (p1 && !p2) {
-        // BYE: player1 vince automaticamente
-        matchData.push({
-          tournamentId,
-          player1Id: p1,
-          player2Id: p1, // placeholder, isBye=true
-          isBye: true,
-          status: MatchStatus.COMPLETED,
-          winnerId: p1,
-          phase: MatchPhase.ROUND_OF_16,
-        });
-      } else if (p1 && p2) {
-        matchData.push({
-          tournamentId,
-          player1Id: p1,
-          player2Id: p2,
-          phase: MatchPhase.ROUND_OF_16,
+          phase: 'GROUP',
+          groupId: null,
         });
       }
     }
@@ -261,140 +241,212 @@ export class TournamentsService {
     if (matchData.length > 0) {
       await this.prisma.match.createMany({ data: matchData });
     }
+
+    this.logger.log(
+      `Round Robin: ${matchData.length} match generati per ${playerIds.length} giocatori.`,
+    );
   }
 
   /**
    * Gironi + Eliminazione:
-   * 1. Divide i giocatori in gruppi
-   * 2. Genera round robin interno per ogni gruppo
-   * 3. La fase knockout viene generata al completamento dei gironi
+   * 1. Divide i giocatori in gruppi (randomizzati)
+   * 2. Genera round robin interno per ogni girone
+   * 3. Inizializza standings per gruppo
    */
-  private async generateGroupsElimination(
+  private async setupGroupsElimination(
     tournamentId: string,
     playerIds: string[],
-    config: { groupSize?: number; qualifiedPerGroup?: number },
+    config: TournamentConfig,
   ) {
     const groupSize = config.groupSize ?? 4;
     const shuffled = [...playerIds].sort(() => Math.random() - 0.5);
-    const groups: string[][] = [];
+
+    const groups: { id: string; players: string[] }[] = [];
 
     for (let i = 0; i < shuffled.length; i += groupSize) {
-      groups.push(shuffled.slice(i, i + groupSize));
+      groups.push({
+        id: String.fromCharCode(65 + groups.length), // A, B, C...
+        players: shuffled.slice(i, i + groupSize),
+      });
     }
 
     const matchData: any[] = [];
 
-    groups.forEach((group, groupIndex) => {
-      const groupId = String.fromCharCode(65 + groupIndex); // A, B, C...
+    for (const group of groups) {
+      // Standings per il girone
+      await this.initStandings(tournamentId, group.players, group.id);
 
-      // Round robin interno al girone
-      for (let i = 0; i < group.length; i++) {
-        for (let j = i + 1; j < group.length; j++) {
+      // Round robin interno
+      for (let i = 0; i < group.players.length; i++) {
+        for (let j = i + 1; j < group.players.length; j++) {
           matchData.push({
             tournamentId,
-            player1Id: group[i],
-            player2Id: group[j],
-            phase: MatchPhase.GROUP,
-            groupId,
+            player1Id: group.players[i],
+            player2Id: group.players[j],
+            phase: 'GROUP',
+            groupId: group.id,
           });
         }
       }
-    });
+    }
 
     if (matchData.length > 0) {
       await this.prisma.match.createMany({ data: matchData });
     }
 
-    // Inizializza standings per gruppo
-    const standingsData: any[] = [];
-    groups.forEach((group, groupIndex) => {
-      const groupId = String.fromCharCode(65 + groupIndex);
-      group.forEach((userId) => {
-        standingsData.push({ tournamentId, userId, groupId });
-      });
-    });
-
-    await this.prisma.tournamentStanding.createMany({
-      data: standingsData,
-      skipDuplicates: true,
-    });
+    this.logger.log(
+      `Gironi: ${groups.length} gironi, ${matchData.length} match di fase a gironi generati.`,
+    );
   }
 
   /**
-   * Genera il turno Swiss corrente.
-   * Turno 1: random pairing. Turni successivi: pairing per classifica (1 vs 2, 3 vs 4...).
-   * Chiamato anche dopo ogni turno completato per generare il successivo.
+   * Swiss System:
+   * 1. Inizializza standings globali
+   * 2. Genera il primo turno Swiss (random)
    */
-  async generateSwissRound(
+  private async setupSwiss(
     tournamentId: string,
     playerIds: string[],
-    roundNumber: number,
+    config: TournamentConfig,
   ) {
-    let orderedPlayers: string[];
+    // swissRounds default: ceil(log2(n)) — garantisce standings differenziati
+    const defaultRounds = Math.ceil(Math.log2(playerIds.length));
+    const swissRounds = config.swissRounds ?? defaultRounds;
 
-    if (roundNumber === 1) {
-      // Primo turno: random
-      orderedPlayers = [...playerIds].sort(() => Math.random() - 0.5);
-    } else {
-      // Turni successivi: pairing per classifica
-      const standings = await this.prisma.tournamentStanding.findMany({
-        where: { tournamentId },
-        orderBy: [{ points: 'desc' }, { wins: 'desc' }],
+    // Salva il numero di turni nella config se non già presente
+    if (!config.swissRounds) {
+      const tournament = await this.prisma.tournament.findUnique({
+        where: { id: tournamentId },
+        select: { config: true },
       });
-      orderedPlayers = standings.map((s) => s.userId);
+      const existingConfig = (tournament?.config ?? {}) as TournamentConfig;
+      await this.prisma.tournament.update({
+        where: { id: tournamentId },
+        data: { config: { ...existingConfig, swissRounds } },
+      });
     }
 
-    const matchData: any[] = [];
-    const paired = new Set<string>();
+    await this.initStandings(tournamentId, playerIds, 'MAIN');
+    await this.roundsService.generateSwissRound(tournamentId, playerIds, 1);
 
-    for (let i = 0; i < orderedPlayers.length; i++) {
-      const p1 = orderedPlayers[i];
-      if (paired.has(p1)) continue;
-
-      // Cerca il prossimo avversario non ancora abbinato
-      for (let j = i + 1; j < orderedPlayers.length; j++) {
-        const p2 = orderedPlayers[j];
-        if (paired.has(p2)) continue;
-
-        // TODO (fase avanzata): evitare rematch — verificare match precedenti
-        matchData.push({
-          tournamentId,
-          player1Id: p1,
-          player2Id: p2,
-          phase: MatchPhase.SWISS,
-          roundNumber,
-        });
-        paired.add(p1);
-        paired.add(p2);
-        break;
-      }
-
-      // BYE se rimasto senza avversario (numero dispari)
-      if (!paired.has(p1)) {
-        matchData.push({
-          tournamentId,
-          player1Id: p1,
-          player2Id: p1, // placeholder
-          isBye: true,
-          status: MatchStatus.COMPLETED,
-          winnerId: p1,
-          phase: MatchPhase.SWISS,
-          roundNumber,
-        });
-        paired.add(p1);
-      }
-    }
-
-    if (matchData.length > 0) {
-      await this.prisma.match.createMany({ data: matchData });
-    }
+    this.logger.log(
+      `Swiss: ${swissRounds} turni pianificati. Turno 1 generato per ${playerIds.length} giocatori.`,
+    );
   }
 
-  // ─── Utilities ──────────────────────────────────────────────────────────────
+  // ─── Admin: avanzamento manuale fase ─────────────────────────────────────
 
-  private nextPowerOfTwo(n: number): number {
-    let power = 1;
-    while (power < n) power *= 2;
-    return power;
+  /**
+   * Endpoint admin per forzare il passaggio Gironi → Knockout.
+   * Utile se il sistema automatico non si è attivato.
+   */
+  async forceGroupsToKnockout(tournamentId: string) {
+    const tournament = await this.prisma.tournament.findUnique({
+      where: { id: tournamentId },
+      select: { type: true, status: true },
+    });
+
+    if (!tournament) throw new NotFoundException(`Torneo ${tournamentId} non trovato.`);
+    if (tournament.type !== TournamentType.GROUPS_ELIMINATION) {
+      throw new BadRequestException('Questo endpoint è disponibile solo per tornei GROUPS_ELIMINATION.');
+    }
+    if (tournament.status !== TournamentStatus.ACTIVE) {
+      throw new BadRequestException('Il torneo deve essere ACTIVE.');
+    }
+
+    await this.roundsService.generateKnockoutFromGroups(tournamentId);
+    return { message: 'Fase knockout generata dai gironi.' };
+  }
+
+  /**
+   * Endpoint admin per avanzare manualmente al turno Swiss successivo.
+   * Utile se il sistema automatico non si è attivato.
+   */
+  async forceNextSwissRound(tournamentId: string) {
+    const tournament = await this.prisma.tournament.findUnique({
+      where: { id: tournamentId },
+      select: { type: true, status: true, config: true },
+    });
+
+    if (!tournament) throw new NotFoundException(`Torneo ${tournamentId} non trovato.`);
+    if (tournament.type !== TournamentType.SWISS) {
+      throw new BadRequestException('Questo endpoint è disponibile solo per tornei SWISS.');
+    }
+
+    const config = tournament.config as TournamentConfig;
+    const swissRounds = config.swissRounds ?? 4;
+
+    // Trova il turno corrente (massimo roundNumber dei match Swiss)
+    const lastRound = await this.prisma.match.aggregate({
+      where: { tournamentId, phase: 'SWISS' },
+      _max: { roundNumber: true },
+    });
+
+    const currentRound = lastRound._max.roundNumber ?? 0;
+
+    if (currentRound >= swissRounds) {
+      throw new BadRequestException(
+        `Tutti i ${swissRounds} turni Swiss sono già stati generati.`,
+      );
+    }
+
+    const participants = await this.roundsService['getSwissActiveParticipants'](tournamentId);
+    await this.roundsService.generateSwissRound(
+      tournamentId,
+      participants,
+      currentRound + 1,
+    );
+
+    return { message: `Turno Swiss ${currentRound + 1} generato.`, roundNumber: currentRound + 1 };
+  }
+
+  /**
+   * Endpoint admin per generare il top-cut knockout dalla classifica Swiss.
+   */
+  async forceSwissTopCut(tournamentId: string) {
+    const tournament = await this.prisma.tournament.findUnique({
+      where: { id: tournamentId },
+      select: { type: true, status: true, config: true },
+    });
+
+    if (!tournament) throw new NotFoundException(`Torneo ${tournamentId} non trovato.`);
+    if (tournament.type !== TournamentType.SWISS) {
+      throw new BadRequestException('Questo endpoint è disponibile solo per tornei SWISS.');
+    }
+
+    const config = tournament.config as TournamentConfig;
+    const topCut = config.topCut ?? 4;
+
+    await this.roundsService.generateSwissTopCut(tournamentId, topCut);
+    return { message: `Top-${topCut} knockout generato.` };
+  }
+
+  // ─── Classifica ──────────────────────────────────────────────────────────
+
+  /** Classifica torneo con dettaglio per gruppo (se applicabile) */
+  async getStandings(tournamentId: string) {
+    return this.prisma.tournamentStanding.findMany({
+      where: { tournamentId },
+      include: { user: { select: { id: true, username: true, avatarUrl: true } } },
+      orderBy: [
+        { groupId: 'asc' },
+        { points: 'desc' },
+        { wins: 'desc' },
+        { pointDiff: 'desc' },
+      ],
+    });
+  }
+
+  // ─── Helpers privati ──────────────────────────────────────────────────────
+
+  private async initStandings(
+    tournamentId: string,
+    playerIds: string[],
+    groupId: string,
+  ) {
+    await this.prisma.tournamentStanding.createMany({
+      data: playerIds.map((userId) => ({ tournamentId, userId, groupId })),
+      skipDuplicates: true,
+    });
   }
 }

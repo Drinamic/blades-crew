@@ -8,27 +8,33 @@ import { BladesModule } from './blades/blades.module';
 import { RacketsModule } from './rackets/rackets.module';
 import { TipsModule } from './tips/tips.module';
 import { CombosModule } from './combos/combos.module';
-import { TournamentsModule } from './tournaments/tournaments.module';
+import { RoundsModule } from './rounds/rounds.module';
 import { MatchesModule } from './matches/matches.module';
+import { TournamentsModule } from './tournaments/tournaments.module';
 
 @Module({
   imports: [
-    // Configurazione globale da .env
+    // Configurazione globale da .env (isGlobal → disponibile ovunque senza import)
     ConfigModule.forRoot({ isGlobal: true }),
 
-    // Database e storage globali
-    PrismaModule,
-    StorageModule,
+    // Infrastruttura globale
+    PrismaModule,   // @Global → PrismaService disponibile in tutti i moduli
+    StorageModule,  // @Global → StorageService (MinIO) disponibile ovunque
 
-    // Dominio applicativo
+    // Dominio: autenticazione e utenti
     AuthModule,
     UsersModule,
+
+    // Dominio: inventario
     BladesModule,
     RacketsModule,
     TipsModule,
     CombosModule,
-    TournamentsModule,
+
+    // Dominio: tornei (ordine importante: RoundsModule prima di TournamentsModule)
+    RoundsModule,
     MatchesModule,
+    TournamentsModule,
   ],
 })
 export class AppModule {}

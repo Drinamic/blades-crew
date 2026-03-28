@@ -3,7 +3,7 @@ import { RacketsService } from './rackets.service';
 import { CreateRacketDto } from './dto/create-racket.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
-import { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
+import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
 
 @Controller('rackets')
 @UseGuards(JwtAuthGuard)
