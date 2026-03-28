@@ -4,7 +4,7 @@ import {
   BadRequestException,
   Logger,
 } from '@nestjs/common';
-import { TournamentType, TournamentStatus, MatchStatus } from '@prisma/client';
+import { TournamentType, TournamentStatus, MatchStatus, MatchPhase } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { RoundsService } from '../rounds/rounds.service';
 import { CreateTournamentDto } from './dto/create-tournament.dto';
@@ -35,7 +35,7 @@ export class TournamentsService {
       data: {
         name: dto.name,
         type: dto.type,
-        config: dto.config ?? {},
+        config: (dto.config ?? {}) as object,
         createdById,
       },
     });
@@ -225,15 +225,19 @@ export class TournamentsService {
   private async setupRoundRobin(tournamentId: string, playerIds: string[]) {
     await this.initStandings(tournamentId, playerIds, 'MAIN');
 
-    const matchData = [];
+    const matchData: {
+      tournamentId: string;
+      player1Id: string;
+      player2Id: string;
+      phase: MatchPhase;
+    }[] = [];
     for (let i = 0; i < playerIds.length; i++) {
       for (let j = i + 1; j < playerIds.length; j++) {
         matchData.push({
           tournamentId,
           player1Id: playerIds[i],
           player2Id: playerIds[j],
-          phase: 'GROUP',
-          groupId: null,
+          phase: MatchPhase.GROUP,
         });
       }
     }
@@ -390,7 +394,7 @@ export class TournamentsService {
       );
     }
 
-    const participants = await this.roundsService['getSwissActiveParticipants'](tournamentId);
+    const participants = await this.roundsService.getSwissActiveParticipants(tournamentId);
     await this.roundsService.generateSwissRound(
       tournamentId,
       participants,

@@ -760,7 +760,7 @@ export class RoundsService {
     });
   }
 
-  private async getSwissActiveParticipants(tournamentId: string): Promise<string[]> {
+  async getSwissActiveParticipants(tournamentId: string): Promise<string[]> {
     const standings = await this.prisma.tournamentStanding.findMany({
       where: { tournamentId, groupId: 'MAIN' },
       select: { userId: true },
