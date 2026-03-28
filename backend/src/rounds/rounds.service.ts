@@ -9,6 +9,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { SubmitRoundDto } from './dto/submit-round.dto';
 import { BadgeEngineService, MatchBadgeContext } from '../badges/badge-engine.service';
 import { MissionEngineService } from '../missions/mission-engine.service';
+import { GatewayService } from '../gateway/gateway.service';
 import type { MatchMissionContext } from '../missions/interfaces/mission-condition.interface';
 
 // ─── Costanti punteggio ──────────────────────────────────────────────────────
@@ -57,6 +58,7 @@ export class RoundsService {
     private readonly prisma: PrismaService,
     private readonly badgeEngine: BadgeEngineService,
     private readonly missionEngine: MissionEngineService,
+    private readonly gatewayService: GatewayService,
   ) {}
 
   // ─── Query ────────────────────────────────────────────────────────────────
@@ -105,9 +107,10 @@ export class RoundsService {
     const isPlayer1Winner = winnerId === match.player1Id;
 
     // ── Transazione atomica ──────────────────────────────────────────────────
+    let createdRoundId = '';
     await this.prisma.$transaction(async (tx) => {
       // 1. Crea il round
-      await tx.round.create({
+      const createdRound = await tx.round.create({
         data: {
           matchId,
           roundNumber,
@@ -118,6 +121,7 @@ export class RoundsService {
           winnerId,
         },
       });
+      createdRoundId = createdRound.id;
 
       // 2. Calcola nuovi score
       const newP1Score =
@@ -166,39 +170,63 @@ export class RoundsService {
       }
     });
 
-    // 6. Verifica avanzamento fase (fuori transazione per evitare lock)
+    // 6. Operazioni post-transazione (fuori lock per evitare deadlock)
     const updatedMatch = await this.prisma.match.findUnique({
       where: { id: matchId },
       include: { rounds: { select: { result: true, winnerId: true } } },
     });
 
-    if (updatedMatch?.status === MatchStatus.COMPLETED && updatedMatch.winnerId) {
+    const matchCompleted =
+      updatedMatch?.status === MatchStatus.COMPLETED && !!updatedMatch.winnerId;
+
+    // 6a. Emissione eventi WebSocket (best-effort, non blocca la risposta)
+    this.gatewayService
+      .emitRoundAdded(match.tournamentId, matchId, createdRoundId, matchCompleted)
+      .catch((err) =>
+        this.logger.warn(`WS emitRoundAdded fallito per match ${matchId}: ${err}`),
+      );
+
+    if (matchCompleted && updatedMatch!.winnerId) {
       const loserId =
-        updatedMatch.winnerId === match.player1Id
+        updatedMatch!.winnerId === match.player1Id
           ? match.player2Id
           : match.player1Id;
 
-      // 6a. Controlla avanzamento fase torneo
+      // 6b. Emette match:completed via WebSocket
+      this.gatewayService
+        .emitMatchCompleted(match.tournamentId, matchId)
+        .catch((err) =>
+          this.logger.warn(`WS emitMatchCompleted fallito per match ${matchId}: ${err}`),
+        );
+
+      // 6c. Emette standings aggiornate via WebSocket
+      this.gatewayService
+        .emitStandingsUpdated(match.tournamentId)
+        .catch((err) =>
+          this.logger.warn(`WS emitStandingsUpdated fallito per torneo ${match.tournamentId}: ${err}`),
+        );
+
+      // 6d. Controlla avanzamento fase torneo
       await this.checkPhaseAdvancement(match.tournamentId, match);
 
-      // 6b. Controlla e assegna badge (best-effort, non blocca la risposta)
+      // 6e. Badge (best-effort)
       const badgeCtx: MatchBadgeContext = {
-        winnerId: updatedMatch.winnerId,
+        winnerId: updatedMatch!.winnerId,
         loserId,
         tournamentId: match.tournamentId,
-        rounds: updatedMatch.rounds,
+        rounds: updatedMatch!.rounds,
       };
       this.badgeEngine.checkAfterMatch(badgeCtx).catch((err) =>
         this.logger.warn(`Badge check fallito per match ${matchId}: ${err}`),
       );
 
-      // 6c. Aggiorna progresso missioni (best-effort)
+      // 6f. Missioni (best-effort)
       const missionCtx: MatchMissionContext = {
         matchId,
         tournamentId: match.tournamentId,
-        winnerId: updatedMatch.winnerId,
+        winnerId: updatedMatch!.winnerId,
         loserId,
-        rounds: updatedMatch.rounds,
+        rounds: updatedMatch!.rounds,
       };
       this.missionEngine.updateAfterMatch(missionCtx).catch((err) =>
         this.logger.warn(`Mission update fallito per match ${matchId}: ${err}`),
@@ -444,6 +472,13 @@ export class RoundsService {
     );
 
     await this.generateKnockoutFromGroups(tournamentId);
+
+    // Notifica WebSocket: fase avanzata gironi → knockout
+    this.gatewayService
+      .emitPhaseAdvanced(tournamentId, 'GROUPS_TO_KNOCKOUT')
+      .catch((err) =>
+        this.logger.warn(`WS emitPhaseAdvanced fallito: ${err}`),
+      );
   }
 
   /**
@@ -483,6 +518,13 @@ export class RoundsService {
 
       const participants = await this.getSwissActiveParticipants(tournamentId);
       await this.generateSwissRound(tournamentId, participants, currentRound + 1);
+
+      // Notifica WebSocket: nuovo turno Swiss generato
+      this.gatewayService
+        .emitPhaseAdvanced(tournamentId, 'SWISS_NEXT_ROUND', currentRound + 1)
+        .catch((err) =>
+          this.logger.warn(`WS emitPhaseAdvanced Swiss fallito: ${err}`),
+        );
     } else {
       // Tutti i turni Swiss finiti → genera top cut knockout
       // Controlla che non sia già stato generato
@@ -500,6 +542,13 @@ export class RoundsService {
       );
 
       await this.generateSwissTopCut(tournamentId, topCut);
+
+      // Notifica WebSocket: top-cut knockout generato
+      this.gatewayService
+        .emitPhaseAdvanced(tournamentId, 'SWISS_TOP_CUT')
+        .catch((err) =>
+          this.logger.warn(`WS emitPhaseAdvanced Swiss top-cut fallito: ${err}`),
+        );
     }
   }
 
@@ -541,13 +590,20 @@ export class RoundsService {
 
     this.logger.log(`Torneo ${tournamentId} completato.`);
 
-    // Trigger badge/mission a fine torneo (best-effort)
+    // Trigger badge/mission/ws a fine torneo (best-effort)
     if (topStanding) {
       const registrations = await this.prisma.tournamentRegistration.findMany({
         where: { tournamentId },
         select: { userId: true },
       });
       const participantIds = registrations.map((r) => r.userId);
+
+      // Evento WebSocket: torneo completato
+      this.gatewayService
+        .emitTournamentCompleted(tournamentId, topStanding.userId)
+        .catch((err) =>
+          this.logger.warn(`WS emitTournamentCompleted fallito: ${err}`),
+        );
 
       this.badgeEngine
         .checkAfterTournament(tournamentId, topStanding.userId)

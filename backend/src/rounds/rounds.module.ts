@@ -4,6 +4,7 @@ import { RoundsController } from './rounds.controller';
 import { AuthModule } from '../auth/auth.module';
 import { BadgesModule } from '../badges/badges.module';
 import { MissionsModule } from '../missions/missions.module';
+import { GatewayModule } from '../gateway/gateway.module';
 
 /**
  * RoundsModule gestisce l'unità base del gioco: il round.
@@ -16,7 +17,7 @@ import { MissionsModule } from '../missions/missions.module';
  * - Chiama MissionEngineService per aggiornamento progresso missioni
  */
 @Module({
-  imports: [AuthModule, BadgesModule, MissionsModule],
+  imports: [AuthModule, BadgesModule, MissionsModule, GatewayModule],
   controllers: [RoundsController],
   providers: [RoundsService],
   exports: [RoundsService],
