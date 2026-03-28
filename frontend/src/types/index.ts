@@ -201,3 +201,45 @@ export interface PaginatedResponse<T> {
   page: number;
   limit: number;
 }
+
+// --- Badges ---
+export interface AppBadge {
+  id: string;
+  name: string;
+  description: string;
+  icon: string;
+  condition: string;
+  unlockedAt?: string; // present when user has unlocked it
+}
+
+export interface UserBadge {
+  badge: AppBadge;
+  unlockedAt: string;
+}
+
+// --- Missions ---
+export type MissionStatus = 'active' | 'completed' | 'expired';
+
+export interface Mission {
+  id: string;
+  title: string;
+  description: string;
+  icon?: string;
+  targetValue: number;
+  currentValue?: number; // user progress
+  status?: MissionStatus;
+  reward?: string;
+  expiresAt?: string;
+}
+
+// --- Notifications ---
+export type NotificationType = 'challenge' | 'result' | 'badge' | 'mission' | 'info';
+
+export interface AppNotification {
+  id: string;
+  type: NotificationType;
+  title: string;
+  message: string;
+  createdAt: string;
+  read: boolean;
+}
