@@ -2,9 +2,11 @@ import {
   Injectable,
   NotFoundException,
   BadRequestException,
+  Logger,
 } from '@nestjs/common';
 import { MatchStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { GatewayService } from '../gateway/gateway.service';
 import { CreateMatchDto } from './dto/create-match.dto';
 
 /**
@@ -13,7 +15,12 @@ import { CreateMatchDto } from './dto/create-match.dto';
  */
 @Injectable()
 export class MatchesService {
-  constructor(private readonly prisma: PrismaService) {}
+  private readonly logger = new Logger(MatchesService.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly gatewayService: GatewayService,
+  ) {}
 
   /**
    * Crea un match manualmente (admin) per bracket knockout generati a mano
@@ -106,9 +113,18 @@ export class MatchesService {
     if (match.status !== MatchStatus.PENDING) {
       throw new BadRequestException('Il match non è in stato PENDING.');
     }
-    return this.prisma.match.update({
+    const updated = await this.prisma.match.update({
       where: { id },
       data: { status: MatchStatus.IN_PROGRESS },
     });
+
+    // Notifica WebSocket: match aperto
+    this.gatewayService
+      .emitMatchOpened(updated.tournamentId, updated.id)
+      .catch((err) =>
+        this.logger.warn(`WS emitMatchOpened fallito per match ${id}: ${err}`),
+      );
+
+    return updated;
   }
 }
