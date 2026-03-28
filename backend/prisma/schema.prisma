@@ -1,13 +1,416 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
+// ─────────────────────────────────────────────────────────────────────────────
+// Prisma Schema — Blades Crew Tournament PWA
+// Postgres via prisma-client-js, importato come @prisma/client
+// ─────────────────────────────────────────────────────────────────────────────
 
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
   provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── ENUMS ───────────────────────────────────────────────────────────────────
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  USER
+}
+
+/// Tipologia blade (influenza strategia di gioco)
+enum BladeType {
+  ATTACK
+  DEFENSE
+  STAMINA
+  BALANCE
+}
+
+/// Tipologia racket e tip (disc e bit)
+enum EquipmentType {
+  ATTACK
+  DEFENSE
+  STAMINA
+  BALANCE
+  EXTREME
+}
+
+enum TournamentType {
+  ROUND_ROBIN         // Tutti contro tutti
+  SINGLE_ELIMINATION  // Eliminazione diretta (bracket)
+  GROUPS_ELIMINATION  // Gironi + eliminazione diretta
+  SWISS               // Swiss system + top cut
+}
+
+enum TournamentStatus {
+  PENDING
+  ACTIVE
+  COMPLETED
+}
+
+/// Fase bracket (usata per SINGLE_ELIMINATION e fase finale dei GROUPS_ELIMINATION/SWISS)
+enum MatchPhase {
+  GROUP
+  SWISS
+  ROUND_OF_16
+  QUARTERFINAL
+  SEMIFINAL
+  FINAL
+}
+
+enum MatchStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+}
+
+/// Tipo di risultato di un singolo round.
+/// Punteggi: SPIN=1, OVER=2, BURST=2, EXTREME=3
+enum RoundResult {
+  SPIN    // Avversario si ferma normalmente
+  OVER    // Avversario esce dalla tasca laterale
+  BURST   // Avversario si smonta
+  EXTREME // Avversario tocca la zona extreme finish
+}
+
+enum MissionType {
+  DAILY
+  WEEKLY
+  TOURNAMENT
+}
+
+// ─── MODELLI ─────────────────────────────────────────────────────────────────
+
+/// Utente dell'applicazione. Può avere ruolo USER, ADMIN o SUPER_ADMIN.
+model User {
+  id           String  @id @default(uuid())
+  username     String  @unique
+  email        String  @unique
+  passwordHash String
+  role         Role    @default(USER)
+  avatarUrl    String?
+
+  /// Token per notifiche push Firebase Cloud Messaging (implementazione futura)
+  fcmToken String?
+
+  // ── Statistiche globali (aggiornate a fine match, non per round) ──────────
+  totalWins      Int @default(0)
+  totalLosses    Int @default(0)
+  tournamentsWon Int @default(0)
+
+  // ── Inventario ────────────────────────────────────────────────────────────
+  blades  Blade[]
+  rackets Racket[]
+  tips    Tip[]
+  combos  Combo[]
+
+  // ── Tornei ────────────────────────────────────────────────────────────────
+  registrations      TournamentRegistration[]
+  createdTournaments Tournament[]
+  standings          TournamentStanding[]
+
+  // ── Match & Round ─────────────────────────────────────────────────────────
+  matchesAsPlayer1 Match[] @relation("MatchPlayer1")
+  matchesAsPlayer2 Match[] @relation("MatchPlayer2")
+  wonMatches       Match[] @relation("MatchWinner")
+  wonRounds        Round[]
+
+  // ── Badge (implementazione futura) ────────────────────────────────────────
+  badges UserBadge[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+/// Blade posseduta da un utente, con attributi fisici e statistiche di performance.
+model Blade {
+  id          String    @id @default(uuid())
+  name        String
+  type        BladeType
+  description String?
+  imageUrl    String? // URL MinIO (bucket: blades)
+
+  // ── Attributi fisici (scala 0–10) ─────────────────────────────────────────
+  weight  Float @default(0)
+  balance Float @default(0)
+  stamina Float @default(0)
+  power   Float @default(0)
+  burst   Float @default(0)
+
+  // ── Statistiche di performance (aggiornate a fine match) ─────────────────
+  totalWins   Int @default(0)
+  totalLosses Int @default(0)
+  totalUsage  Int @default(0)
+
+  ownerId String
+  owner   User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  combos Combo[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("blades")
+}
+
+/// Racket (disco) posseduto da un utente. Oggetto semplice senza statistiche proprie.
+model Racket {
+  id       String        @id @default(uuid())
+  name     String
+  type     EquipmentType
+  imageUrl String? // URL MinIO (bucket: rackets)
+
+  ownerId String
+  owner   User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  combos Combo[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("rackets")
+}
+
+/// Tip/Bit posseduto da un utente. Oggetto semplice senza statistiche proprie.
+model Tip {
+  id       String        @id @default(uuid())
+  name     String
+  type     EquipmentType
+  imageUrl String? // URL MinIO (bucket: bits)
+
+  ownerId String
+  owner   User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  combos Combo[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("tips")
+}
+
+/// Combo: associazione IMMUTABILE blade+racket+tip di un utente.
+/// Creata dall'utente e bloccata. Portata ai tornei in fase di iscrizione.
+model Combo {
+  id String @id @default(uuid())
+
+  bladeId  String
+  blade    Blade  @relation(fields: [bladeId], references: [id])
+  racketId String
+  racket   Racket @relation(fields: [racketId], references: [id])
+  tipId    String
+  tip      Tip    @relation(fields: [tipId], references: [id])
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // ── Statistiche (aggiornate a fine match) ─────────────────────────────────
+  totalWins   Int @default(0)
+  totalLosses Int @default(0)
+  totalUsage  Int @default(0)
+
+  registrationCombos TournamentRegistrationCombo[]
+  roundsAsCombo1     Round[]                       @relation("RoundCombo1")
+  roundsAsCombo2     Round[]                       @relation("RoundCombo2")
+
+  createdAt DateTime @default(now())
+  // Nessun updatedAt: le combo sono immutabili
+
+  @@map("combos")
+}
+
+/// Torneo. Supporta 4 format: Round Robin, Eliminazione Diretta, Gironi+Elim, Swiss.
+model Tournament {
+  id     String           @id @default(uuid())
+  name   String
+  type   TournamentType
+  status TournamentStatus @default(PENDING)
+
+  /// Configurazione flessibile JSON per parametri specifici del format:
+  /// - swiss: { swissRounds: number, topCut: number }
+  /// - groups: { groupSize: number, qualifiedPerGroup: number }
+  /// - general: { maxParticipants: number }
+  config Json @default("{}")
+
+  createdById String
+  createdBy   User   @relation(fields: [createdById], references: [id])
+
+  registrations TournamentRegistration[]
+  matches       Match[]
+  standings     TournamentStanding[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("tournaments")
+}
+
+/// Iscrizione di un utente a un torneo.
+/// Le combo selezionate qui sono bloccate per l'intera durata del torneo.
+model TournamentRegistration {
+  id           String     @id @default(uuid())
+  tournamentId String
+  tournament   Tournament @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User       @relation(fields: [userId], references: [id])
+
+  /// Fino a 3 combo selezionate dall'utente all'iscrizione (non modificabili dopo)
+  selectedCombos TournamentRegistrationCombo[]
+
+  createdAt DateTime @default(now())
+
+  @@unique([tournamentId, userId])
+  @@map("tournament_registrations")
+}
+
+/// Tabella pivot: combo scelta per una specifica iscrizione a torneo.
+model TournamentRegistrationCombo {
+  id             String                 @id @default(uuid())
+  registrationId String
+  registration   TournamentRegistration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+  comboId        String
+  combo          Combo                  @relation(fields: [comboId], references: [id])
+
+  @@unique([registrationId, comboId])
+  @@map("tournament_registration_combos")
+}
+
+/// Classifica di un utente all'interno di un torneo (o di un girone).
+/// Aggiornata SOLO a fine match, mai per singolo round.
+model TournamentStanding {
+  id           String     @id @default(uuid())
+  tournamentId String
+  tournament   Tournament @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User       @relation(fields: [userId], references: [id])
+
+  /// Identificatore gruppo (es. "A", "B") per tornei a gironi
+  groupId String?
+
+  points    Int @default(0) // Punti classifica (vittoria=3, pareggio=1, sconfitta=0)
+  wins      Int @default(0)
+  losses    Int @default(0)
+  pointDiff Int @default(0) // Differenza punti round cumulativa
+
+  @@unique([tournamentId, userId, groupId])
+  @@map("tournament_standings")
+}
+
+/// Match tra due giocatori all'interno di un torneo.
+/// Vince il primo che accumula 4 punti round.
+model Match {
+  id           String     @id @default(uuid())
+  tournamentId String
+  tournament   Tournament @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+
+  player1Id String
+  player1   User   @relation("MatchPlayer1", fields: [player1Id], references: [id])
+  player2Id String
+  player2   User   @relation("MatchPlayer2", fields: [player2Id], references: [id])
+
+  /// true se player2 è un BYE (vittoria automatica per player1)
+  isBye Boolean @default(false)
+
+  status   MatchStatus @default(PENDING)
+  winnerId String?
+  winner   User?       @relation("MatchWinner", fields: [winnerId], references: [id])
+
+  /// Punteggi cumulativi round (primo a 4 vince il match)
+  player1Score Int @default(0)
+  player2Score Int @default(0)
+
+  /// Metadati bracket
+  phase       MatchPhase?
+  roundNumber Int? // Per Swiss: numero del turno Swiss (1, 2, 3…)
+  groupId     String? // Per gironi: identificatore gruppo
+
+  rounds Round[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("matches")
+}
+
+/// Round: singola manche di un match. Inserita dall'admin.
+/// Punteggio: SPIN=1, OVER=2, BURST=2, EXTREME=3
+model Round {
+  id      String @id @default(uuid())
+  matchId String
+  match   Match  @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  roundNumber Int
+
+  /// Combo usata dal player1 in questo round (deve essere tra le sue combo registrate)
+  combo1Id String
+  combo1   Combo  @relation("RoundCombo1", fields: [combo1Id], references: [id])
+
+  /// Combo usata dal player2 in questo round
+  combo2Id String
+  combo2   Combo  @relation("RoundCombo2", fields: [combo2Id], references: [id])
+
+  result RoundResult
+
+  /// Punti assegnati al vincitore (calcolati automaticamente dal risultato)
+  points Int
+
+  winnerId String?
+  winner   User?   @relation(fields: [winnerId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@map("rounds")
+}
+
+// ─── BADGE & MISSIONI (struttura preparata per implementazione futura) ────────
+
+/// Badge sbloccabili basati su condizioni (vittorie, tornei, ecc.)
+model Badge {
+  id          String  @id @default(uuid())
+  name        String  @unique
+  description String
+  imageUrl    String? // URL MinIO (bucket: avatars)
+
+  /// Condizione JSON (es. { "type": "totalWins", "threshold": 10 })
+  condition Json @default("{}")
+
+  users     UserBadge[]
+  createdAt DateTime    @default(now())
+
+  @@map("badges")
+}
+
+/// Tabella pivot: badge sbloccato da un utente.
+model UserBadge {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badgeId    String
+  badge      Badge    @relation(fields: [badgeId], references: [id])
+  unlockedAt DateTime @default(now())
+
+  @@unique([userId, badgeId])
+  @@map("user_badges")
+}
+
+/// Missioni (giornaliere/settimanali/torneo) — struttura pronta per implementazione futura.
+model Mission {
+  id          String      @id @default(uuid())
+  name        String      @unique
+  description String
+  type        MissionType
+
+  /// Condizione JSON (es. { "type": "roundsPlayed", "count": 5 })
+  condition Json @default("{}")
+
+  /// Badge opzionale come ricompensa al completamento
+  rewardBadgeId String?
+
+  createdAt DateTime @default(now())
+
+  @@map("missions")
 }
