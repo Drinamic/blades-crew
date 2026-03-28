@@ -12,6 +12,7 @@ import { BadgesModule } from './badges/badges.module';
 import { MissionsModule } from './missions/missions.module';
 import { StatsModule } from './stats/stats.module';
 import { GatewayModule } from './gateway/gateway.module';
+import { UploadModule } from './upload/upload.module';
 import { RoundsModule } from './rounds/rounds.module';
 import { MatchesModule } from './matches/matches.module';
 import { TournamentsModule } from './tournaments/tournaments.module';
@@ -44,6 +45,9 @@ import { TournamentsModule } from './tournaments/tournaments.module';
 
     // WebSocket realtime (prima di Rounds/Tournaments che lo iniettano)
     GatewayModule,
+
+    // Media upload
+    UploadModule,
 
     // Core: tornei
     RoundsModule,
