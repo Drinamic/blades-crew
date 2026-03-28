@@ -45,7 +45,7 @@ export function LoginPage() {
         {/* Logo */}
         <div className="login-page__logo">
           <span className="login-page__logo-icon">⚡</span>
-          <h1 className="login-page__logo-text">BeyTournament</h1>
+          <h1 className="login-page__logo-text">Blades Crew</h1>
         </div>
 
         {/* Mode toggle */}

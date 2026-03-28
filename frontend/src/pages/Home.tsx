@@ -64,7 +64,7 @@ export function HomePage() {
   return (
     <PageLayout header={
       <TopBar
-        title="BeyTournament"
+        title="Labyrinth Crew"
         subtitle={lastUpdated ? `Aggiornato ${lastUpdated.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}` : undefined}
         showNotifications
       />
