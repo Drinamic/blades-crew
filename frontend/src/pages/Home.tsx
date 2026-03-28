@@ -1,74 +1,58 @@
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faTrophy, faRotate } from '@fortawesome/free-solid-svg-icons';
+import { faRotate } from '@fortawesome/free-solid-svg-icons';
 import { PageLayout } from '../components/layout/PageLayout';
 import { TopBar } from '../components/layout/TopBar';
-import { Card, Badge, SectionHeader, Spinner, EmptyState, Button } from '../components/ui';
+import { SectionHeader, Spinner, EmptyState, Button } from '../components/ui';
+import { TournamentCard } from '../components/TournamentCard';
+import { NotificationToastContainer } from '../components/NotificationToast';
 import { useTournaments } from '../hooks/useTournaments';
 import { useAuthContext } from '../context/AuthContext';
-import { Tournament, TournamentStatus } from '../types';
+import { notificationsService } from '../services/notificationsService';
+import { AppNotification, Tournament } from '../types';
 import './Home.css';
-
-const STATUS_LABEL: Record<TournamentStatus, string> = {
-  pending: 'In attesa',
-  active: 'In corso',
-  completed: 'Concluso',
-};
-
-const STATUS_VARIANT: Record<TournamentStatus, 'warning' | 'success' | 'neutral'> = {
-  pending: 'warning',
-  active: 'success',
-  completed: 'neutral',
-};
-
-const TYPE_LABEL: Record<string, string> = {
-  ROUND_ROBIN: 'Round Robin',
-  SINGLE_ELIMINATION: 'Eliminazione Diretta',
-  GROUP_STAGE: 'Gironi',
-  SWISS: 'Swiss',
-};
-
-function TournamentCard({ tournament, onClick }: { tournament: Tournament; onClick: () => void }) {
-  return (
-    <Card className="tournament-card" onClick={onClick} glow="primary">
-      <div className="tournament-card__top">
-        <div className="tournament-card__icon">
-          <FontAwesomeIcon icon={faTrophy} />
-        </div>
-        <Badge variant={STATUS_VARIANT[tournament.status]}>
-          {STATUS_LABEL[tournament.status]}
-        </Badge>
-      </div>
-
-      <h3 className="tournament-card__name">{tournament.name}</h3>
-      <p className="tournament-card__type">{TYPE_LABEL[tournament.type] ?? tournament.type}</p>
-
-      <div className="tournament-card__meta">
-        <span className="tournament-card__participants">
-          {tournament.currentParticipants}
-          {tournament.maxParticipants ? ` / ${tournament.maxParticipants}` : ''} partecipanti
-        </span>
-      </div>
-    </Card>
-  );
-}
 
 export function HomePage() {
   const navigate = useNavigate();
   const { user } = useAuthContext();
   const { tournaments, isLoading, error, lastUpdated, refetch } = useTournaments();
 
-  const active = tournaments.filter((t) => t.status === 'active');
+  const [toasts, setToasts] = useState<AppNotification[]>([]);
+  const [recentNotifs, setRecentNotifs] = useState<AppNotification[]>([]);
+
+  const dismissToast = useCallback((id: string) => {
+    setToasts((prev) => prev.filter((n) => n.id !== id));
+  }, []);
+
+  useEffect(() => {
+    notificationsService.getMy().then((notifs) => {
+      const unread = notifs.filter((n) => !n.read);
+      setRecentNotifs(notifs.slice(0, 5));
+      setToasts(unread.slice(0, 3));
+    }).catch(() => {});
+  }, []);
+
+  const active  = tournaments.filter((t) => t.status === 'active');
   const pending = tournaments.filter((t) => t.status === 'pending');
+
+  const handleAction = (t: Tournament) => navigate(`/tornei/${t.id}`);
 
   return (
     <PageLayout header={
       <TopBar
         title="Labyrinth Crew"
-        subtitle={lastUpdated ? `Aggiornato ${lastUpdated.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}` : undefined}
+        subtitle={
+          lastUpdated
+            ? `Aggiornato ${lastUpdated.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' })}`
+            : undefined
+        }
         showNotifications
       />
     }>
+      {/* Live toast notifications */}
+      <NotificationToastContainer notifications={toasts} onDismiss={dismissToast} />
+
       <div className="home-page animate-fade-in">
         {/* Greeting */}
         <div className="home-page__greeting">
@@ -76,7 +60,7 @@ export function HomePage() {
           <h2 className="home-page__username">{user?.username ?? 'Beyblade!'}</h2>
         </div>
 
-        {/* Error state */}
+        {/* Error */}
         {error && (
           <div className="home-page__error">
             <p>{error}</p>
@@ -86,26 +70,42 @@ export function HomePage() {
           </div>
         )}
 
-        {/* Loading state */}
+        {/* Loading */}
         {isLoading && !tournaments.length && (
-          <div className="home-page__loading">
-            <Spinner size="lg" />
-          </div>
+          <div className="home-page__loading"><Spinner size="lg" /></div>
         )}
 
-        {/* Active tournaments */}
-        {active.length > 0 && (
+        {/* Notifiche recenti */}
+        {recentNotifs.length > 0 && (
           <section>
-            <SectionHeader title="🔥 Tornei Attivi" />
-            <div className="home-page__grid">
-              {active.map((t) => (
-                <TournamentCard key={t.id} tournament={t} onClick={() => navigate(`/tornei/${t.id}`)} />
+            <SectionHeader title="🔔 Notifiche recenti" />
+            <div className="home-page__notifs">
+              {recentNotifs.map((n) => (
+                <div
+                  key={n.id}
+                  className={`home-notif home-notif--${n.type} ${!n.read ? 'home-notif--unread' : ''}`}
+                >
+                  <span className="home-notif__title">{n.title}</span>
+                  <span className="home-notif__message">{n.message}</span>
+                </div>
               ))}
             </div>
           </section>
         )}
 
-        {/* Pending tournaments */}
+        {/* Tornei attivi */}
+        {active.length > 0 && (
+          <section>
+            <SectionHeader title="🔥 Tornei Attivi" />
+            <div className="home-page__grid">
+              {active.map((t) => (
+                <TournamentCard key={t.id} tournament={t} onAction={handleAction} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* In arrivo */}
         {pending.length > 0 && (
           <section>
             <SectionHeader
@@ -118,16 +118,16 @@ export function HomePage() {
             />
             <div className="home-page__grid">
               {pending.slice(0, 3).map((t) => (
-                <TournamentCard key={t.id} tournament={t} onClick={() => navigate(`/tornei/${t.id}`)} />
+                <TournamentCard key={t.id} tournament={t} onAction={handleAction} />
               ))}
             </div>
           </section>
         )}
 
-        {/* Empty state */}
+        {/* Empty */}
         {!isLoading && !active.length && !pending.length && (
           <EmptyState
-            icon={<FontAwesomeIcon icon={faTrophy} />}
+            icon="🏆"
             title="Nessun torneo disponibile"
             description="Torna più tardi per vedere i prossimi tornei."
           />

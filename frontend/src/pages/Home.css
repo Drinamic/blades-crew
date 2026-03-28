@@ -51,53 +51,42 @@
   gap: var(--sp-3);
 }
 
-/* ─── Tournament Card ─────────────────────────── */
+/* ─── Notifiche recenti ───────────────────────── */
 
-.tournament-card {
+.home-page__notifs {
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
 }
 
-.tournament-card__top {
+.home-notif {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.tournament-card__icon {
-  width: 36px;
-  height: 36px;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--sp-3) var(--sp-3);
   border-radius: var(--radius-md);
-  background: var(--clr-primary-dim);
-  color: var(--clr-primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1rem;
-}
-
-.tournament-card__name {
-  font-family: var(--font-display);
-  font-size: var(--text-md);
-  font-weight: var(--fw-bold);
-  color: var(--clr-text);
-  line-height: 1.2;
-}
-
-.tournament-card__type {
+  background: var(--clr-surface-2);
+  border-left: 3px solid var(--clr-border-hover);
   font-size: var(--text-sm);
+}
+
+.home-notif--unread {
+  background: var(--clr-surface-2);
+  border-left-color: var(--clr-primary);
+}
+
+.home-notif--challenge { border-left-color: var(--clr-danger);  }
+.home-notif--result    { border-left-color: var(--clr-success); }
+.home-notif--badge     { border-left-color: var(--clr-primary); }
+.home-notif--mission   { border-left-color: var(--clr-accent);  }
+
+.home-notif__title {
+  font-family: var(--font-display);
+  font-weight: var(--fw-semi);
+  color: var(--clr-text);
+}
+
+.home-notif__message {
   color: var(--clr-text-muted);
-}
-
-.tournament-card__meta {
-  margin-top: var(--sp-1);
-  padding-top: var(--sp-3);
-  border-top: 1px solid var(--clr-border);
-}
-
-.tournament-card__participants {
   font-size: var(--text-xs);
-  color: var(--clr-text-subtle);
-  font-weight: var(--fw-medium);
 }

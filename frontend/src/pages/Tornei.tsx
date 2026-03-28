@@ -1,71 +1,43 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faTrophy, faSearch } from '@fortawesome/free-solid-svg-icons';
+import { faSearch } from '@fortawesome/free-solid-svg-icons';
 import { PageLayout } from '../components/layout/PageLayout';
 import { TopBar } from '../components/layout/TopBar';
-import { Badge, Card, EmptyState, Spinner } from '../components/ui';
+import { EmptyState, Spinner } from '../components/ui';
+import { TournamentCard } from '../components/TournamentCard';
 import { useTournaments } from '../hooks/useTournaments';
-import { Tournament, TournamentStatus } from '../types';
+import { tournamentService } from '../services/tournamentService';
+import { Tournament, TournamentStatus, TournamentRegistration } from '../types';
 import './Tornei.css';
 
 const FILTERS: { label: string; value: TournamentStatus | 'all' }[] = [
-  { label: 'Tutti',     value: 'all'      },
-  { label: 'Attivi',    value: 'active'   },
-  { label: 'In Attesa', value: 'pending'  },
-  { label: 'Conclusi',  value: 'completed'},
+  { label: 'Tutti',     value: 'all'       },
+  { label: 'Attivi',    value: 'active'    },
+  { label: 'In Attesa', value: 'pending'   },
+  { label: 'Conclusi',  value: 'completed' },
 ];
-
-const STATUS_VARIANT: Record<TournamentStatus, 'warning' | 'success' | 'neutral'> = {
-  pending: 'warning',
-  active: 'success',
-  completed: 'neutral',
-};
-
-const STATUS_LABEL: Record<TournamentStatus, string> = {
-  pending: 'In attesa',
-  active: 'In corso',
-  completed: 'Concluso',
-};
-
-const TYPE_LABEL: Record<string, string> = {
-  ROUND_ROBIN: 'Round Robin',
-  SINGLE_ELIMINATION: 'Eliminazione Diretta',
-  GROUP_STAGE: 'Gironi',
-  SWISS: 'Swiss',
-};
-
-function TournamentRow({ t, onClick }: { t: Tournament; onClick: () => void }) {
-  return (
-    <Card className="tournament-row" onClick={onClick} glow="primary">
-      <div className="tournament-row__left">
-        <div className="tournament-row__ico">
-          <FontAwesomeIcon icon={faTrophy} />
-        </div>
-        <div>
-          <p className="tournament-row__name">{t.name}</p>
-          <p className="tournament-row__type">{TYPE_LABEL[t.type] ?? t.type}</p>
-        </div>
-      </div>
-      <div className="tournament-row__right">
-        <Badge variant={STATUS_VARIANT[t.status]}>{STATUS_LABEL[t.status]}</Badge>
-        <p className="tournament-row__pax">
-          {t.currentParticipants}{t.maxParticipants ? `/${t.maxParticipants}` : ''}
-        </p>
-      </div>
-    </Card>
-  );
-}
 
 export function TorneiPage() {
   const navigate = useNavigate();
   const { tournaments, isLoading } = useTournaments();
   const [filter, setFilter] = useState<TournamentStatus | 'all'>('all');
   const [search, setSearch] = useState('');
+  const [registrations, setRegistrations] = useState<TournamentRegistration[]>([]);
+
+  useEffect(() => {
+    tournamentService.getMyRegistrations()
+      .then(setRegistrations)
+      .catch(() => {});
+  }, []);
+
+  const registeredIds = new Set(registrations.map((r) => r.tournamentId));
 
   const filtered = tournaments
     .filter((t) => filter === 'all' || t.status === filter)
     .filter((t) => t.name.toLowerCase().includes(search.toLowerCase()));
+
+  const handleAction = (t: Tournament) => navigate(`/tornei/${t.id}`);
 
   return (
     <PageLayout header={<TopBar title="Tornei" showNotifications />}>
@@ -100,14 +72,19 @@ export function TorneiPage() {
           <div className="tornei-page__loading"><Spinner size="lg" /></div>
         ) : filtered.length === 0 ? (
           <EmptyState
-            icon={<FontAwesomeIcon icon={faTrophy} />}
+            icon="🏆"
             title="Nessun torneo trovato"
             description="Prova a cambiare il filtro o cerca un nome diverso."
           />
         ) : (
           <div className="tornei-page__list">
             {filtered.map((t) => (
-              <TournamentRow key={t.id} t={t} onClick={() => navigate(`/tornei/${t.id}`)} />
+              <TournamentCard
+                key={t.id}
+                tournament={t}
+                isRegistered={registeredIds.has(t.id)}
+                onAction={handleAction}
+              />
             ))}
           </div>
         )}

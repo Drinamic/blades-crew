@@ -42,6 +42,11 @@ export const tournamentService = {
     return data;
   },
 
+  async getMyRegistrations(): Promise<TournamentRegistration[]> {
+    const { data } = await apiClient.get<TournamentRegistration[]>('/tournaments/registrations');
+    return data;
+  },
+
   // ADMIN only
   async create(payload: Partial<Tournament>): Promise<Tournament> {
     const { data } = await apiClient.post<Tournament>('/tournaments', payload);

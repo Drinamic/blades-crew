@@ -188,6 +188,22 @@ export interface UserStats {
   bestCombo?: Combo;
 }
 
+export interface BladeStats {
+  blade: Blade;
+  wins: number;
+  losses: number;
+  usageCount: number;
+  winRate: number;
+}
+
+export interface ComboStats {
+  combo: Combo;
+  wins: number;
+  losses: number;
+  usageCount: number;
+  winRate: number;
+}
+
 // --- API Generic ---
 export interface ApiError {
   statusCode: number;
