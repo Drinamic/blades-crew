@@ -99,6 +99,11 @@ model User {
   totalLosses    Int @default(0)
   tournamentsWon Int @default(0)
 
+  /// Winstreak corrente (resettata a 0 dopo ogni sconfitta)
+  currentWinStreak Int @default(0)
+  /// Winstreak massima mai raggiunta dall'utente
+  maxWinStreak     Int @default(0)
+
   // ── Inventario ────────────────────────────────────────────────────────────
   blades  Blade[]
   rackets Racket[]
@@ -116,8 +121,9 @@ model User {
   wonMatches       Match[] @relation("MatchWinner")
   wonRounds        Round[]
 
-  // ── Badge (implementazione futura) ────────────────────────────────────────
-  badges UserBadge[]
+  // ── Badge & Missioni ──────────────────────────────────────────────────────
+  badges   UserBadge[]
+  missions UserMission[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -397,20 +403,60 @@ model UserBadge {
   @@map("user_badges")
 }
 
-/// Missioni (giornaliere/settimanali/torneo) — struttura pronta per implementazione futura.
+/// Definizione di una missione (giornaliera, settimanale, da torneo).
 model Mission {
   id          String      @id @default(uuid())
   name        String      @unique
   description String
   type        MissionType
 
-  /// Condizione JSON (es. { "type": "roundsPlayed", "count": 5 })
+  /**
+   * Condizione JSON per il completamento. Tipi supportati:
+   * - { "type": "matchesWon",             "target": 3 }
+   * - { "type": "roundsPlayed",            "target": 10 }
+   * - { "type": "extremeFinish",           "target": 2 }
+   * - { "type": "burstFinish",             "target": 2 }
+   * - { "type": "spinFinish",              "target": 5 }
+   * - { "type": "tournamentParticipation", "target": 1 }
+   * - { "type": "tournamentWin",           "target": 1 }
+   */
   condition Json @default("{}")
 
   /// Badge opzionale come ricompensa al completamento
   rewardBadgeId String?
 
+  /// true se la missione è attiva e visibile agli utenti
+  isActive Boolean @default(true)
+
+  userMissions UserMission[]
+
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@map("missions")
+}
+
+/// Progresso di un utente su una specifica missione.
+/// Le missioni giornaliere/settimanali hanno un expiresAt; quelle permanenti no.
+model UserMission {
+  id        String  @id @default(uuid())
+  userId    String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  missionId String
+  mission   Mission @relation(fields: [missionId], references: [id])
+
+  /// Progresso corrente (incrementato automaticamente dal backend)
+  progress Int @default(0)
+
+  completed   Boolean   @default(false)
+  completedAt DateTime?
+
+  /// Data di scadenza (null per missioni permanenti/torneo)
+  expiresAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, missionId])
+  @@map("user_missions")
 }
