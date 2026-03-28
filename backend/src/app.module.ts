@@ -11,6 +11,7 @@ import { CombosModule } from './combos/combos.module';
 import { BadgesModule } from './badges/badges.module';
 import { MissionsModule } from './missions/missions.module';
 import { StatsModule } from './stats/stats.module';
+import { GatewayModule } from './gateway/gateway.module';
 import { RoundsModule } from './rounds/rounds.module';
 import { MatchesModule } from './matches/matches.module';
 import { TournamentsModule } from './tournaments/tournaments.module';
@@ -40,6 +41,9 @@ import { TournamentsModule } from './tournaments/tournaments.module';
 
     // Statistiche avanzate
     StatsModule,
+
+    // WebSocket realtime (prima di Rounds/Tournaments che lo iniettano)
+    GatewayModule,
 
     // Core: tornei
     RoundsModule,
