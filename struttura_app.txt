@@ -1,0 +1,237 @@
+APP TORNEI BEYBLADE
+1️⃣ CONCETTI FONDAMENTALI
+Utente
+Possiede componenti reali:
+Blade (lama)
+Racket (disco)
+Bit/Tip (punta)
+Crea combo (build)
+Si iscrive ai tornei
+NON può inserire risultati
+Admin
+Crea tornei
+Genera struttura torneo
+Inserisce risultati (round)
+Controlla andamento
+2️⃣ INVENTARIO
+
+Ogni utente ha il proprio inventario.
+
+Blade
+nome
+tipo (attack, defense, stamina)
+immagine
+Racket
+nome
+tipo
+immagine
+Bit
+nome
+tipo
+immagine
+
+👉 Tutti associati a utente_id
+
+3️⃣ COMBO (BUILD)
+Definizione
+
+Una combo è:
+
+1 blade
+1 racket
+1 bit
+Regole
+NON modificabile dopo creazione
+associata a un utente
+può essere riutilizzata in più tornei
+4️⃣ TORNEI
+Tipi supportati
+1. ROUND ROBIN
+tutti contro tutti
+1 match per coppia
+2. ELIMINAZIONE DIRETTA
+bracket
+chi perde è eliminato
+supporto BYE automatico
+3. GIRONI + ELIMINAZIONE
+fase 1: gironi (round robin)
+fase 2: knockout
+passano i primi X
+4. SWISS + TOP CUT (Metodo X)
+N turni definiti
+pairing per classifica
+nessuna eliminazione iniziale
+top X → knockout finale
+Stato torneo
+pending
+active
+completed
+Configurazione torneo
+numero turni (swiss)
+numero gironi
+qualificati knockout
+dimensione gironi
+5️⃣ ISCRIZIONE TORNEO
+Flusso
+utente si iscrive
+seleziona 3 combo
+le combo sono bloccate per il torneo
+6️⃣ SFIDE (MATCH)
+
+Una sfida è:
+
+tra 2 utenti
+composta da più round
+Stato sfida
+pending
+in_progress
+completed
+7️⃣ ROUND (UNITÀ BASE)
+Ogni round contiene:
+combo1
+combo2
+tipo risultato
+vincitore
+Tipi risultato ufficiali:
+spin → 1 punto
+over (tasche laterali) → 2 punti
+burst → 2 punti
+extreme → 3 punti
+Regola vittoria sfida
+primo a 4 punti vince
+Logica backend (fondamentale)
+
+Quando admin inserisce round:
+
+salva round
+assegna punti
+aggiorna punteggio sfida
+controlla fine:
+se ≥ 4 punti → chiudi sfida
+aggiorna:
+classifica
+statistiche
+stato torneo
+8️⃣ CLASSIFICA
+Per ogni torneo:
+
+Traccia:
+
+punti
+vittorie
+sconfitte
+differenza punti
+Aggiornamento:
+SOLO a fine sfida
+NON per ogni round
+9️⃣ LOGICA TORNEI (DETTAGLIO)
+🔹 ROUND ROBIN
+Generazione:
+tutte le coppie possibili
+Formula:
+n * (n - 1) / 2
+🔹 ELIMINAZIONE DIRETTA
+Generazione:
+bracket
+Se non potenza di 2:
+aggiungere BYE
+🔹 GIRONI
+Step:
+crea gruppi
+assegna giocatori
+genera round robin interno
+classifica girone
+top X → knockout
+🔹 SWISS
+Per ogni turno:
+ordina per punti
+abbina:
+1 vs 2
+3 vs 4
+ecc.
+Regole:
+evitare rematch (fase avanzata)
+gestire dispari (bye)
+Fine:
+top X → eliminazione
+🔟 STATISTICHE
+Livelli:
+Utente
+vittorie totali
+sconfitte
+tornei vinti
+Combo
+winrate
+utilizzo
+Blade
+performance
+Aggiornamento:
+a fine sfida
+NON ricalcolare tutto
+1️⃣1️⃣ MISSIONI & BADGE
+Missioni:
+giornaliere
+settimanali
+torneo
+Badge:
+sbloccati da condizioni
+Trigger:
+fine sfida
+fine torneo
+1️⃣2️⃣ NOTIFICHE
+Tipi:
+nuova sfida
+risultato inserito
+badge sbloccato
+Tecnica:
+Firebase Cloud Messaging
+1️⃣3️⃣ FRONTEND (React PWA)
+Pagine:
+Home
+tornei attivi
+Profilo
+inventario
+combo
+statistiche
+Torneo
+classifica
+sfide
+stato
+Aggiornamento dati:
+polling ogni 10s
+reload manuale
+futuro websocket
+1️⃣4️⃣ ADMIN PANEL
+Funzioni:
+crea torneo
+genera calendario
+inserisce risultati
+controlla classifica
+1️⃣5️⃣ STORAGE (MinIO)
+Bucket:
+blades
+rackets
+bits
+avatars
+DB:
+salva URL immagini
+1️⃣6️⃣ BACKEND
+NestJS
+Prisma
+PostgreSQL
+1️⃣7️⃣ DOCKER
+Consigliato:
+docker-compose
+backend
+frontend
+db
+minio
+1️⃣8️⃣ REGOLE CRITICHE
+
+❌ utenti non inseriscono risultati
+❌ combo modificabili
+❌ logica frontend
+
+✔ tutto lato backend
+✔ round = unità base
+✔ statistiche aggiornate on write
