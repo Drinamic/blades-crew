@@ -1,0 +1,26 @@
+{
+  "moduleFileExtensions": ["js", "json", "ts"],
+  "rootDir": "../../",
+  "testMatch": ["<rootDir>/tests/integration/**/*.spec.ts"],
+  "transform": {
+    "^.+\\.(t|j)s$": ["ts-jest", {
+      "tsconfig": {
+        "module": "CommonJS",
+        "moduleResolution": "node",
+        "esModuleInterop": true,
+        "allowSyntheticDefaultImports": true,
+        "experimentalDecorators": true,
+        "emitDecoratorMetadata": true,
+        "strictNullChecks": true
+      }
+    }]
+  },
+  "testEnvironment": "node",
+  "globalSetup": "<rootDir>/tests/integration/setup/global-setup.ts",
+  "globalTeardown": "<rootDir>/tests/integration/setup/global-teardown.ts",
+  "verbose": true,
+  "forceExit": true,
+  "runInBand": true,
+  "testTimeout": 30000,
+  "detectOpenHandles": true
+}
