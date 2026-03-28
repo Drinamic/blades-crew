@@ -1,0 +1,196 @@
+.torneo-det {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+
+.torneo-det__loading {
+  display: flex;
+  justify-content: center;
+  padding: var(--sp-16) 0;
+  color: var(--clr-primary);
+}
+
+.torneo-det__back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--text-sm);
+  color: var(--clr-text-muted);
+  font-weight: var(--fw-medium);
+  padding: var(--sp-1) 0;
+  transition: color var(--transition-fast);
+}
+.torneo-det__back:hover { color: var(--clr-text); }
+
+.torneo-det__hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.torneo-det__title {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: var(--fw-black);
+  line-height: 1.15;
+}
+
+.torneo-det__tags {
+  display: flex;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+.torneo-det__pax {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--text-sm);
+  color: var(--clr-text-muted);
+}
+
+/* Tabs */
+.torneo-det__tabs {
+  display: flex;
+  gap: var(--sp-1);
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-1);
+}
+
+.torneo-det__tab {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  height: 38px;
+  border-radius: var(--radius-md);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-medium);
+  color: var(--clr-text-muted);
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.torneo-det__tab--active {
+  background: var(--clr-primary-dim);
+  color: var(--clr-primary);
+}
+
+/* Standings */
+.torneo-det__standings {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.standing-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) 0;
+  border-bottom: 1px solid var(--clr-border);
+}
+.standing-row:last-child { border-bottom: none; }
+
+.standing-row--top .standing-row__name {
+  color: var(--clr-primary);
+  font-weight: var(--fw-bold);
+}
+
+.standing-row__rank {
+  width: 36px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: var(--fw-bold);
+  color: var(--clr-text-muted);
+  font-size: var(--text-sm);
+}
+
+.standing-row__name {
+  flex: 1;
+  font-size: var(--text-base);
+  font-weight: var(--fw-medium);
+}
+
+.standing-row__stats {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.standing-row__pts {
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-bold);
+  color: var(--clr-text);
+}
+
+.standing-row__record {
+  font-size: var(--text-xs);
+  color: var(--clr-text-muted);
+}
+
+/* Matches */
+.torneo-det__matches {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.match-row {}
+
+.match-row__players {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.match-row__player {
+  flex: 1;
+  font-size: var(--text-sm);
+  font-weight: var(--fw-medium);
+  color: var(--clr-text-muted);
+}
+
+.match-row__player--right {
+  text-align: right;
+}
+
+.match-row__player--winner {
+  color: var(--clr-primary);
+  font-weight: var(--fw-bold);
+}
+
+.match-row__score {
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: var(--fw-black);
+  color: var(--clr-text);
+  text-align: center;
+  min-width: 60px;
+}
+
+.match-row__vs {
+  font-size: var(--text-xs);
+  color: var(--clr-text-subtle);
+}
+
+.torneo-det__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.torneo-det__desc {
+  font-size: var(--text-base);
+  color: var(--clr-text-muted);
+  line-height: 1.7;
+}

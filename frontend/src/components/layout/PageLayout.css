@@ -1,0 +1,27 @@
+.page-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  max-width: 480px;
+  margin-inline: auto;
+}
+
+.page-layout__header {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+}
+
+.page-layout__content {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--sp-4);
+  /* Reserve space for bottom nav + safe area */
+  padding-bottom: calc(var(--nav-height) + var(--nav-safe) + var(--sp-4));
+  animation: fadeIn 220ms ease both;
+}
+
+.page-layout__content--no-pad {
+  padding: 0;
+  padding-bottom: calc(var(--nav-height) + var(--nav-safe));
+}

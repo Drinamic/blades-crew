@@ -1,0 +1,203 @@
+// ============================================
+// BEYBLADE TOURNAMENT APP — TYPE DEFINITIONS
+// ============================================
+
+// --- Auth ---
+export interface AuthUser {
+  id: string;
+  username: string;
+  email: string;
+  role: 'USER' | 'ADMIN' | 'SUPER_ADMIN';
+  avatarUrl?: string;
+  fcmToken?: string;
+  createdAt: string;
+}
+
+export interface LoginPayload {
+  identifier: string; // username o email
+  password: string;
+}
+
+export interface RegisterPayload {
+  username: string;
+  email: string;
+  password: string;
+}
+
+export interface AuthResponse {
+  access_token: string;
+  user: AuthUser;
+}
+
+// --- Inventory ---
+export type PartType = 'attack' | 'defense' | 'stamina' | 'balance';
+
+export interface Blade {
+  id: string;
+  name: string;
+  type: PartType;
+  imageUrl?: string;
+  userId: string;
+  createdAt: string;
+}
+
+export interface Racket {
+  id: string;
+  name: string;
+  type: PartType;
+  imageUrl?: string;
+  userId: string;
+  createdAt: string;
+}
+
+export interface Bit {
+  id: string;
+  name: string;
+  type: PartType;
+  imageUrl?: string;
+  userId: string;
+  createdAt: string;
+}
+
+// --- Combo ---
+export interface Combo {
+  id: string;
+  name?: string;
+  blade: Blade;
+  racket: Racket;
+  bit: Bit;
+  userId: string;
+  createdAt: string;
+  // Stats
+  winRate?: number;
+  usageCount?: number;
+}
+
+export interface CreateComboPayload {
+  bladeId: string;
+  racketId: string;
+  bitId: string;
+  name?: string;
+}
+
+// --- Tournament ---
+export type TournamentType =
+  | 'ROUND_ROBIN'
+  | 'SINGLE_ELIMINATION'
+  | 'GROUP_STAGE'
+  | 'SWISS';
+
+export type TournamentStatus = 'pending' | 'active' | 'completed';
+
+export interface Tournament {
+  id: string;
+  name: string;
+  type: TournamentType;
+  status: TournamentStatus;
+  description?: string;
+  maxParticipants?: number;
+  currentParticipants: number;
+  startDate?: string;
+  endDate?: string;
+  config: TournamentConfig;
+  createdAt: string;
+}
+
+export interface TournamentConfig {
+  numRounds?: number;       // Swiss
+  numGroups?: number;       // Group Stage
+  qualifiersPerGroup?: number;
+  groupSize?: number;
+  topCut?: number;          // Swiss top cut
+}
+
+// --- Registration ---
+export interface TournamentRegistration {
+  id: string;
+  tournamentId: string;
+  userId: string;
+  combos: Combo[];
+  registeredAt: string;
+}
+
+export interface RegisterPayloadTournament {
+  comboIds: [string, string, string]; // exactly 3
+}
+
+// --- Match ---
+export type MatchStatus = 'pending' | 'in_progress' | 'completed';
+
+export interface Match {
+  id: string;
+  tournamentId: string;
+  player1: AuthUser;
+  player2: AuthUser;
+  status: MatchStatus;
+  player1Score: number;
+  player2Score: number;
+  winner?: AuthUser;
+  rounds: Round[];
+  createdAt: string;
+}
+
+// --- Round ---
+export type RoundResult = 'SPIN' | 'OVER' | 'BURST' | 'EXTREME';
+
+export const ROUND_POINTS: Record<RoundResult, number> = {
+  SPIN: 1,
+  OVER: 2,
+  BURST: 2,
+  EXTREME: 3,
+};
+
+export interface Round {
+  id: string;
+  matchId: string;
+  roundNumber: number;
+  combo1Id: string;
+  combo2Id: string;
+  result: RoundResult;
+  winnerId: string;
+  createdAt: string;
+}
+
+export interface SubmitRoundPayload {
+  combo1Id: string;
+  combo2Id: string;
+  result: RoundResult;
+  winnerId: string;
+}
+
+// --- Standings / Leaderboard ---
+export interface StandingEntry {
+  rank: number;
+  user: AuthUser;
+  points: number;
+  wins: number;
+  losses: number;
+  pointDiff: number;
+}
+
+// --- Statistics ---
+export interface UserStats {
+  userId: string;
+  totalWins: number;
+  totalLosses: number;
+  tournamentsPlayed: number;
+  tournamentsWon: number;
+  bestCombo?: Combo;
+}
+
+// --- API Generic ---
+export interface ApiError {
+  statusCode: number;
+  message: string;
+  error?: string;
+}
+
+export interface PaginatedResponse<T> {
+  data: T[];
+  total: number;
+  page: number;
+  limit: number;
+}
