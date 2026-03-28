@@ -7,6 +7,7 @@ import {
 import { TournamentType, TournamentStatus, MatchStatus, MatchPhase } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { RoundsService } from '../rounds/rounds.service';
+import { GatewayService } from '../gateway/gateway.service';
 import { CreateTournamentDto } from './dto/create-tournament.dto';
 import { RegisterTournamentDto } from './dto/register-tournament.dto';
 
@@ -26,6 +27,7 @@ export class TournamentsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly roundsService: RoundsService,
+    private readonly gatewayService: GatewayService,
   ) {}
 
   // ─── CRUD ────────────────────────────────────────────────────────────────
@@ -213,10 +215,21 @@ export class TournamentsService {
         break;
     }
 
-    return this.prisma.tournament.update({
+    const updated = await this.prisma.tournament.update({
       where: { id: tournamentId },
       data: { status: TournamentStatus.ACTIVE },
     });
+
+    // Notifica WebSocket: torneo avviato + bracket iniziale
+    this.gatewayService
+      .emitTournamentStarted(tournamentId)
+      .catch((err) => this.logger.warn(`WS emitTournamentStarted fallito: ${err}`));
+
+    this.gatewayService
+      .emitBracketUpdated(tournamentId)
+      .catch((err) => this.logger.warn(`WS emitBracketUpdated fallito: ${err}`));
+
+    return updated;
   }
 
   // ─── Setup per format ────────────────────────────────────────────────────
@@ -359,6 +372,11 @@ export class TournamentsService {
     }
 
     await this.roundsService.generateKnockoutFromGroups(tournamentId);
+
+    this.gatewayService
+      .emitPhaseAdvanced(tournamentId, 'GROUPS_TO_KNOCKOUT')
+      .catch((err) => this.logger.warn(`WS emitPhaseAdvanced fallito: ${err}`));
+
     return { message: 'Fase knockout generata dai gironi.' };
   }
 
@@ -401,6 +419,10 @@ export class TournamentsService {
       currentRound + 1,
     );
 
+    this.gatewayService
+      .emitPhaseAdvanced(tournamentId, 'SWISS_NEXT_ROUND', currentRound + 1)
+      .catch((err) => this.logger.warn(`WS emitPhaseAdvanced Swiss fallito: ${err}`));
+
     return { message: `Turno Swiss ${currentRound + 1} generato.`, roundNumber: currentRound + 1 };
   }
 
@@ -422,6 +444,11 @@ export class TournamentsService {
     const topCut = config.topCut ?? 4;
 
     await this.roundsService.generateSwissTopCut(tournamentId, topCut);
+
+    this.gatewayService
+      .emitPhaseAdvanced(tournamentId, 'SWISS_TOP_CUT')
+      .catch((err) => this.logger.warn(`WS emitPhaseAdvanced Swiss top-cut fallito: ${err}`));
+
     return { message: `Top-${topCut} knockout generato.` };
   }
 
