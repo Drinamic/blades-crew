@@ -8,30 +8,40 @@ import { BladesModule } from './blades/blades.module';
 import { RacketsModule } from './rackets/rackets.module';
 import { TipsModule } from './tips/tips.module';
 import { CombosModule } from './combos/combos.module';
+import { BadgesModule } from './badges/badges.module';
+import { MissionsModule } from './missions/missions.module';
+import { StatsModule } from './stats/stats.module';
 import { RoundsModule } from './rounds/rounds.module';
 import { MatchesModule } from './matches/matches.module';
 import { TournamentsModule } from './tournaments/tournaments.module';
 
 @Module({
   imports: [
-    // Configurazione globale da .env (isGlobal → disponibile ovunque senza import)
+    // Configurazione globale da .env
     ConfigModule.forRoot({ isGlobal: true }),
 
     // Infrastruttura globale
-    PrismaModule,   // @Global → PrismaService disponibile in tutti i moduli
-    StorageModule,  // @Global → StorageService (MinIO) disponibile ovunque
+    PrismaModule,
+    StorageModule,
 
-    // Dominio: autenticazione e utenti
+    // Autenticazione
     AuthModule,
     UsersModule,
 
-    // Dominio: inventario
+    // Inventario
     BladesModule,
     RacketsModule,
     TipsModule,
     CombosModule,
 
-    // Dominio: tornei (ordine importante: RoundsModule prima di TournamentsModule)
+    // Gamification (Badge e Missioni prima di Rounds per evitare dipendenze circolari)
+    BadgesModule,
+    MissionsModule,
+
+    // Statistiche avanzate
+    StatsModule,
+
+    // Core: tornei
     RoundsModule,
     MatchesModule,
     TournamentsModule,
