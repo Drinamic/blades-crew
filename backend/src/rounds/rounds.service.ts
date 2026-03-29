@@ -10,6 +10,7 @@ import { SubmitRoundDto } from './dto/submit-round.dto';
 import { BadgeEngineService, MatchBadgeContext } from '../badges/badge-engine.service';
 import { MissionEngineService } from '../missions/mission-engine.service';
 import { GatewayService } from '../gateway/gateway.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import type { MatchMissionContext } from '../missions/interfaces/mission-condition.interface';
 
 // ─── Costanti punteggio ──────────────────────────────────────────────────────
@@ -59,6 +60,7 @@ export class RoundsService {
     private readonly badgeEngine: BadgeEngineService,
     private readonly missionEngine: MissionEngineService,
     private readonly gatewayService: GatewayService,
+    private readonly notificationsService: NotificationsService,
   ) {}
 
   // ─── Query ────────────────────────────────────────────────────────────────
@@ -186,6 +188,10 @@ export class RoundsService {
         this.logger.warn(`WS emitRoundAdded fallito per match ${matchId}: ${err}`),
       );
 
+    // 6a-fcm. Push FCM round aggiunto a entrambi i giocatori
+    this.sendRoundPush(match.player1Id, match.player2Id, updatedMatch?.rounds.length ?? 1, matchId)
+      .catch((err) => this.logger.warn(`FCM round push fallito: ${err}`));
+
     if (matchCompleted && updatedMatch!.winnerId) {
       const loserId =
         updatedMatch!.winnerId === match.player1Id
@@ -198,6 +204,13 @@ export class RoundsService {
         .catch((err) =>
           this.logger.warn(`WS emitMatchCompleted fallito per match ${matchId}: ${err}`),
         );
+
+      // 6b-fcm. Push FCM match completato a entrambi i giocatori
+      this.sendMatchCompletedPush(
+        match.player1Id, match.player2Id,
+        updatedMatch!.winnerId,
+        match.tournamentId, matchId,
+      ).catch((err) => this.logger.warn(`FCM match-completed push fallito: ${err}`));
 
       // 6c. Emette standings aggiornate via WebSocket
       this.gatewayService
@@ -1002,5 +1015,55 @@ export class RoundsService {
       case 16: return 'ROUND_OF_16';
       default: return 'ROUND_OF_16';
     }
+  }
+
+  // ─── Helpers FCM push ────────────────────────────────────────────────────
+
+  /** Carica i fcmToken di due utenti e invia push "round aggiunto" */
+  private async sendRoundPush(
+    player1Id: string,
+    player2Id: string,
+    roundNumber: number,
+    matchId: string,
+  ): Promise<void> {
+    const users = await this.prisma.user.findMany({
+      where: { id: { in: [player1Id, player2Id] } },
+      select: { fcmToken: true },
+    });
+    await Promise.all(
+      users
+        .filter((u) => u.fcmToken)
+        .map((u) => this.notificationsService.sendRoundAdded(u.fcmToken!, roundNumber, matchId)),
+    );
+  }
+
+  /** Carica i fcmToken di due utenti e invia push "match completato" */
+  private async sendMatchCompletedPush(
+    player1Id: string,
+    player2Id: string,
+    winnerId: string,
+    tournamentId: string,
+    matchId: string,
+  ): Promise<void> {
+    const [users, winner] = await Promise.all([
+      this.prisma.user.findMany({
+        where: { id: { in: [player1Id, player2Id] } },
+        select: { fcmToken: true },
+      }),
+      this.prisma.user.findUnique({
+        where: { id: winnerId },
+        select: { username: true },
+      }),
+    ]);
+    if (!winner) return;
+    await Promise.all(
+      users
+        .filter((u) => u.fcmToken)
+        .map((u) =>
+          this.notificationsService.sendMatchCompleted(
+            u.fcmToken!, winner.username, tournamentId, matchId,
+          ),
+        ),
+    );
   }
 }

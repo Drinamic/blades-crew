@@ -16,6 +16,7 @@ import { UploadModule } from './upload/upload.module';
 import { RoundsModule } from './rounds/rounds.module';
 import { MatchesModule } from './matches/matches.module';
 import { TournamentsModule } from './tournaments/tournaments.module';
+import { NotificationsModule } from './notifications/notifications.module';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { TournamentsModule } from './tournaments/tournaments.module';
     // Infrastruttura globale
     PrismaModule,
     StorageModule,
+    NotificationsModule,
 
     // Autenticazione
     AuthModule,

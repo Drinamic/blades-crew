@@ -3,6 +3,7 @@ import { BadgesService } from './badges.service';
 import { BadgesController } from './badges.controller';
 import { BadgeEngineService } from './badge-engine.service';
 import { AuthModule } from '../auth/auth.module';
+import { NotificationsModule } from '../notifications/notifications.module';
 
 /**
  * BadgesModule gestisce:
@@ -11,7 +12,7 @@ import { AuthModule } from '../auth/auth.module';
  * - BadgeEngineService: motore di sblocco badge dopo match/torneo
  */
 @Module({
-  imports: [AuthModule],
+  imports: [AuthModule, NotificationsModule],
   controllers: [BadgesController],
   providers: [BadgesService, BadgeEngineService],
   exports: [BadgesService, BadgeEngineService],

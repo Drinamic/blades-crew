@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { BadgeCondition, BadgeConditionType } from './interfaces/badge-condition.interface';
 
 /**
@@ -30,7 +31,10 @@ export interface MatchBadgeContext {
 export class BadgeEngineService {
   private readonly logger = new Logger(BadgeEngineService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notificationsService: NotificationsService,
+  ) {}
 
   // ─── Entry points ─────────────────────────────────────────────────────────
 
@@ -120,7 +124,21 @@ export class BadgeEngineService {
       `Utente ${userId}: sbloccati ${toUnlock.length} badge(s).`,
     );
 
-    // TODO: trigger notifica push badge sbloccato (Firebase FCM — implementazione futura)
+    // Push FCM badge sbloccati (best-effort)
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { fcmToken: true },
+    });
+    if (user?.fcmToken) {
+      const unlockedNames = pendingBadges
+        .filter((b) => toUnlock.includes(b.id))
+        .map((b) => b.name);
+      for (const name of unlockedNames) {
+        this.notificationsService
+          .sendBadgeUnlocked(user.fcmToken, name)
+          .catch((err) => this.logger.warn(`FCM badge push fallito: ${err}`));
+      }
+    }
   }
 
   /**
