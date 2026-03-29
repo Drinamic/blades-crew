@@ -78,6 +78,25 @@
   --transition-fast:   120ms ease;
   --transition-base:   220ms ease;
   --transition-slow:   380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* --- TCG Card Effects --- */
+  --card-holo-gradient: linear-gradient(
+    105deg,
+    transparent 20%,
+    rgba(255,255,255,0.04) 35%,
+    rgba(232,255,58,0.08) 50%,
+    rgba(58,240,255,0.06) 65%,
+    transparent 80%
+  );
+  --shadow-card-hover:
+    0 12px 40px rgba(0,0,0,0.7),
+    0 0 0 1px rgba(255,255,255,0.06);
+  --shadow-card-active:
+    0 0 32px rgba(232,255,58,0.3),
+    0 0 0 2px var(--clr-primary);
+  --shadow-glow-danger:  0 0 20px rgba(255,77,109,0.30);
+  --shadow-glow-success: 0 0 20px rgba(58,255,158,0.25);
+  --shadow-glow-accent2: 0 0 20px rgba(58,240,255,0.25);
 }
 
 /* Light mode override */
@@ -228,13 +247,50 @@ input, textarea, select {
   100% { background-position: 200% center; }
 }
 
-.animate-fade-in {
-  animation: fadeIn var(--transition-base) both;
+/* TCG — holographic sweep across the card on hover */
+@keyframes holoSweep {
+  0%   { background-position: -150% center; opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 1; }
+  100% { background-position: 250% center; opacity: 0; }
 }
 
-.animate-spin-in {
-  animation: spin-in 400ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+/* TCG — pop/bounce for round pills and points */
+@keyframes popIn {
+  0%   { transform: scale(0) rotate(-12deg); opacity: 0; }
+  65%  { transform: scale(1.18) rotate(3deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
 }
+
+/* TCG — badge unlock burst */
+@keyframes badgeGlow {
+  0%   { box-shadow: 0 0 0 0 var(--clr-primary); transform: scale(1); }
+  30%  { box-shadow: 0 0 0 12px rgba(232,255,58,0.25); transform: scale(1.1); }
+  60%  { box-shadow: 0 0 0 24px rgba(232,255,58,0); transform: scale(1.05); }
+  100% { box-shadow: var(--shadow-glow-primary); transform: scale(1); }
+}
+
+/* TCG — toast slide in from bottom */
+@keyframes slideInUp {
+  from { opacity: 0; transform: translateY(20px) scale(0.95); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* TCG — pulsing dot for live matches */
+@keyframes livePulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.4; transform: scale(1.5); }
+}
+
+/* TCG — card lift on hover */
+@keyframes cardFloat {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-3px); }
+}
+
+.animate-fade-in   { animation: fadeIn var(--transition-base) both; }
+.animate-spin-in   { animation: spin-in 400ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.animate-pop-in    { animation: popIn 380ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 
 /* ============================================
    SKELETON LOADER
