@@ -81,6 +81,60 @@ enum MissionType {
   TOURNAMENT
 }
 
+// ─── CATALOG GLOBALE ─────────────────────────────────────────────────────────
+
+/// Catalogo ufficiale delle blade (gestito dagli admin).
+/// Fonte di verità per nome, tipo, attributi e immagine di ogni blade.
+model BladeCatalog {
+  id          String    @id @default(uuid())
+  /// Nome ufficiale della blade (es. "Hell Scythe")
+  name        String    @unique
+  /// Slug URL-safe derivato dal nome (es. "hell-scythe") — usato per l'URL immagine
+  slug        String    @unique
+  type        BladeType
+  description String?
+
+  // Attributi fisici (scala 0–10) — centralizzati nel catalogo, non per-utente
+  weight  Float @default(0)
+  balance Float @default(0)
+  stamina Float @default(0)
+  power   Float @default(0)
+  burst   Float @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("blade_catalog")
+}
+
+/// Catalogo ufficiale dei racket/disc (gestito dagli admin).
+model RacketCatalog {
+  id          String        @id @default(uuid())
+  name        String        @unique
+  slug        String        @unique
+  type        EquipmentType
+  description String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("racket_catalog")
+}
+
+/// Catalogo ufficiale dei tip/bit (gestito dagli admin).
+model TipCatalog {
+  id          String        @id @default(uuid())
+  name        String        @unique
+  slug        String        @unique
+  type        EquipmentType
+  description String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("tip_catalog")
+}
+
 // ─── MODELLI ─────────────────────────────────────────────────────────────────
 
 /// Utente dell'applicazione. Può avere ruolo USER, ADMIN o SUPER_ADMIN.
