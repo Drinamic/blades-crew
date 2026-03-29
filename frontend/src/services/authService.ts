@@ -55,7 +55,26 @@ export const authService = {
     localStorage.removeItem('user');
   },
 
+  /**
+   * Returns true only when a non-expired token is present.
+   * Decodes the JWT payload to check the `exp` claim proactively so the app
+   * can redirect to /login before making any API call with a stale token.
+   */
   isAuthenticated(): boolean {
-    return !!localStorage.getItem('access_token');
+    const token = localStorage.getItem('access_token');
+    if (!token) return false;
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      // exp is in seconds; Date.now() is in milliseconds
+      if (typeof payload.exp === 'number' && payload.exp * 1000 < Date.now()) {
+        this.logout(); // proactively clear the stale token
+        return false;
+      }
+      return true;
+    } catch {
+      // Malformed token — treat as unauthenticated
+      this.logout();
+      return false;
+    }
   },
 };

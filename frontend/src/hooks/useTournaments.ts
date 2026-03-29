@@ -12,14 +12,21 @@ export function useTournaments(autoRefresh = true) {
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
 
   const fetch = useCallback(async () => {
-    if (!user) return; // ❌ evita chiamate senza utente
+    if (!user) {
+      setIsLoading(false);
+      return;
+    }
     try {
       const data = await tournamentService.getAll();
       setTournaments(data);
       setLastUpdated(new Date());
       setError(null);
-    } catch {
-      setError('Impossibile caricare i tornei.');
+    } catch (err: unknown) {
+      // 401 is handled globally via auth:expired; skip the error toast for it
+      const status = (err as { response?: { status?: number } })?.response?.status;
+      if (status !== 401) {
+        setError('Impossibile caricare i tornei.');
+      }
     } finally {
       setIsLoading(false);
     }
@@ -27,8 +34,8 @@ export function useTournaments(autoRefresh = true) {
 
   // solo se l'utente è presente
   useEffect(() => {
-    if (user) fetch();
-  }, [user, fetch]);
+    fetch();
+  }, [fetch]);
 
   usePolling(fetch, { interval: 10_000, enabled: autoRefresh && !!user });
 
