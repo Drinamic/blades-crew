@@ -10,6 +10,7 @@ import { tournamentService } from '../services/tournamentService';
 import { useAuthContext } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { usePolling } from '../hooks/usePolling';
+import { FCM_UPDATE_EVENT } from '../context/FCMContext';
 import { Tournament, StandingEntry, Match } from '../types';
 import './TorneoDettaglio.css';
 
@@ -79,10 +80,8 @@ export function TorneoDettaglioPage() {
       ]);
       setTournament(t);
       setStandings(s);
-      setMatches((prev) => {
-        detectChanges(m);
-        return m;
-      });
+      detectChanges(m);
+      setMatches(m);
     } catch {
       addToast('info', 'Aggiornamento fallito', 'Impossibile aggiornare i dati del torneo.');
     } finally {
@@ -92,6 +91,18 @@ export function TorneoDettaglioPage() {
 
   useEffect(() => { fetchAll(); }, [fetchAll]);
   usePolling(fetchAll, { interval: 10_000, immediate: false });
+
+  // Refresh immediato su notifica FCM relativa a questo torneo
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const data = (e as CustomEvent<Record<string, string>>).detail;
+      if (!data.tournamentId || data.tournamentId === id) {
+        fetchAll();
+      }
+    };
+    window.addEventListener(FCM_UPDATE_EVENT, handler);
+    return () => window.removeEventListener(FCM_UPDATE_EVENT, handler);
+  }, [id, fetchAll]);
 
   if (loading) {
     return (

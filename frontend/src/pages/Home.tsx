@@ -9,6 +9,7 @@ import { TournamentCard } from '../components/TournamentCard';
 import { useTournaments } from '../hooks/useTournaments';
 import { useAuthContext } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { useFCM } from '../context/FCMContext';
 import { notificationsService } from '../services/notificationsService';
 import { AppNotification, Tournament } from '../types';
 import './Home.css';
@@ -18,6 +19,7 @@ export function HomePage() {
   const { user } = useAuthContext();
   const { tournaments, isLoading, error, lastUpdated, refetch } = useTournaments();
   const { addToast } = useToast();
+  const { permissionStatus, requestPermission } = useFCM();
 
   const [recentNotifs, setRecentNotifs] = useState<AppNotification[]>([]);
 
@@ -70,6 +72,16 @@ export function HomePage() {
         {/* Loading */}
         {isLoading && !tournaments.length && (
           <div className="home-page__loading"><Spinner size="lg" /></div>
+        )}
+
+        {/* Banner permesso notifiche */}
+        {permissionStatus === 'idle' && (
+          <div className="home-page__push-banner">
+            <span>🔔 Vuoi ricevere notifiche push per sfide e badge?</span>
+            <Button variant="primary" size="sm" onClick={requestPermission}>
+              Attiva
+            </Button>
+          </div>
         )}
 
         {/* Notifiche recenti */}
