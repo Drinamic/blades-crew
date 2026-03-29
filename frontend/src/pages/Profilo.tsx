@@ -5,6 +5,7 @@ import { Button, SectionHeader, Spinner, Divider } from '../components/ui';
 import { UserProfile } from '../components/UserProfile';
 import { BadgeCard, MissionCard } from '../components/BadgeMissionCard';
 import { useAuthContext } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import { statsService } from '../services/statsService';
 import { badgesService } from '../services/badgesService';
 import { missionsService } from '../services/missionsService';
@@ -13,6 +14,7 @@ import './Profilo.css';
 
 export function ProfiloPage() {
   const { user, logout } = useAuthContext();
+  const { addToast } = useToast();
 
   const [stats, setStats]       = useState<UserStats | null>(null);
   const [badges, setBadges]     = useState<AppBadge[]>([]);
@@ -29,8 +31,10 @@ export function ProfiloPage() {
       setStats(s);
       setBadges(b as AppBadge[]);
       setMissions(m as Mission[]);
+    }).catch(() => {
+      addToast('info', 'Profilo', 'Impossibile caricare i dati del profilo.');
     }).finally(() => setLoading(false));
-  }, [user]);
+  }, [user, addToast]);
 
   const totalScore = stats
     ? stats.totalWins * 3 + (stats.tournamentsWon * 10)
