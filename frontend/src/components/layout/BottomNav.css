@@ -5,13 +5,31 @@
   right: 0;
   z-index: 100;
 
-  background: var(--clr-surface);
-  border-top: 1px solid var(--clr-border);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  /* Frosted glass TCG effect */
+  background: rgba(17, 17, 24, 0.88);
+  border-top: 1px solid rgba(255,255,255,0.08);
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
 
-  /* safe area for notch/gesture bar */
+  /* Safe area for notch/gesture bar */
   padding-bottom: var(--nav-safe);
+}
+
+/* Subtle top gradient line */
+.bottom-nav::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(232,255,58,0.15) 30%,
+    rgba(58,240,255,0.12) 70%,
+    transparent 100%
+  );
 }
 
 .bottom-nav__track {
@@ -28,36 +46,54 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 5px;
   padding: var(--sp-2) var(--sp-1);
   color: var(--clr-text-muted);
   transition: color var(--transition-base);
   position: relative;
   -webkit-tap-highlight-color: transparent;
+  text-decoration: none;
 }
 
 .bottom-nav__item:active {
-  opacity: 0.7;
+  opacity: 0.65;
 }
 
 .bottom-nav__item--active {
   color: var(--clr-primary);
 }
 
-/* icon wrapper with background pill on active */
+/* Active: top indicator bar */
+.bottom-nav__item--active::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 18%;
+  right: 18%;
+  height: 2px;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  background: var(--clr-primary);
+  box-shadow: var(--shadow-glow-primary);
+  animation: fadeIn 200ms ease both;
+}
+
+/* Icon container pill */
 .bottom-nav__icon-wrap {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 28px;
+  width: 48px;
+  height: 30px;
   border-radius: var(--radius-full);
-  transition: background var(--transition-base);
+  transition:
+    background var(--transition-base),
+    transform var(--transition-slow);
 }
 
 .bottom-nav__item--active .bottom-nav__icon-wrap {
   background: var(--clr-primary-dim);
+  transform: scale(1.08);
 }
 
 .bottom-nav__icon {
@@ -66,20 +102,22 @@
 }
 
 .bottom-nav__item--active .bottom-nav__icon {
-  transform: scale(1.15);
+  transform: scale(1.2);
+  filter: drop-shadow(0 0 6px rgba(232,255,58,0.5));
 }
 
-/* small dot indicator */
+/* Dot indicator */
 .bottom-nav__dot {
   position: absolute;
-  bottom: -2px;
+  bottom: -3px;
   left: 50%;
   transform: translateX(-50%);
   width: 4px;
   height: 4px;
   border-radius: 50%;
   background: var(--clr-primary);
-  animation: fadeIn 200ms ease both;
+  box-shadow: var(--shadow-glow-primary);
+  animation: popIn 300ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
 .bottom-nav__label {
@@ -88,19 +126,15 @@
   font-weight: var(--fw-medium);
   letter-spacing: 0.02em;
   line-height: 1;
-  transition: color var(--transition-base);
+  transition: color var(--transition-base), font-weight var(--transition-fast);
 }
 
-/* glow line at top of active item */
-.bottom-nav__item--active::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 20%;
-  right: 20%;
-  height: 2px;
-  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
-  background: var(--clr-primary);
-  box-shadow: var(--shadow-glow-primary);
-  animation: fadeIn 200ms ease both;
+.bottom-nav__item--active .bottom-nav__label {
+  font-weight: var(--fw-bold);
+}
+
+/* Light mode override */
+[data-theme="light"] .bottom-nav {
+  background: rgba(247, 247, 251, 0.92);
+  border-top-color: rgba(0,0,0,0.08);
 }
