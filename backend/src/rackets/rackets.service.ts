@@ -2,23 +2,45 @@ import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/commo
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateRacketDto } from './dto/create-racket.dto';
 
+const RACKET_SELECT = {
+  id: true,
+  racketCatalogId: true,
+  racketCatalog: true,
+  ownerId: true,
+  createdAt: true,
+  updatedAt: true,
+} as const;
+
 @Injectable()
 export class RacketsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(ownerId: string, dto: CreateRacketDto) {
-    return this.prisma.racket.create({ data: { ...dto, ownerId } });
+    const catalog = await this.prisma.racketCatalog.findUnique({
+      where: { id: dto.racketCatalogId },
+    });
+    if (!catalog) {
+      throw new NotFoundException(`RacketCatalog ${dto.racketCatalogId} non trovato.`);
+    }
+    return this.prisma.racket.create({
+      data: { racketCatalogId: dto.racketCatalogId, ownerId },
+      select: RACKET_SELECT,
+    });
   }
 
   async findByOwner(ownerId: string) {
     return this.prisma.racket.findMany({
       where: { ownerId },
+      select: RACKET_SELECT,
       orderBy: { createdAt: 'desc' },
     });
   }
 
   async findById(id: string) {
-    const racket = await this.prisma.racket.findUnique({ where: { id } });
+    const racket = await this.prisma.racket.findUnique({
+      where: { id },
+      include: { racketCatalog: true },
+    });
     if (!racket) throw new NotFoundException(`Racket ${id} non trovato.`);
     return racket;
   }

@@ -118,6 +118,9 @@ model RacketCatalog {
   type        EquipmentType
   description String?
 
+  /// Racket posseduti dagli utenti che referenziano questa voce
+  rackets Racket[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -131,6 +134,9 @@ model TipCatalog {
   slug        String        @unique
   type        EquipmentType
   description String?
+
+  /// Tip posseduti dagli utenti che referenziano questa voce
+  tips Tip[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -213,12 +219,12 @@ model Blade {
   @@map("blades")
 }
 
-/// Racket (disco) posseduto da un utente. Oggetto semplice senza statistiche proprie.
+/// Istanza di racket/disc posseduta da un utente.
+/// I metadati (nome, tipo) sono centralizzati in RacketCatalog.
 model Racket {
-  id       String        @id @default(uuid())
-  name     String
-  type     EquipmentType
-  imageUrl String? // URL MinIO (bucket: rackets)
+  id              String        @id @default(uuid())
+  racketCatalogId String
+  racketCatalog   RacketCatalog @relation(fields: [racketCatalogId], references: [id])
 
   ownerId String
   owner   User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
@@ -231,12 +237,12 @@ model Racket {
   @@map("rackets")
 }
 
-/// Tip/Bit posseduto da un utente. Oggetto semplice senza statistiche proprie.
+/// Istanza di tip/bit posseduta da un utente.
+/// I metadati (nome, tipo) sono centralizzati in TipCatalog.
 model Tip {
-  id       String        @id @default(uuid())
-  name     String
-  type     EquipmentType
-  imageUrl String? // URL MinIO (bucket: bits)
+  id           String     @id @default(uuid())
+  tipCatalogId String
+  tipCatalog   TipCatalog @relation(fields: [tipCatalogId], references: [id])
 
   ownerId String
   owner   User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
