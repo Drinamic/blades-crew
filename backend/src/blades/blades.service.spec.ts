@@ -3,7 +3,7 @@ import { NotFoundException, ForbiddenException } from '@nestjs/common';
 import { BladesService } from './blades.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { createPrismaMock } from '../test/prisma-mock.factory';
-import { bladeFixture, IDS } from '../test/fixtures';
+import { bladeFixture, bladeCatalogFixture, IDS } from '../test/fixtures';
 
 describe('BladesService', () => {
   let service: BladesService;
@@ -25,28 +25,32 @@ describe('BladesService', () => {
   // ─── create ───────────────────────────────────────────────────────────────
 
   describe('create', () => {
-    it('crea una blade e la associa all\'utente', async () => {
+    it('crea una blade dal catalogo e la associa all\'utente', async () => {
+      prisma.bladeCatalog.findUnique.mockResolvedValue(bladeCatalogFixture);
       prisma.blade.create.mockResolvedValue(bladeFixture);
 
-      const dto = {
-        name: 'Dran Sword',
-        type: 'ATTACK' as any,
-        description: 'Blade di attacco',
-        weight: 32.5,
-        balance: 7,
-        stamina: 5,
-        power: 9,
-        burst: 6,
-      };
-
+      const dto = { bladeCatalogId: IDS.BLADE_CAT_1 };
       const result = await service.create(IDS.USER_1, dto);
 
       expect(result).toEqual(bladeFixture);
+      expect(prisma.bladeCatalog.findUnique).toHaveBeenCalledWith({
+        where: { id: IDS.BLADE_CAT_1 },
+      });
       expect(prisma.blade.create).toHaveBeenCalledWith(
         expect.objectContaining({
-          data: expect.objectContaining({ ownerId: IDS.USER_1 }),
+          data: {
+            bladeCatalog: { connect: { id: IDS.BLADE_CAT_1 } },
+            owner: { connect: { id: IDS.USER_1 } },
+          },
         }),
       );
+    });
+
+    it('lancia NotFoundException se il catalogo non esiste', async () => {
+      prisma.bladeCatalog.findUnique.mockResolvedValue(null);
+      await expect(
+        service.create(IDS.USER_1, { bladeCatalogId: 'ghost-cat' }),
+      ).rejects.toThrow(NotFoundException);
     });
   });
 
@@ -75,32 +79,6 @@ describe('BladesService', () => {
     it('lancia NotFoundException se blade non trovata', async () => {
       prisma.blade.findUnique.mockResolvedValue(null);
       await expect(service.findById('ghost')).rejects.toThrow(NotFoundException);
-    });
-  });
-
-  // ─── update ───────────────────────────────────────────────────────────────
-
-  describe('update', () => {
-    it('aggiorna la blade se l\'utente è il proprietario', async () => {
-      prisma.blade.findUnique.mockResolvedValue(bladeFixture);
-      prisma.blade.update.mockResolvedValue({ ...bladeFixture, name: 'Nuovo nome' });
-
-      const result = await service.update(IDS.BLADE_1, IDS.USER_1, { name: 'Nuovo nome' });
-      expect(result.name).toBe('Nuovo nome');
-    });
-
-    it('lancia ForbiddenException se non è il proprietario', async () => {
-      prisma.blade.findUnique.mockResolvedValue(bladeFixture); // ownerId = USER_1
-      await expect(
-        service.update(IDS.BLADE_1, IDS.USER_2, { name: 'Hack' }),
-      ).rejects.toThrow(ForbiddenException);
-    });
-
-    it('lancia NotFoundException se blade non esiste', async () => {
-      prisma.blade.findUnique.mockResolvedValue(null);
-      await expect(
-        service.update('ghost', IDS.USER_1, {}),
-      ).rejects.toThrow(NotFoundException);
     });
   });
 

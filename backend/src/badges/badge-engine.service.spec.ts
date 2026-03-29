@@ -1,9 +1,16 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { BadgeEngineService } from './badge-engine.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { createPrismaMock } from '../test/prisma-mock.factory';
 import { badgeFixture, userFixture, IDS } from '../test/fixtures';
 import { RoundResult } from '@prisma/client';
+
+const notificationsMock = {
+  sendBadgeUnlocked: jest.fn().mockResolvedValue(undefined),
+  sendRoundAdded: jest.fn().mockResolvedValue(undefined),
+  sendMatchCompleted: jest.fn().mockResolvedValue(undefined),
+};
 
 describe('BadgeEngineService', () => {
   let service: BadgeEngineService;
@@ -15,6 +22,7 @@ describe('BadgeEngineService', () => {
       providers: [
         BadgeEngineService,
         { provide: PrismaService, useValue: prisma },
+        { provide: NotificationsService, useValue: notificationsMock },
       ],
     }).compile();
     service = module.get<BadgeEngineService>(BadgeEngineService);

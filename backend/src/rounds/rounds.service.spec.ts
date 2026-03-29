@@ -6,6 +6,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { BadgeEngineService } from '../badges/badge-engine.service';
 import { MissionEngineService } from '../missions/mission-engine.service';
 import { GatewayService } from '../gateway/gateway.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { createPrismaMock } from '../test/prisma-mock.factory';
 import { matchFixture, roundFixture, IDS } from '../test/fixtures';
 
@@ -22,6 +23,11 @@ const gatewayMock = {
 
 const badgeEngineMock = { checkAfterMatch: jest.fn().mockResolvedValue(undefined) };
 const missionEngineMock = { updateAfterMatch: jest.fn().mockResolvedValue(undefined) };
+const notificationsMock = {
+  sendRoundAdded: jest.fn().mockResolvedValue(undefined),
+  sendMatchCompleted: jest.fn().mockResolvedValue(undefined),
+  sendBadgeUnlocked: jest.fn().mockResolvedValue(undefined),
+};
 
 describe('RoundsService', () => {
   let service: RoundsService;
@@ -37,6 +43,7 @@ describe('RoundsService', () => {
         { provide: BadgeEngineService, useValue: badgeEngineMock },
         { provide: MissionEngineService, useValue: missionEngineMock },
         { provide: GatewayService, useValue: gatewayMock },
+        { provide: NotificationsService, useValue: notificationsMock },
       ],
     }).compile();
 

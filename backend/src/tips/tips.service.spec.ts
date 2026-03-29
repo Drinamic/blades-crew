@@ -3,7 +3,7 @@ import { NotFoundException, ForbiddenException } from '@nestjs/common';
 import { TipsService } from './tips.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { createPrismaMock } from '../test/prisma-mock.factory';
-import { tipFixture, IDS } from '../test/fixtures';
+import { tipFixture, tipCatalogFixture, IDS } from '../test/fixtures';
 
 describe('TipsService', () => {
   let service: TipsService;
@@ -23,15 +23,32 @@ describe('TipsService', () => {
   afterEach(() => jest.clearAllMocks());
 
   describe('create', () => {
-    it('crea un tip con ownerId', async () => {
+    it('crea un tip dal catalogo e lo associa all\'utente', async () => {
+      prisma.tipCatalog.findUnique.mockResolvedValue(tipCatalogFixture);
       prisma.tip.create.mockResolvedValue(tipFixture);
 
-      const result = await service.create(IDS.USER_1, { name: 'Flat', description: null });
+      const dto = { tipCatalogId: IDS.TIP_CAT_1 };
+      const result = await service.create(IDS.USER_1, dto);
 
-      expect(prisma.tip.create).toHaveBeenCalledWith({
-        data: { name: 'Flat', description: null, ownerId: IDS.USER_1 },
+      expect(prisma.tipCatalog.findUnique).toHaveBeenCalledWith({
+        where: { id: IDS.TIP_CAT_1 },
       });
+      expect(prisma.tip.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: {
+            tipCatalog: { connect: { id: IDS.TIP_CAT_1 } },
+            owner: { connect: { id: IDS.USER_1 } },
+          },
+        }),
+      );
       expect(result).toEqual(tipFixture);
+    });
+
+    it('lancia NotFoundException se il catalogo non esiste', async () => {
+      prisma.tipCatalog.findUnique.mockResolvedValue(null);
+      await expect(
+        service.create(IDS.USER_1, { tipCatalogId: 'ghost-cat' }),
+      ).rejects.toThrow(NotFoundException);
     });
   });
 
@@ -41,10 +58,12 @@ describe('TipsService', () => {
 
       const result = await service.findByOwner(IDS.USER_1);
 
-      expect(prisma.tip.findMany).toHaveBeenCalledWith({
-        where: { ownerId: IDS.USER_1 },
-        orderBy: { createdAt: 'desc' },
-      });
+      expect(prisma.tip.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { ownerId: IDS.USER_1 },
+          orderBy: { createdAt: 'desc' },
+        }),
+      );
       expect(result).toHaveLength(1);
     });
   });

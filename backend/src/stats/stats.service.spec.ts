@@ -109,9 +109,9 @@ describe('StatsService', () => {
   describe('getBladeTypeStats', () => {
     it('aggrega le statistiche per tipo di blade', async () => {
       prisma.blade.findMany.mockResolvedValue([
-        { type: 'ATTACK', totalWins: 5, totalLosses: 2, totalUsage: 7 },
-        { type: 'ATTACK', totalWins: 3, totalLosses: 1, totalUsage: 4 },
-        { type: 'STAMINA', totalWins: 2, totalLosses: 4, totalUsage: 6 },
+        { bladeCatalog: { type: 'ATTACK' }, totalWins: 5, totalLosses: 2, totalUsage: 7 },
+        { bladeCatalog: { type: 'ATTACK' }, totalWins: 3, totalLosses: 1, totalUsage: 4 },
+        { bladeCatalog: { type: 'STAMINA' }, totalWins: 2, totalLosses: 4, totalUsage: 6 },
       ]);
 
       const result = await service.getBladeTypeStats(IDS.USER_1);
@@ -127,7 +127,7 @@ describe('StatsService', () => {
 
     it('restituisce winrate 0 per blade mai usate', async () => {
       prisma.blade.findMany.mockResolvedValue([
-        { type: 'DEFENSE', totalWins: 0, totalLosses: 0, totalUsage: 0 },
+        { bladeCatalog: { type: 'DEFENSE' }, totalWins: 0, totalLosses: 0, totalUsage: 0 },
       ]);
 
       const result = await service.getBladeTypeStats(IDS.USER_1);
@@ -198,18 +198,18 @@ describe('StatsService', () => {
           totalWins: 2,
           totalLosses: 1,
           totalUsage: 3,
-          blade: { name: 'Dran Sword' },
-          racket: { name: 'Wizard Rod' },
-          tip: { name: 'Flat' },
+          blade: { bladeCatalog: { name: 'Dran Sword', type: 'ATTACK' } },
+          racket: { racketCatalog: { name: 'Wizard Rod', type: 'BALANCE' } },
+          tip: { tipCatalog: { name: 'Flat', type: 'STAMINA' } },
         },
         {
           id: IDS.COMBO_2,
           totalWins: 1,
           totalLosses: 0,
           totalUsage: 1,
-          blade: { name: 'Dran Buster' },
-          racket: { name: 'Dran Rod' },
-          tip: { name: 'Ball' },
+          blade: { bladeCatalog: { name: 'Dran Buster', type: 'ATTACK' } },
+          racket: { racketCatalog: { name: 'Dran Rod', type: 'BALANCE' } },
+          tip: { tipCatalog: { name: 'Ball', type: 'STAMINA' } },
         },
       ]);
 

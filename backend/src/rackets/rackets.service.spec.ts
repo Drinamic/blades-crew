@@ -3,7 +3,7 @@ import { NotFoundException, ForbiddenException } from '@nestjs/common';
 import { RacketsService } from './rackets.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { createPrismaMock } from '../test/prisma-mock.factory';
-import { racketFixture, IDS } from '../test/fixtures';
+import { racketFixture, racketCatalogFixture, IDS } from '../test/fixtures';
 
 describe('RacketsService', () => {
   let service: RacketsService;
@@ -23,15 +23,32 @@ describe('RacketsService', () => {
   afterEach(() => jest.clearAllMocks());
 
   describe('create', () => {
-    it('crea un racket con ownerId', async () => {
+    it('crea un racket dal catalogo e lo associa all\'utente', async () => {
+      prisma.racketCatalog.findUnique.mockResolvedValue(racketCatalogFixture);
       prisma.racket.create.mockResolvedValue(racketFixture);
 
-      const result = await service.create(IDS.USER_1, { name: 'Wizard Rod', description: null });
+      const dto = { racketCatalogId: IDS.RACKET_CAT_1 };
+      const result = await service.create(IDS.USER_1, dto);
 
-      expect(prisma.racket.create).toHaveBeenCalledWith({
-        data: { name: 'Wizard Rod', description: null, ownerId: IDS.USER_1 },
+      expect(prisma.racketCatalog.findUnique).toHaveBeenCalledWith({
+        where: { id: IDS.RACKET_CAT_1 },
       });
+      expect(prisma.racket.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: {
+            racketCatalog: { connect: { id: IDS.RACKET_CAT_1 } },
+            owner: { connect: { id: IDS.USER_1 } },
+          },
+        }),
+      );
       expect(result).toEqual(racketFixture);
+    });
+
+    it('lancia NotFoundException se il catalogo non esiste', async () => {
+      prisma.racketCatalog.findUnique.mockResolvedValue(null);
+      await expect(
+        service.create(IDS.USER_1, { racketCatalogId: 'ghost-cat' }),
+      ).rejects.toThrow(NotFoundException);
     });
   });
 
@@ -41,10 +58,12 @@ describe('RacketsService', () => {
 
       const result = await service.findByOwner(IDS.USER_1);
 
-      expect(prisma.racket.findMany).toHaveBeenCalledWith({
-        where: { ownerId: IDS.USER_1 },
-        orderBy: { createdAt: 'desc' },
-      });
+      expect(prisma.racket.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { ownerId: IDS.USER_1 },
+          orderBy: { createdAt: 'desc' },
+        }),
+      );
       expect(result).toHaveLength(1);
     });
   });

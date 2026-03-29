@@ -28,6 +28,15 @@ export function createPrismaMock() {
     user: mockModel(
       'findUnique', 'findMany', 'findFirst', 'create', 'update', 'delete', 'count',
     ),
+    bladeCatalog: mockModel(
+      'findUnique', 'findMany', 'create', 'update', 'delete',
+    ),
+    racketCatalog: mockModel(
+      'findUnique', 'findMany', 'create', 'update', 'delete',
+    ),
+    tipCatalog: mockModel(
+      'findUnique', 'findMany', 'create', 'update', 'delete',
+    ),
     blade: mockModel(
       'findUnique', 'findMany', 'create', 'update', 'delete', 'count',
     ),
