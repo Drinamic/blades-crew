@@ -1,4 +1,5 @@
 .tournament-card {
+  position: relative;
   background: var(--clr-surface);
   border: 1.5px solid var(--clr-border);
   border-radius: var(--radius-lg);
@@ -6,14 +7,55 @@
   display: flex;
   flex-direction: column;
   gap: var(--sp-3);
-  transition: border-color var(--transition-fast);
+  overflow: hidden;
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    transform var(--transition-fast);
+  cursor: default;
+}
+
+/* Shimmer overlay */
+.tournament-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--card-holo-gradient);
+  background-size: 200% 100%;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 0.25s ease;
+}
+
+.tournament-card:hover::before {
+  animation: holoSweep 0.7s ease forwards;
 }
 
 .tournament-card:hover {
   border-color: var(--clr-border-hover);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card-hover);
 }
 
-/* Header */
+/* Active tournament: animated glow border */
+.tournament-card--active {
+  border-color: rgba(58,255,158,0.4);
+  animation: pulse-glow-success 2.5s ease infinite;
+}
+
+@keyframes pulse-glow-success {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(58,255,158,0); }
+  50%       { box-shadow: 0 0 20px rgba(58,255,158,0.2), 0 0 0 1px rgba(58,255,158,0.15); }
+}
+
+/* Content above shimmer overlay */
+.tournament-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Status header */
 .tournament-card__header {
   display: flex;
   align-items: center;
@@ -28,11 +70,33 @@
   letter-spacing: 0.06em;
   padding: 3px var(--sp-2);
   border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
 }
 
-.tournament-card__status--pending   { background: rgba(255,179,71,0.12);  color: var(--clr-warning); }
-.tournament-card__status--active    { background: rgba(58,255,158,0.12);  color: var(--clr-success); }
-.tournament-card__status--completed { background: var(--clr-surface-3);   color: var(--clr-text-muted); }
+.tournament-card__status--pending   {
+  background: rgba(255,179,71,0.14);
+  color: var(--clr-warning);
+}
+.tournament-card__status--active    {
+  background: rgba(58,255,158,0.14);
+  color: var(--clr-success);
+}
+.tournament-card__status--completed {
+  background: var(--clr-surface-3);
+  color: var(--clr-text-muted);
+}
+
+/* Live dot for active tournaments */
+.tournament-card__live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--clr-success);
+  animation: livePulse 1.4s ease infinite;
+  flex-shrink: 0;
+}
 
 .tournament-card__type {
   font-family: var(--font-display);
@@ -40,6 +104,10 @@
   font-weight: var(--fw-medium);
   color: var(--clr-text-subtle);
   margin-left: auto;
+  background: var(--clr-surface-2);
+  padding: 2px var(--sp-2);
+  border-radius: var(--radius-full);
+  border: 1px solid var(--clr-border);
 }
 
 /* Name */
@@ -67,6 +135,7 @@
   display: flex;
   align-items: center;
   gap: var(--sp-3);
+  flex-wrap: wrap;
 }
 
 .tournament-card__participants {
@@ -78,33 +147,53 @@
   font-size: var(--text-xs);
   color: var(--clr-accent);
   font-weight: var(--fw-semi);
+  background: var(--clr-accent-dim);
+  padding: 2px var(--sp-2);
+  border-radius: var(--radius-full);
+}
+
+/* Capacity bar */
+.tournament-card__capacity {
+  width: 100%;
+  height: 3px;
+  background: var(--clr-surface-3);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.tournament-card__capacity-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: linear-gradient(90deg, var(--clr-accent), var(--clr-primary));
+  transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 /* CTA Button */
 .tournament-card__btn {
   width: 100%;
-  height: 44px;
+  height: 46px;
   border-radius: var(--radius-md);
   font-family: var(--font-display);
   font-size: var(--text-base);
-  font-weight: var(--fw-semi);
-  letter-spacing: 0.02em;
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.04em;
   background: var(--clr-primary);
   color: #0a0a0f;
   border: none;
   cursor: pointer;
   transition:
     filter var(--transition-fast),
-    box-shadow var(--transition-fast);
+    box-shadow var(--transition-fast),
+    transform 80ms ease;
 }
 
 .tournament-card__btn:hover {
-  filter: brightness(1.06);
+  filter: brightness(1.08);
   box-shadow: var(--shadow-glow-primary);
 }
 
 .tournament-card__btn:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 
 .tournament-card__btn--registered {
