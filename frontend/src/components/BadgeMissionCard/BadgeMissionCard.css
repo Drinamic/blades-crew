@@ -8,37 +8,67 @@
   border: 1.5px solid var(--clr-border);
   border-radius: var(--radius-lg);
   padding: var(--sp-3) var(--sp-4);
-  transition: border-color var(--transition-fast);
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    transform var(--transition-fast);
+  overflow: hidden;
+  position: relative;
+}
+
+/* Shimmer overlay */
+.badge-card--unlocked::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--card-holo-gradient);
+  background-size: 200% 100%;
+  animation: holoSweep 0.8s ease forwards;
+  pointer-events: none;
+  z-index: 0;
 }
 
 .badge-card--unlocked {
   border-color: var(--clr-primary);
+  box-shadow: var(--shadow-glow-primary);
+}
+
+.badge-card--unlocked:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card-hover), var(--shadow-glow-primary);
 }
 
 .badge-card--locked {
-  opacity: 0.6;
-  filter: grayscale(0.4);
+  opacity: 0.55;
+  filter: grayscale(0.5);
 }
 
+.badge-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Icon wrap */
 .badge-card__icon-wrap {
   position: relative;
   flex-shrink: 0;
-  width: 48px;
-  height: 48px;
+  width: 52px;
+  height: 52px;
   border-radius: var(--radius-full);
   background: var(--clr-surface-2);
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: background var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .badge-card--unlocked .badge-card__icon-wrap {
   background: var(--clr-primary-dim);
-  box-shadow: var(--shadow-glow-primary);
+  animation: badgeGlow 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
 .badge-card__icon {
-  font-size: 1.6rem;
+  font-size: 1.75rem;
   line-height: 1;
 }
 
@@ -49,6 +79,7 @@
   font-size: 0.75rem;
 }
 
+/* Body */
 .badge-card__body {
   display: flex;
   flex-direction: column;
@@ -78,10 +109,19 @@
   padding: 2px var(--sp-2);
   border-radius: var(--radius-full);
   display: inline-block;
+  width: fit-content;
 }
 
-.badge-card__status--unlocked { background: var(--clr-primary-dim); color: var(--clr-primary); }
-.badge-card__status--locked   { background: var(--clr-surface-3);   color: var(--clr-text-subtle); }
+.badge-card__status--unlocked {
+  background: var(--clr-primary-dim);
+  color: var(--clr-primary);
+  animation: popIn 400ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: 200ms;
+}
+.badge-card__status--locked {
+  background: var(--clr-surface-3);
+  color: var(--clr-text-subtle);
+}
 
 /* ─── MissionCard ───────────────────────────────── */
 
@@ -93,11 +133,12 @@
   border: 1.5px solid var(--clr-border);
   border-radius: var(--radius-lg);
   padding: var(--sp-4);
-  transition: border-color var(--transition-fast);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .mission-card--completed {
-  border-color: var(--clr-success);
+  border-color: rgba(58,255,158,0.4);
+  box-shadow: 0 0 12px rgba(58,255,158,0.08);
 }
 
 .mission-card--expired {
@@ -106,13 +147,14 @@
 
 .mission-card__icon-wrap {
   flex-shrink: 0;
-  width: 44px;
-  height: 44px;
+  width: 46px;
+  height: 46px;
   border-radius: var(--radius-md);
   background: var(--clr-surface-2);
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: background var(--transition-fast);
 }
 
 .mission-card--completed .mission-card__icon-wrap {
@@ -165,9 +207,9 @@
   flex-shrink: 0;
 }
 
-.mission-status--active    { background: rgba(58,240,255,0.10);  color: var(--clr-accent);  }
-.mission-status--completed { background: rgba(58,255,158,0.12);  color: var(--clr-success); }
-.mission-status--expired   { background: var(--clr-surface-3);   color: var(--clr-text-subtle); }
+.mission-status--active    { background: rgba(58,240,255,0.12); color: var(--clr-accent);  }
+.mission-status--completed { background: rgba(58,255,158,0.14); color: var(--clr-success); }
+.mission-status--expired   { background: var(--clr-surface-3);  color: var(--clr-text-subtle); }
 
 /* Progress */
 .mission-card__progress-wrap {
@@ -178,7 +220,7 @@
 
 .mission-card__progress-bar {
   flex: 1;
-  height: 6px;
+  height: 7px;
   background: var(--clr-surface-3);
   border-radius: var(--radius-full);
   overflow: hidden;
@@ -186,9 +228,15 @@
 
 .mission-card__progress-fill {
   height: 100%;
-  background: var(--clr-accent);
+  background: linear-gradient(90deg, var(--clr-accent), var(--clr-primary));
   border-radius: var(--radius-full);
-  transition: width var(--transition-slow);
+  transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 0 6px rgba(58,240,255,0.25);
+}
+
+.mission-card--completed .mission-card__progress-fill {
+  background: linear-gradient(90deg, var(--clr-success), var(--clr-primary));
+  box-shadow: 0 0 6px rgba(58,255,158,0.25);
 }
 
 .mission-card__progress-label {
