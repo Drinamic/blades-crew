@@ -5,49 +5,63 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateBladeDto } from './dto/create-blade.dto';
-import { UpdateBladeDto } from './dto/update-blade.dto';
+
+/** Select con catalogo incluso — risposta standard per tutti gli endpoint blade */
+const BLADE_SELECT = {
+  id: true,
+  bladeCatalogId: true,
+  bladeCatalog: true,
+  totalWins: true,
+  totalLosses: true,
+  totalUsage: true,
+  ownerId: true,
+  createdAt: true,
+  updatedAt: true,
+} as const;
 
 @Injectable()
 export class BladesService {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** Crea una nuova blade nel inventario dell'utente */
+  /** Aggiunge una blade dal catalogo all'inventario dell'utente */
   async create(ownerId: string, dto: CreateBladeDto) {
+    const catalog = await this.prisma.bladeCatalog.findUnique({
+      where: { id: dto.bladeCatalogId },
+    });
+    if (!catalog) {
+      throw new NotFoundException(`BladeCatalog ${dto.bladeCatalogId} non trovato.`);
+    }
     return this.prisma.blade.create({
-      data: { ...dto, ownerId },
+      data: { bladeCatalogId: dto.bladeCatalogId, ownerId },
+      select: BLADE_SELECT,
     });
   }
 
-  /** Tutte le blade di un utente con statistiche */
+  /** Tutte le blade dell'utente con dati catalogo */
   async findByOwner(ownerId: string) {
     return this.prisma.blade.findMany({
       where: { ownerId },
+      select: BLADE_SELECT,
       orderBy: { createdAt: 'desc' },
     });
   }
 
-  /** Dettaglio blade con combo che la usano */
+  /** Dettaglio blade con dati catalogo e combo */
   async findById(id: string) {
     const blade = await this.prisma.blade.findUnique({
       where: { id },
       include: {
+        bladeCatalog: true,
         combos: {
-          include: { racket: true, tip: true },
+          include: {
+            racket: { include: { racketCatalog: true } },
+            tip:    { include: { tipCatalog: true } },
+          },
         },
       },
     });
     if (!blade) throw new NotFoundException(`Blade ${id} non trovata.`);
     return blade;
-  }
-
-  /** Aggiorna una blade (solo il proprietario) */
-  async update(id: string, requesterId: string, dto: UpdateBladeDto) {
-    const blade = await this.prisma.blade.findUnique({ where: { id } });
-    if (!blade) throw new NotFoundException(`Blade ${id} non trovata.`);
-    if (blade.ownerId !== requesterId) {
-      throw new ForbiddenException('Non sei il proprietario di questa blade.');
-    }
-    return this.prisma.blade.update({ where: { id }, data: dto });
   }
 
   /** Elimina una blade (solo il proprietario, se non in combo attive) */

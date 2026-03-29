@@ -101,6 +101,9 @@ model BladeCatalog {
   power   Float @default(0)
   burst   Float @default(0)
 
+  /// Blade possedute dagli utenti che referenziano questa voce
+  blades Blade[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -186,20 +189,13 @@ model User {
   @@map("users")
 }
 
-/// Blade posseduta da un utente, con attributi fisici e statistiche di performance.
+/// Istanza di blade posseduta da un utente.
+/// I metadati (nome, tipo, attributi) sono centralizzati in BladeCatalog.
 model Blade {
-  id          String    @id @default(uuid())
-  name        String
-  type        BladeType
-  description String?
-  imageUrl    String? // URL MinIO (bucket: blades)
-
-  // ── Attributi fisici (scala 0–10) ─────────────────────────────────────────
-  weight  Float @default(0)
-  balance Float @default(0)
-  stamina Float @default(0)
-  power   Float @default(0)
-  burst   Float @default(0)
+  id             String       @id @default(uuid())
+  /// Riferimento alla voce di catalogo (fonte di verità per nome/tipo/attributi)
+  bladeCatalogId String
+  bladeCatalog   BladeCatalog @relation(fields: [bladeCatalogId], references: [id])
 
   // ── Statistiche di performance (aggiornate a fine match) ─────────────────
   totalWins   Int @default(0)
