@@ -27,7 +27,7 @@ interface PartCardProps {
 function PartCard({ part, partLabel, selected, onClick }: PartCardProps) {
   return (
     <div
-      className={`part-card ${selected ? 'part-card--selected' : ''} ${onClick ? 'part-card--clickable' : ''}`}
+      className={`part-card part-card--${part.type} ${selected ? 'part-card--selected' : ''} ${onClick ? 'part-card--clickable' : ''}`}
       onClick={() => onClick?.(part)}
       role={onClick ? 'button' : undefined}
       tabIndex={onClick ? 0 : undefined}
