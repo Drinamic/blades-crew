@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faRotate } from '@fortawesome/free-solid-svg-icons';
@@ -6,9 +6,9 @@ import { PageLayout } from '../components/layout/PageLayout';
 import { TopBar } from '../components/layout/TopBar';
 import { SectionHeader, Spinner, EmptyState, Button } from '../components/ui';
 import { TournamentCard } from '../components/TournamentCard';
-import { NotificationToastContainer } from '../components/NotificationToast';
 import { useTournaments } from '../hooks/useTournaments';
 import { useAuthContext } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import { notificationsService } from '../services/notificationsService';
 import { AppNotification, Tournament } from '../types';
 import './Home.css';
@@ -17,21 +17,21 @@ export function HomePage() {
   const navigate = useNavigate();
   const { user } = useAuthContext();
   const { tournaments, isLoading, error, lastUpdated, refetch } = useTournaments();
+  const { addToast } = useToast();
 
-  const [toasts, setToasts] = useState<AppNotification[]>([]);
   const [recentNotifs, setRecentNotifs] = useState<AppNotification[]>([]);
-
-  const dismissToast = useCallback((id: string) => {
-    setToasts((prev) => prev.filter((n) => n.id !== id));
-  }, []);
 
   useEffect(() => {
     notificationsService.getMy().then((notifs) => {
-      const unread = notifs.filter((n) => !n.read);
       setRecentNotifs(notifs.slice(0, 5));
-      setToasts(unread.slice(0, 3));
-    }).catch(() => {});
-  }, []);
+      // Show unread notifications as global toasts
+      notifs.filter((n) => !n.read).slice(0, 3).forEach((n) => {
+        addToast(n.type, n.title, n.message);
+      });
+    }).catch(() => {
+      addToast('info', 'Notifiche', 'Impossibile caricare le notifiche.');
+    });
+  }, [addToast]);
 
   const active  = tournaments.filter((t) => t.status === 'active');
   const pending = tournaments.filter((t) => t.status === 'pending');
@@ -50,9 +50,6 @@ export function HomePage() {
         showNotifications
       />
     }>
-      {/* Live toast notifications */}
-      <NotificationToastContainer notifications={toasts} onDismiss={dismissToast} />
-
       <div className="home-page animate-fade-in">
         {/* Greeting */}
         <div className="home-page__greeting">
