@@ -27,7 +27,7 @@ export function MatchCard({ match, currentUserId }: MatchCardProps) {
   const winnerId = match.winner?.id;
 
   return (
-    <div className={`match-card ${isMine ? 'match-card--mine' : ''}`}>
+    <div className={`match-card ${isMine ? 'match-card--mine' : ''} ${match.status === 'in_progress' ? 'match-card--in-progress' : ''}`}>
       {/* Players */}
       <div className="match-card__players">
         <PlayerSide
@@ -53,9 +53,12 @@ export function MatchCard({ match, currentUserId }: MatchCardProps) {
       {/* Status badge */}
       <div className="match-card__footer">
         <span className={`match-card__status match-card__status--${match.status}`}>
-          {match.status === 'pending' && 'In attesa'}
-          {match.status === 'in_progress' && '🔴 In corso'}
-          {match.status === 'completed' && '✓ Completato'}
+          {match.status === 'in_progress' && (
+            <span className="match-card__live-dot" aria-hidden="true" />
+          )}
+          {match.status === 'pending'     && 'In attesa'}
+          {match.status === 'in_progress' && 'In corso'}
+          {match.status === 'completed'   && '✓ Completato'}
         </span>
 
         {/* Round pills */}
