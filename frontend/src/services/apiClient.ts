@@ -33,7 +33,10 @@ apiClient.interceptors.response.use(
     if (status === 401) {
       localStorage.removeItem('access_token');
       localStorage.removeItem('user');
-      window.location.href = '/login';
+      // Notify the React auth context via a DOM event instead of hard-navigating.
+      // This keeps React Router in control and avoids full-page reloads on
+      // background polling 401s.
+      window.dispatchEvent(new CustomEvent('auth:expired'));
       return Promise.reject(error);
     }
 
