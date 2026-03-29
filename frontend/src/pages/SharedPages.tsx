@@ -9,6 +9,7 @@ import { bladeService, racketService, bitService } from '../services/inventorySe
 import { comboService } from '../services/comboService';
 import { tournamentService } from '../services/tournamentService';
 import { statsService } from '../services/statsService';
+import { useToast } from '../context/ToastContext';
 import { Blade, Racket, Bit, Combo, UserStats, BladeStats, ComboStats } from '../types';
 import './SharedPages.css';
 
@@ -16,6 +17,7 @@ import './SharedPages.css';
 
 export function InventarioPage() {
   const navigate = useNavigate();
+  const { addToast } = useToast();
   const [blades, setBlades]     = useState<Blade[]>([]);
   const [rackets, setRackets]   = useState<Racket[]>([]);
   const [bits, setBits]         = useState<Bit[]>([]);
@@ -31,8 +33,9 @@ export function InventarioPage() {
   useEffect(() => {
     Promise.all([bladeService.getMy(), racketService.getMy(), bitService.getMy()])
       .then(([b, r, bi]) => { setBlades(b); setRackets(r); setBits(bi); })
+      .catch(() => addToast('info', 'Inventario', 'Impossibile caricare l\'inventario.'))
       .finally(() => setLoading(false));
-  }, []);
+  }, [addToast]);
 
   const startCombo = () => {
     setSelected({});
@@ -55,7 +58,7 @@ export function InventarioPage() {
       setComboStep('idle');
       navigate('/combo');
     } catch {
-      // ignored — user can retry
+      addToast('info', 'Errore', 'Impossibile salvare la combo.');
     } finally {
       setSaving(false);
     }
@@ -223,21 +226,26 @@ function SummaryRow({ label, value }: { label: string; value: string }) {
 // ─── COMBO ─────────────────────────────────────────────────────
 
 export function ComboPage() {
+  const { addToast } = useToast();
   const [combos, setCombos]           = useState<Combo[]>([]);
   const [registeredComboIds, setRegisteredComboIds] = useState<Set<string>>(new Set());
   const [loading, setLoading]         = useState(true);
 
   const fetchData = useCallback(async () => {
-    const [cs, regs] = await Promise.all([
-      comboService.getMy(),
-      tournamentService.getMyRegistrations().catch(() => []),
-    ]);
-    setCombos(cs);
-    const ids = new Set<string>(
-      regs.flatMap((r) => r.combos.map((c) => c.id)),
-    );
-    setRegisteredComboIds(ids);
-  }, []);
+    try {
+      const [cs, regs] = await Promise.all([
+        comboService.getMy(),
+        tournamentService.getMyRegistrations().catch(() => []),
+      ]);
+      setCombos(cs);
+      const ids = new Set<string>(
+        regs.flatMap((r) => r.combos.map((c) => c.id)),
+      );
+      setRegisteredComboIds(ids);
+    } catch {
+      addToast('info', 'Combo', 'Impossibile caricare le combo.');
+    }
+  }, [addToast]);
 
   useEffect(() => {
     fetchData().finally(() => setLoading(false));
@@ -273,6 +281,7 @@ export function ComboPage() {
 // ─── STATISTICHE ───────────────────────────────────────────────
 
 export function StatistichePage() {
+  const { addToast } = useToast();
   const [stats, setStats]           = useState<UserStats | null>(null);
   const [bladeStats, setBladeStats] = useState<BladeStats[]>([]);
   const [comboStats, setComboStats] = useState<ComboStats[]>([]);
@@ -287,8 +296,10 @@ export function StatistichePage() {
       setStats(s);
       setBladeStats(b as BladeStats[]);
       setComboStats(c as ComboStats[]);
+    }).catch(() => {
+      addToast('info', 'Statistiche', 'Impossibile caricare le statistiche.');
     }).finally(() => setLoading(false));
-  }, []);
+  }, [addToast]);
 
   const winRate = stats && (stats.totalWins + stats.totalLosses) > 0
     ? Math.round((stats.totalWins / (stats.totalWins + stats.totalLosses)) * 100)
