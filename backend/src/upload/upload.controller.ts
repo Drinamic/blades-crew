@@ -88,94 +88,53 @@ export class UploadController {
     return this.uploadService.deleteAvatar(user.sub);
   }
 
-  // ─── Blade ───────────────────────────────────────────────────────────────
+  // ─── Catalog images (admin) ───────────────────────────────────────────────
 
-  /**
-   * POST /api/upload/blades/:id/image
-   * Carica o sostituisce l'immagine di una blade.
-   * Solo il proprietario della blade può effettuare questo upload.
-   * Campo multipart: "file"
-   */
-  @Post('blades/:id/image')
-  @UseInterceptors(
-    FileInterceptor('file', { storage: memoryStorage() }),
-  )
-  uploadBladeImage(
-    @Param('id') bladeId: string,
-    @CurrentUser() user: JwtPayload,
+  @Post('catalog/blades/:id/image')
+  @UseGuards(RolesGuard)
+  @Roles(Role.ADMIN, Role.SUPER_ADMIN)
+  @UseInterceptors(FileInterceptor('file', { storage: memoryStorage() }))
+  uploadBladeCatalogImage(
+    @Param('id') catalogId: string,
     @UploadedFile() file: Express.Multer.File,
   ) {
     this.assertFile(file);
-    return this.uploadService.uploadBladeImage(
-      bladeId,
-      user.sub,
+    return this.uploadService.uploadBladeCatalogImage(
+      catalogId,
       file.buffer,
       file.mimetype,
       file.originalname,
     );
   }
 
-  /**
-   * DELETE /api/upload/blades/:id/image
-   * Elimina l'immagine di una blade e azzera imageUrl nel DB.
-   */
-  @Delete('blades/:id/image')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  deleteBladeImage(
-    @Param('id') bladeId: string,
-    @CurrentUser() user: JwtPayload,
-  ) {
-    return this.uploadService.deleteBladeImage(bladeId, user.sub);
-  }
-
-  // ─── Racket ───────────────────────────────────────────────────────────────
-
-  /**
-   * POST /api/upload/rackets/:id/image
-   * Carica o sostituisce l'immagine di un racket.
-   * Solo il proprietario può effettuare questo upload.
-   * Campo multipart: "file"
-   */
-  @Post('rackets/:id/image')
-  @UseInterceptors(
-    FileInterceptor('file', { storage: memoryStorage() }),
-  )
-  uploadRacketImage(
-    @Param('id') racketId: string,
-    @CurrentUser() user: JwtPayload,
+  @Post('catalog/rackets/:id/image')
+  @UseGuards(RolesGuard)
+  @Roles(Role.ADMIN, Role.SUPER_ADMIN)
+  @UseInterceptors(FileInterceptor('file', { storage: memoryStorage() }))
+  uploadRacketCatalogImage(
+    @Param('id') catalogId: string,
     @UploadedFile() file: Express.Multer.File,
   ) {
     this.assertFile(file);
-    return this.uploadService.uploadRacketImage(
-      racketId,
-      user.sub,
+    return this.uploadService.uploadRacketCatalogImage(
+      catalogId,
       file.buffer,
       file.mimetype,
       file.originalname,
     );
   }
 
-  // ─── Tip ─────────────────────────────────────────────────────────────────
-
-  /**
-   * POST /api/upload/tips/:id/image
-   * Carica o sostituisce l'immagine di un tip (bit).
-   * Solo il proprietario può effettuare questo upload.
-   * Campo multipart: "file"
-   */
-  @Post('tips/:id/image')
-  @UseInterceptors(
-    FileInterceptor('file', { storage: memoryStorage() }),
-  )
-  uploadTipImage(
-    @Param('id') tipId: string,
-    @CurrentUser() user: JwtPayload,
+  @Post('catalog/tips/:id/image')
+  @UseGuards(RolesGuard)
+  @Roles(Role.ADMIN, Role.SUPER_ADMIN)
+  @UseInterceptors(FileInterceptor('file', { storage: memoryStorage() }))
+  uploadTipCatalogImage(
+    @Param('id') catalogId: string,
     @UploadedFile() file: Express.Multer.File,
   ) {
     this.assertFile(file);
-    return this.uploadService.uploadTipImage(
-      tipId,
-      user.sub,
+    return this.uploadService.uploadTipCatalogImage(
+      catalogId,
       file.buffer,
       file.mimetype,
       file.originalname,
