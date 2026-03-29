@@ -1,5 +1,5 @@
 import { useParams, useNavigate } from 'react-router-dom';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowLeft, faTrophy, faChartBar, faBolt } from '@fortawesome/free-solid-svg-icons';
 import { PageLayout } from '../components/layout/PageLayout';
@@ -8,6 +8,7 @@ import { ClassificaTable } from '../components/ClassificaTable';
 import { MatchCard } from '../components/MatchCard';
 import { tournamentService } from '../services/tournamentService';
 import { useAuthContext } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import { usePolling } from '../hooks/usePolling';
 import { Tournament, StandingEntry, Match } from '../types';
 import './TorneoDettaglio.css';
@@ -31,12 +32,42 @@ export function TorneoDettaglioPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { user } = useAuthContext();
+  const { addToast } = useToast();
 
-  const [tab, setTab]             = useState<Tab>('info');
+  const [tab, setTab]               = useState<Tab>('info');
   const [tournament, setTournament] = useState<Tournament | null>(null);
-  const [standings, setStandings] = useState<StandingEntry[]>([]);
-  const [matches, setMatches]     = useState<Match[]>([]);
-  const [loading, setLoading]     = useState(true);
+  const [standings, setStandings]   = useState<StandingEntry[]>([]);
+  const [matches, setMatches]       = useState<Match[]>([]);
+  const [loading, setLoading]       = useState(true);
+
+  // Track previous match states to detect real-time changes
+  const prevMatchesRef = useRef<Match[]>([]);
+
+  const detectChanges = useCallback((newMatches: Match[]) => {
+    const prev = prevMatchesRef.current;
+    if (prev.length === 0) {
+      prevMatchesRef.current = newMatches;
+      return;
+    }
+
+    newMatches.forEach((nm) => {
+      const pm = prev.find((m) => m.id === nm.id);
+      if (!pm) return;
+
+      // Match completed
+      if (pm.status !== 'completed' && nm.status === 'completed') {
+        const winner = nm.winner?.username ?? 'Vincitore sconosciuto';
+        addToast('result', 'Sfida completata', `Vincitore: ${winner}`);
+      }
+
+      // New round submitted
+      if (nm.rounds.length > pm.rounds.length) {
+        addToast('info', 'Nuovo round', `Round ${nm.rounds.length} registrato`);
+      }
+    });
+
+    prevMatchesRef.current = newMatches;
+  }, [addToast]);
 
   const fetchAll = useCallback(async () => {
     if (!id) return;
@@ -48,13 +79,16 @@ export function TorneoDettaglioPage() {
       ]);
       setTournament(t);
       setStandings(s);
-      setMatches(m);
+      setMatches((prev) => {
+        detectChanges(m);
+        return m;
+      });
     } catch {
-      // polling errors ignored silently
+      addToast('info', 'Aggiornamento fallito', 'Impossibile aggiornare i dati del torneo.');
     } finally {
       setLoading(false);
     }
-  }, [id]);
+  }, [id, addToast, detectChanges]);
 
   useEffect(() => { fetchAll(); }, [fetchAll]);
   usePolling(fetchAll, { interval: 10_000, immediate: false });
