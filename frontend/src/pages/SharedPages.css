@@ -213,17 +213,25 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 3px;
   padding: var(--sp-3) var(--sp-2);
   background: var(--clr-surface-2);
   border-radius: var(--radius-md);
   border: 1px solid var(--clr-border);
   text-align: center;
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.stat-box:hover {
+  border-color: var(--clr-border-hover);
 }
 
 .stat-box--highlight {
-  border-color: var(--clr-primary);
+  border-color: rgba(232,255,58,0.35);
   background: var(--clr-primary-dim);
+  box-shadow: 0 0 12px rgba(232,255,58,0.10);
 }
 
 .stat-box__value {
@@ -236,6 +244,7 @@
 
 .stat-box--highlight .stat-box__value {
   color: var(--clr-primary);
+  text-shadow: 0 0 12px rgba(232,255,58,0.3);
 }
 
 .stat-box__label {
