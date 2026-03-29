@@ -17,6 +17,7 @@ import { RoundsModule } from './rounds/rounds.module';
 import { MatchesModule } from './matches/matches.module';
 import { TournamentsModule } from './tournaments/tournaments.module';
 import { NotificationsModule } from './notifications/notifications.module';
+import { CatalogModule } from './catalog/catalog.module';
 
 @Module({
   imports: [
@@ -31,6 +32,9 @@ import { NotificationsModule } from './notifications/notifications.module';
     // Autenticazione
     AuthModule,
     UsersModule,
+
+    // Catalogo globale
+    CatalogModule,
 
     // Inventario
     BladesModule,

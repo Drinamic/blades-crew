@@ -21,6 +21,7 @@ async function bootstrap() {
   // CORS — da configurare più restrittivamente in produzione
   app.enableCors({
     origin: process.env.CORS_ORIGIN ?? '*',
+		credentials: true,
     methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
   });

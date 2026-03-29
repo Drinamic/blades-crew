@@ -23,7 +23,10 @@ export class TipsService {
       throw new NotFoundException(`TipCatalog ${dto.tipCatalogId} non trovato.`);
     }
     return this.prisma.tip.create({
-      data: { tipCatalogId: dto.tipCatalogId, ownerId },
+      data: {
+        tipCatalog: { connect: { id: dto.tipCatalogId } },
+        owner: { connect: { id: ownerId } },
+      },
       select: TIP_SELECT,
     });
   }

@@ -248,7 +248,7 @@ export class BadgeEngineService {
     const combos = await this.prisma.combo.findMany({
       where: {
         userId,
-        ...(bladeType ? { blade: { type: bladeType as any } } : {}),
+        ...(bladeType ? { blade: { bladeCatalog: { type: bladeType as any } } } : {}),
       },
       select: { id: true, totalWins: true },
     });

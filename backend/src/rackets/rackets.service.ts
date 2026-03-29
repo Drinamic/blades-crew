@@ -23,7 +23,10 @@ export class RacketsService {
       throw new NotFoundException(`RacketCatalog ${dto.racketCatalogId} non trovato.`);
     }
     return this.prisma.racket.create({
-      data: { racketCatalogId: dto.racketCatalogId, ownerId },
+      data: {
+        racketCatalog: { connect: { id: dto.racketCatalogId } },
+        owner: { connect: { id: ownerId } },
+      },
       select: RACKET_SELECT,
     });
   }

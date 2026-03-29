@@ -117,14 +117,14 @@ export class StatsService {
   async getBladeTypeStats(userId: string) {
     const blades = await this.prisma.blade.findMany({
       where: { ownerId: userId },
-      select: { type: true, totalWins: true, totalLosses: true, totalUsage: true },
+      select: { bladeCatalog: { select: { type: true } }, totalWins: true, totalLosses: true, totalUsage: true },
     });
 
     const byType = new Map<string, { wins: number; losses: number; usage: number }>();
 
     for (const blade of blades) {
-      const cur = byType.get(blade.type) ?? { wins: 0, losses: 0, usage: 0 };
-      byType.set(blade.type, {
+      const cur = byType.get(blade.bladeCatalog.type) ?? { wins: 0, losses: 0, usage: 0 };
+      byType.set(blade.bladeCatalog.type, {
         wins: cur.wins + blade.totalWins,
         losses: cur.losses + blade.totalLosses,
         usage: cur.usage + blade.totalUsage,
@@ -151,9 +151,9 @@ export class StatsService {
     const combos = await this.prisma.combo.findMany({
       where: { userId },
       include: {
-        blade: { select: { name: true, type: true } },
-        racket: { select: { name: true, type: true } },
-        tip: { select: { name: true, type: true } },
+        blade: { include: { bladeCatalog: { select: { name: true, type: true } } } },
+        racket: { include: { racketCatalog: { select: { name: true, type: true } } } },
+        tip: { include: { tipCatalog: { select: { name: true, type: true } } } },
       },
       orderBy: { totalWins: 'desc' },
     });
@@ -162,9 +162,9 @@ export class StatsService {
       const totalMatches = combo.totalWins + combo.totalLosses;
       return {
         id: combo.id,
-        blade: combo.blade,
-        racket: combo.racket,
-        tip: combo.tip,
+        blade: combo.blade?.bladeCatalog,
+        racket: combo.racket?.racketCatalog,
+        tip: combo.tip?.tipCatalog,
         totalWins: combo.totalWins,
         totalLosses: combo.totalLosses,
         totalUsage: combo.totalUsage,

@@ -32,7 +32,10 @@ export class BladesService {
       throw new NotFoundException(`BladeCatalog ${dto.bladeCatalogId} non trovato.`);
     }
     return this.prisma.blade.create({
-      data: { bladeCatalogId: dto.bladeCatalogId, ownerId },
+      data: {
+        bladeCatalog: { connect: { id: dto.bladeCatalogId } },
+        owner: { connect: { id: ownerId } },
+      },
       select: BLADE_SELECT,
     });
   }
