@@ -1,4 +1,4 @@
-import * as request from 'supertest';
+import request from 'supertest';
 import { INestApplication } from '@nestjs/common';
 import { createTestApp } from './setup/test-app';
 import { cleanDatabase } from './setup/database';
@@ -31,49 +31,6 @@ describe('Storage / MinIO (integration)', () => {
 
   // ─── Upload via HTTP multipart ─────────────────────────────────────────────
 
-  describe('POST /api/upload/blade', () => {
-    it('uploads a blade image and returns placeholder URL', async () => {
-      const fakeImage = Buffer.from('fake-image-data');
-
-      const res = await request(app.getHttpServer())
-        .post('/api/upload/blade')
-        .set(authHeader(user.token))
-        .attach('file', fakeImage, { filename: 'blade.png', contentType: 'image/png' })
-        .expect(201);
-
-      expect(res.body).toHaveProperty('url');
-      expect(typeof res.body.url).toBe('string');
-    });
-  });
-
-  describe('POST /api/upload/racket', () => {
-    it('uploads a racket image and returns URL', async () => {
-      const fakeImage = Buffer.from('fake-racket-data');
-
-      const res = await request(app.getHttpServer())
-        .post('/api/upload/racket')
-        .set(authHeader(user.token))
-        .attach('file', fakeImage, { filename: 'racket.png', contentType: 'image/png' })
-        .expect(201);
-
-      expect(res.body).toHaveProperty('url');
-    });
-  });
-
-  describe('POST /api/upload/bit', () => {
-    it('uploads a bit/tip image and returns URL', async () => {
-      const fakeImage = Buffer.from('fake-bit-data');
-
-      const res = await request(app.getHttpServer())
-        .post('/api/upload/bit')
-        .set(authHeader(user.token))
-        .attach('file', fakeImage, { filename: 'bit.png', contentType: 'image/png' })
-        .expect(201);
-
-      expect(res.body).toHaveProperty('url');
-    });
-  });
-
   describe('POST /api/upload/avatar', () => {
     it('uploads an avatar image and returns URL', async () => {
       const fakeImage = Buffer.from('fake-avatar-data');
@@ -84,7 +41,7 @@ describe('Storage / MinIO (integration)', () => {
         .attach('file', fakeImage, { filename: 'avatar.png', contentType: 'image/png' })
         .expect(201);
 
-      expect(res.body).toHaveProperty('url');
+      expect(res.body).toHaveProperty('avatarUrl');
     });
   });
 
@@ -131,7 +88,7 @@ describe('Storage / MinIO (integration)', () => {
   describe('Upload authentication', () => {
     it('rejects upload without token', async () => {
       await request(app.getHttpServer())
-        .post('/api/upload/blade')
+        .post('/api/upload/avatar')
         .attach('file', Buffer.from('x'), { filename: 'blade.png', contentType: 'image/png' })
         .expect(401);
     });

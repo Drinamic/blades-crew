@@ -1,4 +1,4 @@
-import * as request from 'supertest';
+import request from 'supertest';
 import { INestApplication } from '@nestjs/common';
 
 export interface TestUser {
@@ -21,14 +21,14 @@ export async function registerUser(
     .send(opts)
     .expect(201);
 
-  const { access_token, user } = res.body as { access_token: string; user: { id: string } };
+  const { accessToken, user } = res.body as { accessToken: string; user: { id: string } };
 
   return {
     id: user.id,
     username: opts.username,
     email: opts.email,
     password: opts.password,
-    token: access_token,
+    token: accessToken,
   };
 }
 
@@ -45,7 +45,7 @@ export async function loginUser(
     .send({ identifier, password })
     .expect(201);
 
-  return (res.body as { access_token: string }).access_token;
+  return (res.body as { accessToken: string }).accessToken;
 }
 
 /**

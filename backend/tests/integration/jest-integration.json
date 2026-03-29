@@ -7,6 +7,7 @@
       "tsconfig": {
         "module": "CommonJS",
         "moduleResolution": "node",
+        "resolvePackageJsonExports": false,
         "esModuleInterop": true,
         "allowSyntheticDefaultImports": true,
         "experimentalDecorators": true,

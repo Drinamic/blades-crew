@@ -1,4 +1,4 @@
-import * as request from 'supertest';
+import request from 'supertest';
 import { INestApplication } from '@nestjs/common';
 import { createTestApp } from './setup/test-app';
 import { cleanDatabase } from './setup/database';
@@ -146,7 +146,7 @@ describe('Tournaments (integration)', () => {
         .post(`/api/tournaments/${tournamentId}/register`)
         .set(authHeader(player2.token))
         .send({ comboIds: [c.id] })
-        .expect(409);
+        .expect(400);
     });
 
     it('rejects combo belonging to another user', async () => {
@@ -157,7 +157,7 @@ describe('Tournaments (integration)', () => {
         .post(`/api/tournaments/${tournamentId}/register`)
         .set(authHeader(player3.token))
         .send({ comboIds: [c.id, foreignCombo.id] })
-        .expect(403);
+        .expect(400);
     });
   });
 

@@ -35,12 +35,18 @@ export class MockGatewayService {
     this.record('match:completed', matchId, {});
   }
 
-  async emitRoundAdded(matchId: string): Promise<void> {
-    this.record('round:added', matchId, {});
+  async emitRoundAdded(
+    tournamentId: string,
+    matchId: string,
+    _roundId: string,
+    _matchCompleted: boolean,
+  ): Promise<void> {
+    this.record('round:added', tournamentId, { matchId });
+    this.record('score:updated', tournamentId, { matchId });
   }
 
-  async emitScoreUpdated(matchId: string): Promise<void> {
-    this.record('score:updated', matchId, {});
+  async emitScoreUpdated(tournamentId: string, matchId: string): Promise<void> {
+    this.record('score:updated', tournamentId, { matchId });
   }
 
   async emitStandingsUpdated(tournamentId: string): Promise<void> {

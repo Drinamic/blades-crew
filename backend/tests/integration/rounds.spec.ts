@@ -1,4 +1,4 @@
-import * as request from 'supertest';
+import request from 'supertest';
 import { INestApplication } from '@nestjs/common';
 import { createTestApp } from './setup/test-app';
 import { cleanDatabase } from './setup/database';
@@ -92,13 +92,15 @@ describe('Rounds (integration)', () => {
     it('admin submits a SPIN round (1 point)', async () => {
       const res = await submitRound(app, matchId, admin.token, combo1Id, combo2Id, 'SPIN', player1.id);
       expect(res.status).toBe(201);
-      expect(res.body).toMatchObject({ result: 'SPIN', points: 1 });
+      const lastRound = res.body.rounds?.[res.body.rounds.length - 1];
+      expect(lastRound).toMatchObject({ result: 'SPIN', points: 1 });
     });
 
     it('admin submits an OVER round (2 points)', async () => {
       const res = await submitRound(app, matchId, admin.token, combo1Id, combo2Id, 'OVER', player1.id);
       expect(res.status).toBe(201);
-      expect(res.body).toMatchObject({ result: 'OVER', points: 2 });
+      const lastRound = res.body.rounds?.[res.body.rounds.length - 1];
+      expect(lastRound).toMatchObject({ result: 'OVER', points: 2 });
     });
 
     it('non-admin cannot submit rounds', async () => {
@@ -158,12 +160,14 @@ describe('Rounds (integration)', () => {
 
     it('BURST round awards 2 points', async () => {
       const res = await submitRound(app, matchId2, admin.token, c1, c2, 'BURST', player1.id);
-      expect(res.body.points).toBe(2);
+      const lastRound = res.body.rounds?.[res.body.rounds.length - 1];
+      expect(lastRound?.points).toBe(2);
     });
 
     it('EXTREME round awards 3 points', async () => {
       const res = await submitRound(app, matchId2, admin.token, c1, c2, 'EXTREME', player1.id);
-      expect(res.body.points).toBe(3);
+      const lastRound = res.body.rounds?.[res.body.rounds.length - 1];
+      expect(lastRound?.points).toBe(3);
     });
 
     it('match is COMPLETED when a player reaches 4 points (BURST=2 + EXTREME=3 = 5 ≥ 4)', async () => {

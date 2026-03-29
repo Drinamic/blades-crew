@@ -1,4 +1,4 @@
-import * as request from 'supertest';
+import request from 'supertest';
 import { INestApplication } from '@nestjs/common';
 import { createTestApp } from './setup/test-app';
 import { cleanDatabase } from './setup/database';
@@ -122,9 +122,20 @@ describe('Missions (integration)', () => {
         .send({
           name: 'Win 1 Match Progress',
           description: 'Win 1 match',
-          type: 'TOURNAMENT',
+          type: 'DAILY',
           condition: { type: 'matchesWon', target: 1 },
         });
+
+      // Assign the mission to player1 (missions created after registration need manual assignment)
+      const prisma = app.get(PrismaService);
+      const mission = await prisma.mission.findFirst({ where: { name: 'Win 1 Match Progress' } });
+      if (mission) {
+        await prisma.userMission.upsert({
+          where: { userId_missionId: { userId: player1.id, missionId: mission.id } },
+          create: { userId: player1.id, missionId: mission.id },
+          update: {},
+        });
+      }
 
       // Run a match where player1 wins
       const t = await request(app.getHttpServer())
@@ -148,7 +159,6 @@ describe('Missions (integration)', () => {
         .post(`/api/tournaments/${t.body.id}/start`)
         .set(authHeader(admin.token));
 
-      const prisma = app.get(PrismaService);
       const match = await prisma.match.findFirst({
         where: { tournamentId: t.body.id, isBye: false },
       });
@@ -166,6 +176,9 @@ describe('Missions (integration)', () => {
         .post(`/api/matches/${match!.id}/rounds`)
         .set(authHeader(admin.token))
         .send({ combo1Id: c1.id, combo2Id: c2.id, result: 'OVER', winnerId: player1.id });
+
+      // Mission engine runs as fire-and-forget — give it time to complete
+      await new Promise((r) => setTimeout(r, 300));
 
       // Check missions progress was updated
       const res = await request(app.getHttpServer())

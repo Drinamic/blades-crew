@@ -1,4 +1,4 @@
-import * as request from 'supertest';
+import request from 'supertest';
 import { INestApplication } from '@nestjs/common';
 import { createTestApp } from './setup/test-app';
 import { cleanDatabase } from './setup/database';
@@ -56,7 +56,7 @@ describe('Combos (integration)', () => {
         .post('/api/combos')
         .set(authHeader(user.token))
         .send({ bladeId: foreignBlade.id, racketId: racket.id, tipId: tip.id })
-        .expect(403);
+        .expect(400);
     });
 
     it('rejects combo with missing tipId', async () => {

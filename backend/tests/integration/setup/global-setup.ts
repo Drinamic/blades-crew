@@ -30,16 +30,21 @@ export default async function globalSetup() {
     );
   }
 
-  console.log('\n[Global Setup] Running prisma migrate deploy on test DB...');
+  const backendRoot = path.resolve(__dirname, '../../../');
+  const migrationsDir = path.resolve(backendRoot, 'prisma/migrations');
+  const hasMigrations = fs.existsSync(migrationsDir) && fs.readdirSync(migrationsDir).length > 0;
+  const prismaCmd = hasMigrations ? 'npx prisma migrate deploy' : 'npx prisma db push';
+
+  console.log(`\n[Global Setup] Applying schema to test DB (${hasMigrations ? 'migrate deploy' : 'db push'})...`);
   try {
-    execSync('npx prisma migrate deploy', {
-      cwd: path.resolve(__dirname, '../../../'),
+    execSync(prismaCmd, {
+      cwd: backendRoot,
       env: { ...process.env },
       stdio: 'inherit',
     });
-    console.log('[Global Setup] Migrations applied.\n');
+    console.log('[Global Setup] Schema applied.\n');
   } catch (err) {
-    console.error('[Global Setup] Migration failed:', err);
+    console.error('[Global Setup] Schema apply failed:', err);
     throw err;
   }
 }

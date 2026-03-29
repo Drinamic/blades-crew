@@ -4,6 +4,39 @@ import { PrismaService } from '../../../src/prisma/prisma.service';
 import { BladeType, EquipmentType, Role } from '@prisma/client';
 import { loginUser, TestUser } from './auth.helper';
 
+// ─── Shared catalog entries (upserted once per test run) ──────────────────────
+
+let _sharedCatalogIds: { bladeCatalogId: string; racketCatalogId: string; tipCatalogId: string } | null = null;
+
+export async function getSharedCatalogIds(app: INestApplication) {
+  if (_sharedCatalogIds) return _sharedCatalogIds;
+
+  const prisma = app.get(PrismaService);
+
+  const bc = await (prisma as any).bladeCatalog.upsert({
+    where: { slug: 'test-blade' },
+    update: {},
+    create: { name: 'Test Blade', slug: 'test-blade', type: BladeType.ATTACK, weight: 30, balance: 5, stamina: 5, power: 8, burst: 6 },
+  });
+  const rc = await (prisma as any).racketCatalog.upsert({
+    where: { slug: 'test-racket' },
+    update: {},
+    create: { name: 'Test Racket', slug: 'test-racket', type: EquipmentType.BALANCE },
+  });
+  const tc = await (prisma as any).tipCatalog.upsert({
+    where: { slug: 'test-tip' },
+    update: {},
+    create: { name: 'Test Tip', slug: 'test-tip', type: EquipmentType.STAMINA },
+  });
+
+  _sharedCatalogIds = { bladeCatalogId: bc.id, racketCatalogId: rc.id, tipCatalogId: tc.id };
+  return _sharedCatalogIds;
+}
+
+export function resetSharedCatalogIds() {
+  _sharedCatalogIds = null;
+}
+
 // ─── Placeholder image URLs ───────────────────────────────────────────────────
 
 export const PLACEHOLDER = {
@@ -53,48 +86,57 @@ export async function createUserFixture(
 export async function createBladeFixture(
   app: INestApplication,
   ownerId: string,
-  overrides: Partial<{ name: string; type: BladeType; imageUrl: string }> = {},
+  overrides: Partial<{ bladeCatalogId: string }> = {},
 ) {
   const prisma = app.get(PrismaService);
-  return prisma.blade.create({
+  const { bladeCatalogId } = overrides.bladeCatalogId
+    ? { bladeCatalogId: overrides.bladeCatalogId }
+    : await getSharedCatalogIds(app);
+
+  return (prisma as any).blade.create({
     data: {
-      name: overrides.name ?? 'Test Blade',
-      type: overrides.type ?? BladeType.ATTACK,
-      imageUrl: overrides.imageUrl ?? PLACEHOLDER.blade,
-      ownerId,
+      bladeCatalog: { connect: { id: bladeCatalogId } },
+      owner: { connect: { id: ownerId } },
     },
+    include: { bladeCatalog: true },
   });
 }
 
 export async function createRacketFixture(
   app: INestApplication,
   ownerId: string,
-  overrides: Partial<{ name: string; type: EquipmentType; imageUrl: string }> = {},
+  overrides: Partial<{ racketCatalogId: string }> = {},
 ) {
   const prisma = app.get(PrismaService);
-  return prisma.racket.create({
+  const { racketCatalogId } = overrides.racketCatalogId
+    ? { racketCatalogId: overrides.racketCatalogId }
+    : await getSharedCatalogIds(app);
+
+  return (prisma as any).racket.create({
     data: {
-      name: overrides.name ?? 'Test Racket',
-      type: overrides.type ?? EquipmentType.ATTACK,
-      imageUrl: overrides.imageUrl ?? PLACEHOLDER.racket,
-      ownerId,
+      racketCatalog: { connect: { id: racketCatalogId } },
+      owner: { connect: { id: ownerId } },
     },
+    include: { racketCatalog: true },
   });
 }
 
 export async function createTipFixture(
   app: INestApplication,
   ownerId: string,
-  overrides: Partial<{ name: string; type: EquipmentType; imageUrl: string }> = {},
+  overrides: Partial<{ tipCatalogId: string }> = {},
 ) {
   const prisma = app.get(PrismaService);
-  return prisma.tip.create({
+  const { tipCatalogId } = overrides.tipCatalogId
+    ? { tipCatalogId: overrides.tipCatalogId }
+    : await getSharedCatalogIds(app);
+
+  return (prisma as any).tip.create({
     data: {
-      name: overrides.name ?? 'Test Tip',
-      type: overrides.type ?? EquipmentType.STAMINA,
-      imageUrl: overrides.imageUrl ?? PLACEHOLDER.bit,
-      ownerId,
+      tipCatalog: { connect: { id: tipCatalogId } },
+      owner: { connect: { id: ownerId } },
     },
+    include: { tipCatalog: true },
   });
 }
 
@@ -109,14 +151,18 @@ export async function createComboFixture(
   const racket = overrides.racketId ? null : await createRacketFixture(app, userId);
   const tip    = overrides.tipId    ? null : await createTipFixture(app, userId);
 
-  return prisma.combo.create({
+  return (prisma as any).combo.create({
     data: {
       bladeId:  overrides.bladeId  ?? blade!.id,
       racketId: overrides.racketId ?? racket!.id,
       tipId:    overrides.tipId    ?? tip!.id,
       userId,
     },
-    include: { blade: true, racket: true, tip: true },
+    include: {
+      blade: { include: { bladeCatalog: true } },
+      racket: { include: { racketCatalog: true } },
+      tip: { include: { tipCatalog: true } },
+    },
   });
 }
 

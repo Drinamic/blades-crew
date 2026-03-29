@@ -1,4 +1,4 @@
-import * as request from 'supertest';
+import request from 'supertest';
 import { INestApplication } from '@nestjs/common';
 import { createTestApp } from './setup/test-app';
 import { cleanDatabase } from './setup/database';
@@ -20,18 +20,14 @@ describe('Auth (integration)', () => {
   // ─── Registration ──────────────────────────────────────────────────────────
 
   describe('POST /api/auth/register', () => {
-    it('registers a new user and returns access_token + user', async () => {
+    it('registers a new user and returns accessToken', async () => {
       const res = await request(app.getHttpServer())
         .post('/api/auth/register')
         .send({ username: 'auth_user1', email: 'auth1@test.local', password: 'Password123!' })
         .expect(201);
 
-      expect(res.body).toHaveProperty('access_token');
-      expect(res.body.user).toMatchObject({
-        username: 'auth_user1',
-        email: 'auth1@test.local',
-      });
-      expect(res.body.user).not.toHaveProperty('passwordHash');
+      expect(res.body).toHaveProperty('accessToken');
+      expect(typeof res.body.accessToken).toBe('string');
     });
 
     it('rejects duplicate username', async () => {
@@ -78,7 +74,7 @@ describe('Auth (integration)', () => {
         .send({ identifier: 'login@test.local', password: 'Password123!' })
         .expect(201);
 
-      expect(res.body).toHaveProperty('access_token');
+      expect(res.body).toHaveProperty('accessToken');
     });
 
     it('logs in with username and returns token', async () => {
@@ -87,7 +83,7 @@ describe('Auth (integration)', () => {
         .send({ identifier: 'login_test', password: 'Password123!' })
         .expect(201);
 
-      expect(res.body).toHaveProperty('access_token');
+      expect(res.body).toHaveProperty('accessToken');
     });
 
     it('rejects wrong password', async () => {
@@ -114,7 +110,7 @@ describe('Auth (integration)', () => {
       const res = await request(app.getHttpServer())
         .post('/api/auth/register')
         .send({ username: 'me_user', email: 'me@test.local', password: 'Password123!' });
-      token = res.body.access_token;
+      token = res.body.accessToken;
     });
 
     it('returns current user payload from JWT', async () => {

@@ -1,5 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 import { PrismaService } from '../../../src/prisma/prisma.service';
+import { resetSharedCatalogIds } from '../helpers/fixtures';
 
 /**
  * Truncates all tables in dependency-safe order.
@@ -24,5 +25,10 @@ export async function cleanDatabase(app: INestApplication): Promise<void> {
     prisma.racket.deleteMany(),
     prisma.blade.deleteMany(),
     prisma.user.deleteMany(),
+    (prisma as any).bladeCatalog.deleteMany(),
+    (prisma as any).racketCatalog.deleteMany(),
+    (prisma as any).tipCatalog.deleteMany(),
   ]);
+
+  resetSharedCatalogIds();
 }

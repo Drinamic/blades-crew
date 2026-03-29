@@ -45,6 +45,10 @@ export class MockStorageService {
     // no-op
   }
 
+  async deleteByUrl(_url: string): Promise<void> {
+    // no-op
+  }
+
   async getPublicUrl(bucket: MinioBucket, objectName: string): Promise<string> {
     return `https://via.placeholder.com/150?text=${encodeURIComponent(bucket)}&object=${objectName}`;
   }
