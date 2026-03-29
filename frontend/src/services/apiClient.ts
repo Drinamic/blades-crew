@@ -1,5 +1,6 @@
 import axios, { AxiosInstance, AxiosError, InternalAxiosRequestConfig } from 'axios';
 import { ApiError } from '../types';
+import { toastEmitter } from '../lib/toastEmitter';
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
 
@@ -23,15 +24,33 @@ apiClient.interceptors.request.use(
   (error) => Promise.reject(error),
 );
 
-// --- Response interceptor: handle 401 ---
+// --- Response interceptor: handle errors ---
 apiClient.interceptors.response.use(
   (response) => response,
   (error: AxiosError<ApiError>) => {
-    if (error.response?.status === 401) {
+    const status = error.response?.status;
+
+    if (status === 401) {
       localStorage.removeItem('access_token');
       localStorage.removeItem('user');
       window.location.href = '/login';
+      return Promise.reject(error);
     }
+
+    // Emit toast for all other non-cancelled errors
+    if (!axios.isCancel(error)) {
+      const serverMessage = error.response?.data?.message;
+      const message = Array.isArray(serverMessage)
+        ? serverMessage[0]
+        : serverMessage ?? error.message ?? 'Errore di rete';
+
+      toastEmitter.emit({
+        type: 'info',
+        title: status ? `Errore ${status}` : 'Errore di rete',
+        message: String(message),
+      });
+    }
+
     return Promise.reject(error);
   },
 );
