@@ -25,8 +25,7 @@ export interface RegisterPayload {
 }
 
 export interface AuthResponse {
-  access_token: string;
-  user: AuthUser;
+  accessToken: string;
 }
 
 // --- Inventory ---
