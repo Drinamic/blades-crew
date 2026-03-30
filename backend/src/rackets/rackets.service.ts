@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateRacketDto } from './dto/create-racket.dto';
 
@@ -13,6 +13,8 @@ const RACKET_SELECT = {
 
 @Injectable()
 export class RacketsService {
+  private readonly logger = new Logger(RacketsService.name);
+
   constructor(private readonly prisma: PrismaService) {}
 
   async create(ownerId: string, dto: CreateRacketDto) {
@@ -32,11 +34,16 @@ export class RacketsService {
   }
 
   async findByOwner(ownerId: string) {
-    return this.prisma.racket.findMany({
-      where: { ownerId },
-      select: RACKET_SELECT,
-      orderBy: { createdAt: 'desc' },
-    });
+    try {
+      return await this.prisma.racket.findMany({
+        where: { ownerId },
+        select: RACKET_SELECT,
+        orderBy: { createdAt: 'desc' },
+      });
+    } catch (err) {
+      this.logger.error(`findByOwner error for owner ${ownerId}: ${err}`);
+      return [];
+    }
   }
 
   async findById(id: string) {

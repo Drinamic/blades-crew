@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Logger,
   Param,
   Post,
   UseGuards,
@@ -16,6 +17,8 @@ import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
 @Controller('blades')
 @UseGuards(JwtAuthGuard)
 export class BladesController {
+  private readonly logger = new Logger(BladesController.name);
+
   constructor(private readonly bladesService: BladesService) {}
 
   /** Aggiunge una blade dal catalogo all'inventario */
@@ -26,8 +29,9 @@ export class BladesController {
 
   /** Tutte le blade dell'utente autenticato */
   @Get('my')
-  findMine(@CurrentUser() user: JwtPayload) {
-    return this.bladesService.findByOwner(user.sub);
+  async findMine(@CurrentUser() user: JwtPayload) {
+    const data = await this.bladesService.findByOwner(user.sub);
+    return { success: true, data, count: data.length };
   }
 
   /** Dettaglio blade */

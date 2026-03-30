@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateTipDto } from './dto/create-tip.dto';
 
@@ -13,6 +13,8 @@ const TIP_SELECT = {
 
 @Injectable()
 export class TipsService {
+  private readonly logger = new Logger(TipsService.name);
+
   constructor(private readonly prisma: PrismaService) {}
 
   async create(ownerId: string, dto: CreateTipDto) {
@@ -32,11 +34,16 @@ export class TipsService {
   }
 
   async findByOwner(ownerId: string) {
-    return this.prisma.tip.findMany({
-      where: { ownerId },
-      select: TIP_SELECT,
-      orderBy: { createdAt: 'desc' },
-    });
+    try {
+      return await this.prisma.tip.findMany({
+        where: { ownerId },
+        select: TIP_SELECT,
+        orderBy: { createdAt: 'desc' },
+      });
+    } catch (err) {
+      this.logger.error(`findByOwner error for owner ${ownerId}: ${err}`);
+      return [];
+    }
   }
 
   async findById(id: string) {

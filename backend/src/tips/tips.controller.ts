@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Logger, Param, Post, UseGuards } from '@nestjs/common';
 import { TipsService } from './tips.service';
 import { CreateTipDto } from './dto/create-tip.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -8,6 +8,8 @@ import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
 @Controller('tips')
 @UseGuards(JwtAuthGuard)
 export class TipsController {
+  private readonly logger = new Logger(TipsController.name);
+
   constructor(private readonly tipsService: TipsService) {}
 
   @Post()
@@ -16,8 +18,9 @@ export class TipsController {
   }
 
   @Get('my')
-  findMine(@CurrentUser() user: JwtPayload) {
-    return this.tipsService.findByOwner(user.sub);
+  async findMine(@CurrentUser() user: JwtPayload) {
+    const data = await this.tipsService.findByOwner(user.sub);
+    return { success: true, data, count: data.length };
   }
 
   @Get(':id')

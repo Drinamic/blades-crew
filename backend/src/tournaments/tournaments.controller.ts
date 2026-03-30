@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Logger,
   Param,
   Post,
   UseGuards,
@@ -20,6 +21,8 @@ import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
 @Controller('tournaments')
 @UseGuards(JwtAuthGuard)
 export class TournamentsController {
+  private readonly logger = new Logger(TournamentsController.name);
+
   constructor(private readonly tournamentsService: TournamentsService) {}
 
   // ─── CRUD ──────────────────────────────────────────────────────────────────
@@ -34,8 +37,20 @@ export class TournamentsController {
 
   /** Lista tornei con conteggio iscritti e match */
   @Get()
-  findAll() {
-    return this.tournamentsService.findAll();
+  async findAll() {
+    const data = await this.tournamentsService.findAll();
+    return { success: true, data, count: data.length };
+  }
+
+  /**
+   * Iscrizioni dell'utente autenticato ai tornei.
+   * NOTA: deve stare prima di GET :id per evitare che "registrations"
+   * venga interpretato come un ID.
+   */
+  @Get('registrations')
+  async getMyRegistrations(@CurrentUser() user: JwtPayload) {
+    const data = await this.tournamentsService.findMyRegistrations(user.sub);
+    return { success: true, data, count: data.length };
   }
 
   /** Dettaglio completo: iscritti, match, classifica */

@@ -44,13 +44,40 @@ export class TournamentsService {
   }
 
   async findAll() {
-    return this.prisma.tournament.findMany({
-      include: {
-        createdBy: { select: { id: true, username: true } },
-        _count: { select: { registrations: true, matches: true } },
-      },
-      orderBy: { createdAt: 'desc' },
-    });
+    try {
+      return await this.prisma.tournament.findMany({
+        include: {
+          createdBy: { select: { id: true, username: true } },
+          _count: { select: { registrations: true, matches: true } },
+        },
+        orderBy: { createdAt: 'desc' },
+      });
+    } catch (err) {
+      this.logger.error(`findAll error: ${err}`);
+      return [];
+    }
+  }
+
+  async findMyRegistrations(userId: string) {
+    try {
+      return await this.prisma.tournamentRegistration.findMany({
+        where: { userId },
+        include: {
+          tournament: {
+            select: { id: true, name: true, status: true, type: true },
+          },
+          selectedCombos: {
+            include: {
+              combo: { include: { blade: true, racket: true, tip: true } },
+            },
+          },
+        },
+        orderBy: { createdAt: 'desc' },
+      });
+    } catch (err) {
+      this.logger.error(`findMyRegistrations error for user ${userId}: ${err}`);
+      return [];
+    }
   }
 
   async findById(id: string) {

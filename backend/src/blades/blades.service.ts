@@ -1,5 +1,6 @@
 import {
   Injectable,
+  Logger,
   NotFoundException,
   ForbiddenException,
 } from '@nestjs/common';
@@ -21,6 +22,8 @@ const BLADE_SELECT = {
 
 @Injectable()
 export class BladesService {
+  private readonly logger = new Logger(BladesService.name);
+
   constructor(private readonly prisma: PrismaService) {}
 
   /** Aggiunge una blade dal catalogo all'inventario dell'utente */
@@ -42,11 +45,16 @@ export class BladesService {
 
   /** Tutte le blade dell'utente con dati catalogo */
   async findByOwner(ownerId: string) {
-    return this.prisma.blade.findMany({
-      where: { ownerId },
-      select: BLADE_SELECT,
-      orderBy: { createdAt: 'desc' },
-    });
+    try {
+      return await this.prisma.blade.findMany({
+        where: { ownerId },
+        select: BLADE_SELECT,
+        orderBy: { createdAt: 'desc' },
+      });
+    } catch (err) {
+      this.logger.error(`findByOwner error for owner ${ownerId}: ${err}`);
+      return [];
+    }
   }
 
   /** Dettaglio blade con dati catalogo e combo */
