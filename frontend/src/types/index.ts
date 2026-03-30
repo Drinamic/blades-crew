@@ -29,10 +29,13 @@ export interface AuthResponse {
 }
 
 // --- Inventory ---
-export type PartType = 'attack' | 'defense' | 'stamina' | 'balance';
+export type PartType = 'attack' | 'defense' | 'stamina' | 'balance' | 'extreme';
 
-// BladeType mirrors the Prisma enum (uppercase, as returned by the backend)
+// BladeType mirrors the Prisma BladeType enum (uppercase)
 export type BladeType = 'ATTACK' | 'DEFENSE' | 'STAMINA' | 'BALANCE';
+
+// EquipmentType mirrors the Prisma EquipmentType enum (uppercase) — used by Racket and Tip
+export type EquipmentType = 'ATTACK' | 'DEFENSE' | 'STAMINA' | 'BALANCE' | 'EXTREME';
 
 // Voce del catalogo globale — fonte di verità per nome, tipo e attributi
 export interface BladeCatalog {
@@ -61,22 +64,40 @@ export interface Blade {
   updatedAt: string;
 }
 
-export interface Racket {
+export interface RacketCatalog {
   id: string;
   name: string;
-  type: PartType;
-  imageUrl?: string;
-  userId: string;
-  createdAt: string;
+  slug: string;
+  type: EquipmentType;
+  description?: string;
 }
 
-export interface Bit {
+export interface TipCatalog {
   id: string;
   name: string;
-  type: PartType;
-  imageUrl?: string;
-  userId: string;
+  slug: string;
+  type: EquipmentType;
+  description?: string;
+}
+
+// Racket posseduto dall'utente — referenzia il catalogo
+export interface Racket {
+  id: string;
+  racketCatalogId: string;
+  racketCatalog: RacketCatalog;
+  ownerId: string;
   createdAt: string;
+  updatedAt: string;
+}
+
+// Bit/Tip posseduto dall'utente — referenzia il catalogo
+export interface Bit {
+  id: string;
+  tipCatalogId: string;
+  tipCatalog: TipCatalog;
+  ownerId: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 // --- Combo ---
