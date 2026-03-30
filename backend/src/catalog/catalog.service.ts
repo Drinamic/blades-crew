@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateBladeCatalogDto } from './dto/create-blade-catalog.dto';
 import { CreateRacketCatalogDto } from './dto/create-racket-catalog.dto';
@@ -10,6 +10,8 @@ function toSlug(name: string): string {
 
 @Injectable()
 export class CatalogService {
+  private readonly logger = new Logger(CatalogService.name);
+
   constructor(private readonly prisma: PrismaService) {}
 
   // ── BladeCatalog ────────────────────────────────────────────────────────────
@@ -23,8 +25,13 @@ export class CatalogService {
     return this.prisma.bladeCatalog.create({ data: { ...dto, slug } });
   }
 
-  findAllBlades() {
-    return this.prisma.bladeCatalog.findMany({ orderBy: { name: 'asc' } });
+  async findAllBlades() {
+    try {
+      return await this.prisma.bladeCatalog.findMany({ orderBy: { name: 'asc' } });
+    } catch (err) {
+      this.logger.error(`findAllBlades error: ${err}`);
+      return [];
+    }
   }
 
   async findOneBlade(id: string) {
