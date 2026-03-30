@@ -18,6 +18,7 @@
     "test:cov": "jest --coverage",
     "test:ci": "jest --coverage --forceExit --runInBand",
     "migrate:catalog": "npx tsx prisma/migrate-catalog.ts",
+    "db:seed": "npx tsx prisma/seed.ts",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json --forceExit",
     "test:integration": "jest --config ./tests/integration/jest-integration.json --runInBand --forceExit",
@@ -74,6 +75,9 @@
     "tsconfig-paths": "^4.2.0",
     "typescript": "^5.7.3",
     "typescript-eslint": "^8.20.0"
+  },
+  "prisma": {
+    "seed": "npx tsx prisma/seed.ts"
   },
   "jest": {
     "moduleFileExtensions": [
