@@ -7,6 +7,12 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateComboDto } from './dto/create-combo.dto';
 
+const COMBO_INCLUDE = {
+  blade:  { include: { bladeCatalog:  true } },
+  racket: { include: { racketCatalog: true } },
+  tip:    { include: { tipCatalog:    true } },
+} as const;
+
 @Injectable()
 export class CombosService {
   constructor(private readonly prisma: PrismaService) {}
@@ -40,11 +46,7 @@ export class CombosService {
         tipId: dto.tipId,
         userId,
       },
-      include: {
-        blade: true,
-        racket: true,
-        tip: true,
-      },
+      include: COMBO_INCLUDE,
     });
   }
 
@@ -52,11 +54,7 @@ export class CombosService {
   async findByOwner(userId: string) {
     return this.prisma.combo.findMany({
       where: { userId },
-      include: {
-        blade: true,
-        racket: true,
-        tip: true,
-      },
+      include: COMBO_INCLUDE,
       orderBy: { createdAt: 'desc' },
     });
   }

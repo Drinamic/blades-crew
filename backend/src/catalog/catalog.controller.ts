@@ -49,8 +49,9 @@ export class CatalogController {
   }
 
   @Get('rackets')
-  findAllRackets() {
-    return this.catalogService.findAllRackets();
+  async findAllRackets() {
+    const data = await this.catalogService.findAllRackets();
+    return { success: true, data, count: data.length };
   }
 
   @Get('rackets/:id')
@@ -75,8 +76,9 @@ export class CatalogController {
   }
 
   @Get('tips')
-  findAllTips() {
-    return this.catalogService.findAllTips();
+  async findAllTips() {
+    const data = await this.catalogService.findAllTips();
+    return { success: true, data, count: data.length };
   }
 
   @Get('tips/:id')

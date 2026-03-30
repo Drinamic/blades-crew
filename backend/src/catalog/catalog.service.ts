@@ -56,8 +56,13 @@ export class CatalogService {
     return this.prisma.racketCatalog.create({ data: { ...dto, slug } });
   }
 
-  findAllRackets() {
-    return this.prisma.racketCatalog.findMany({ orderBy: { name: 'asc' } });
+  async findAllRackets() {
+    try {
+      return await this.prisma.racketCatalog.findMany({ orderBy: { name: 'asc' } });
+    } catch (err) {
+      this.logger.error(`findAllRackets error: ${err}`);
+      return [];
+    }
   }
 
   async findOneRacket(id: string) {
@@ -82,8 +87,13 @@ export class CatalogService {
     return this.prisma.tipCatalog.create({ data: { ...dto, slug } });
   }
 
-  findAllTips() {
-    return this.prisma.tipCatalog.findMany({ orderBy: { name: 'asc' } });
+  async findAllTips() {
+    try {
+      return await this.prisma.tipCatalog.findMany({ orderBy: { name: 'asc' } });
+    } catch (err) {
+      this.logger.error(`findAllTips error: ${err}`);
+      return [];
+    }
   }
 
   async findOneTip(id: string) {
