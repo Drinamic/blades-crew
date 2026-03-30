@@ -6,6 +6,7 @@ interface UseRacketsReturn {
   rackets: Racket[];
   loading: boolean;
   refresh: () => Promise<void>;
+  addRacket: (racketCatalogId: string) => Promise<void>;
 }
 
 export function useRackets(): UseRacketsReturn {
@@ -22,5 +23,10 @@ export function useRackets(): UseRacketsReturn {
     refresh().finally(() => setLoading(false));
   }, [refresh]);
 
-  return { rackets, loading, refresh };
+  const addRacket = useCallback(async (racketCatalogId: string) => {
+    await racketService.create(racketCatalogId);
+    await refresh();
+  }, [refresh]);
+
+  return { rackets, loading, refresh, addRacket };
 }

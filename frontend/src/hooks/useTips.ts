@@ -6,6 +6,7 @@ interface UseTipsReturn {
   tips: Bit[];
   loading: boolean;
   refresh: () => Promise<void>;
+  addTip: (tipCatalogId: string) => Promise<void>;
 }
 
 export function useTips(): UseTipsReturn {
@@ -22,5 +23,10 @@ export function useTips(): UseTipsReturn {
     refresh().finally(() => setLoading(false));
   }, [refresh]);
 
-  return { tips, loading, refresh };
+  const addTip = useCallback(async (tipCatalogId: string) => {
+    await bitService.create(tipCatalogId);
+    await refresh();
+  }, [refresh]);
+
+  return { tips, loading, refresh, addTip };
 }
