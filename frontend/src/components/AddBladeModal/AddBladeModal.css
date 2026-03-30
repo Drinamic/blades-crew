@@ -209,10 +209,11 @@
   border-radius: var(--radius-full);
 }
 
-.catalog-card__type--attack  { background: rgba(255,77,109,0.14); color: var(--clr-danger);  }
-.catalog-card__type--defense { background: rgba(58,240,255,0.12); color: var(--clr-accent);  }
-.catalog-card__type--stamina { background: rgba(58,255,158,0.12); color: var(--clr-success); }
-.catalog-card__type--balance { background: rgba(255,179,71,0.14); color: var(--clr-warning); }
+.catalog-card__type--attack  { background: rgba(255,77,109,0.14);  color: var(--clr-danger);  }
+.catalog-card__type--defense { background: rgba(58,240,255,0.12);  color: var(--clr-accent);  }
+.catalog-card__type--stamina { background: rgba(58,255,158,0.12);  color: var(--clr-success); }
+.catalog-card__type--balance { background: rgba(255,179,71,0.14);  color: var(--clr-warning); }
+.catalog-card__type--extreme { background: rgba(168,85,247,0.14);  color: #a855f7; }
 
 /* ─── Adding overlay ─────────────────────────── */
 .catalog-card__overlay {

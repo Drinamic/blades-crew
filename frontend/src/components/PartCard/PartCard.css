@@ -48,6 +48,7 @@
 .part-card--defense::after { background: var(--clr-accent);  }
 .part-card--stamina::after { background: var(--clr-success); }
 .part-card--balance::after { background: var(--clr-warning); }
+.part-card--extreme::after { background: #a855f7; }
 
 /* ─── Clickable states ───────────────────────── */
 .part-card--clickable {
@@ -182,6 +183,11 @@
   background: rgba(255,179,71,0.14);
   color: var(--clr-warning);
   box-shadow: 0 0 8px rgba(255,179,71,0.10);
+}
+.part-card__type--extreme {
+  background: rgba(168,85,247,0.14);
+  color: #a855f7;
+  box-shadow: 0 0 8px rgba(168,85,247,0.10);
 }
 
 /* ─── Selected check ─────────────────────────── */

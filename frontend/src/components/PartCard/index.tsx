@@ -1,27 +1,34 @@
 import { Blade, Racket, Bit, PartType } from '../../types';
 import './PartCard.css';
 
-type Part = Blade | Racket | Bit;
+interface GenericPart {
+  id: string;
+  name: string;
+  type: PartType;
+  imageUrl?: string;
+}
 
 const TYPE_LABEL: Record<PartType, string> = {
-  attack: 'Attack',
+  attack:  'Attack',
   defense: 'Defense',
   stamina: 'Stamina',
   balance: 'Balance',
+  extreme: 'Extreme',
 };
 
 const TYPE_CLASS: Record<PartType, string> = {
-  attack: 'part-card__type--attack',
+  attack:  'part-card__type--attack',
   defense: 'part-card__type--defense',
   stamina: 'part-card__type--stamina',
   balance: 'part-card__type--balance',
+  extreme: 'part-card__type--extreme',
 };
 
 interface PartCardProps {
-  part: Part;
+  part: GenericPart;
   partLabel: 'Blade' | 'Racket' | 'Bit';
   selected?: boolean;
-  onClick?: (part: Part) => void;
+  onClick?: (part: GenericPart) => void;
 }
 
 function PartCard({ part, partLabel, selected, onClick }: PartCardProps) {
@@ -92,12 +99,18 @@ export function RacketCard({
   selected?: boolean;
   onClick?: (r: Racket) => void;
 }) {
+  const adapted: GenericPart = {
+    id:       racket.id,
+    name:     racket.racketCatalog.name,
+    type:     racket.racketCatalog.type.toLowerCase() as PartType,
+    imageUrl: `/images/rackets/${racket.racketCatalog.slug}.png`,
+  };
   return (
     <PartCard
-      part={racket}
+      part={adapted}
       partLabel="Racket"
       selected={selected}
-      onClick={onClick as ((p: Part) => void) | undefined}
+      onClick={onClick ? () => onClick(racket) : undefined}
     />
   );
 }
@@ -111,12 +124,18 @@ export function BitCard({
   selected?: boolean;
   onClick?: (b: Bit) => void;
 }) {
+  const adapted: GenericPart = {
+    id:       bit.id,
+    name:     bit.tipCatalog.name,
+    type:     bit.tipCatalog.type.toLowerCase() as PartType,
+    imageUrl: `/images/tips/${bit.tipCatalog.slug}.png`,
+  };
   return (
     <PartCard
-      part={bit}
+      part={adapted}
       partLabel="Bit"
       selected={selected}
-      onClick={onClick as ((p: Part) => void) | undefined}
+      onClick={onClick ? () => onClick(bit) : undefined}
     />
   );
 }

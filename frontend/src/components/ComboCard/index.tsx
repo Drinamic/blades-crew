@@ -12,12 +12,13 @@ const TYPE_COLOR: Record<string, string> = {
   defense: 'var(--clr-accent)',
   stamina: 'var(--clr-success)',
   balance: 'var(--clr-warning)',
+  extreme: '#a855f7',
 };
 
 export function ComboCard({ combo, isSelectedForTournament }: ComboCardProps) {
   const [flipped, setFlipped] = useState(false);
   const winPct = combo.winRate != null ? Math.round(combo.winRate * 100) : null;
-  const dominantType = combo.blade.type;
+  const dominantType = combo.blade.bladeCatalog.type.toLowerCase();
   const accentColor = TYPE_COLOR[dominantType] ?? 'var(--clr-primary)';
 
   return (
@@ -49,9 +50,9 @@ export function ComboCard({ combo, isSelectedForTournament }: ComboCardProps) {
             </div>
 
             <div className="combo-card__parts">
-              <ComboPartRow icon="⚔️" label="Blade"  name={combo.blade.name}  type={combo.blade.type}  />
-              <ComboPartRow icon="🛡️" label="Racket" name={combo.racket.name} type={combo.racket.type} />
-              <ComboPartRow icon="🔩" label="Bit"    name={combo.bit.name}    type={combo.bit.type}    />
+              <ComboPartRow icon="⚔️" label="Blade"  name={combo.blade.bladeCatalog.name}   type={combo.blade.bladeCatalog.type.toLowerCase()}   />
+              <ComboPartRow icon="🛡️" label="Racket" name={combo.racket.racketCatalog.name}  type={combo.racket.racketCatalog.type.toLowerCase()}  />
+              <ComboPartRow icon="🔩" label="Bit"    name={combo.bit.tipCatalog.name}        type={combo.bit.tipCatalog.type.toLowerCase()}        />
             </div>
 
             <span className="combo-card__flip-hint">Tocca per i dettagli →</span>
