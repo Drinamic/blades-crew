@@ -1,5 +1,5 @@
 import apiClient from './apiClient';
-import { Blade, Racket, Bit } from '../types';
+import { Blade, BladeCatalog, Racket, Bit } from '../types';
 
 interface ListResponse<T> {
   success: boolean;
@@ -7,10 +7,22 @@ interface ListResponse<T> {
   count: number;
 }
 
+// --- BladeCatalog ---
+export const bladeCatalogService = {
+  async getAll(): Promise<BladeCatalog[]> {
+    try {
+      const { data } = await apiClient.get<ListResponse<BladeCatalog>>('/catalog/blades');
+      return data.data ?? [];
+    } catch {
+      return [];
+    }
+  },
+};
+
 // --- Blades ---
 export const bladeService = {
-  async create(payload: Omit<Blade, 'id' | 'userId' | 'createdAt'>): Promise<Blade> {
-    const { data } = await apiClient.post<Blade>('/blades', payload);
+  async create(bladeCatalogId: string): Promise<Blade> {
+    const { data } = await apiClient.post<Blade>('/blades', { bladeCatalogId });
     return data;
   },
 
@@ -25,11 +37,6 @@ export const bladeService = {
 
   async getById(id: string): Promise<Blade> {
     const { data } = await apiClient.get<Blade>(`/blades/${id}`);
-    return data;
-  },
-
-  async update(id: string, payload: Partial<Blade>): Promise<Blade> {
-    const { data } = await apiClient.patch<Blade>(`/blades/${id}`, payload);
     return data;
   },
 
@@ -56,11 +63,6 @@ export const racketService = {
 
   async getById(id: string): Promise<Racket> {
     const { data } = await apiClient.get<Racket>(`/rackets/${id}`);
-    return data;
-  },
-
-  async update(id: string, payload: Partial<Racket>): Promise<Racket> {
-    const { data } = await apiClient.patch<Racket>(`/rackets/${id}`, payload);
     return data;
   },
 

@@ -31,13 +31,34 @@ export interface AuthResponse {
 // --- Inventory ---
 export type PartType = 'attack' | 'defense' | 'stamina' | 'balance';
 
-export interface Blade {
+// BladeType mirrors the Prisma enum (uppercase, as returned by the backend)
+export type BladeType = 'ATTACK' | 'DEFENSE' | 'STAMINA' | 'BALANCE';
+
+// Voce del catalogo globale — fonte di verità per nome, tipo e attributi
+export interface BladeCatalog {
   id: string;
   name: string;
-  type: PartType;
-  imageUrl?: string;
-  userId: string;
+  slug: string;
+  type: BladeType;
+  description?: string;
+  weight: number;
+  balance: number;
+  stamina: number;
+  power: number;
+  burst: number;
+}
+
+// Blade posseduta dall'utente — referenzia il catalogo
+export interface Blade {
+  id: string;
+  bladeCatalogId: string;
+  bladeCatalog: BladeCatalog;
+  totalWins: number;
+  totalLosses: number;
+  totalUsage: number;
+  ownerId: string;
   createdAt: string;
+  updatedAt: string;
 }
 
 export interface Racket {
