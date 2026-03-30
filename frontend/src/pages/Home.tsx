@@ -22,6 +22,7 @@ export function HomePage() {
   const { permissionStatus, requestPermission } = useFCM();
 
   const [recentNotifs, setRecentNotifs] = useState<AppNotification[]>([]);
+  const [notifsLoaded, setNotifsLoaded] = useState(false);
 
   useEffect(() => {
     notificationsService.getMy().then((notifs) => {
@@ -30,8 +31,8 @@ export function HomePage() {
       notifs.filter((n) => !n.read).slice(0, 3).forEach((n) => {
         addToast(n.type, n.title, n.message);
       });
-    }).catch(() => {
-      addToast('info', 'Notifiche', 'Impossibile caricare le notifiche.');
+    }).finally(() => {
+      setNotifsLoaded(true);
     });
   }, [addToast]);
 
@@ -85,20 +86,28 @@ export function HomePage() {
         )}
 
         {/* Notifiche recenti */}
-        {recentNotifs.length > 0 && (
+        {notifsLoaded && (
           <section>
             <SectionHeader title="🔔 Notifiche recenti" />
-            <div className="home-page__notifs">
-              {recentNotifs.map((n) => (
-                <div
-                  key={n.id}
-                  className={`home-notif home-notif--${n.type} ${!n.read ? 'home-notif--unread' : ''}`}
-                >
-                  <span className="home-notif__title">{n.title}</span>
-                  <span className="home-notif__message">{n.message}</span>
-                </div>
-              ))}
-            </div>
+            {recentNotifs.length === 0 ? (
+              <EmptyState
+                icon="🔔"
+                title="Nessun dato disponibile"
+                description="Le notifiche sui tuoi match e badge appariranno qui."
+              />
+            ) : (
+              <div className="home-page__notifs">
+                {recentNotifs.map((n) => (
+                  <div
+                    key={n.id}
+                    className={`home-notif home-notif--${n.type} ${!n.read ? 'home-notif--unread' : ''}`}
+                  >
+                    <span className="home-notif__title">{n.title}</span>
+                    <span className="home-notif__message">{n.message}</span>
+                  </div>
+                ))}
+              </div>
+            )}
           </section>
         )}
 

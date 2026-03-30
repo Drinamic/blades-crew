@@ -9,10 +9,20 @@ import {
   Round,
 } from '../types';
 
+interface ListResponse<T> {
+  success: boolean;
+  data: T[];
+  count: number;
+}
+
 export const tournamentService = {
   async getAll(): Promise<Tournament[]> {
-    const { data } = await apiClient.get<Tournament[]>('/tournaments');
-    return data;
+    try {
+      const { data } = await apiClient.get<ListResponse<Tournament>>('/tournaments');
+      return data.data ?? [];
+    } catch {
+      return [];
+    }
   },
 
   async getById(id: string): Promise<Tournament> {
@@ -43,8 +53,12 @@ export const tournamentService = {
   },
 
   async getMyRegistrations(): Promise<TournamentRegistration[]> {
-    const { data } = await apiClient.get<TournamentRegistration[]>('/tournaments/registrations');
-    return data;
+    try {
+      const { data } = await apiClient.get<ListResponse<TournamentRegistration>>('/tournaments/registrations');
+      return data.data ?? [];
+    } catch {
+      return [];
+    }
   },
 
   // ADMIN only

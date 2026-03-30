@@ -31,11 +31,12 @@ export function InventarioPage() {
   const [saving, setSaving]     = useState(false);
 
   useEffect(() => {
+    // Services handle errors internally and return [] — Promise.all never rejects here.
+    // The global Axios interceptor already shows a toast on network/server errors.
     Promise.all([bladeService.getMy(), racketService.getMy(), bitService.getMy()])
       .then(([b, r, bi]) => { setBlades(b); setRackets(r); setBits(bi); })
-      .catch(() => addToast('info', 'Inventario', 'Impossibile caricare l\'inventario.'))
       .finally(() => setLoading(false));
-  }, [addToast]);
+  }, []);
 
   const startCombo = () => {
     setSelected({});
@@ -178,7 +179,11 @@ export function InventarioPage() {
         <section>
           <SectionHeader title={`⚔️ Blade (${blades.length})`} />
           {blades.length === 0 ? (
-            <EmptyState icon="📦" title="Nessuna blade" />
+            <EmptyState
+              icon="⚔️"
+              title="Nessun dato disponibile"
+              description="Aggiungi la tua prima blade dal catalogo."
+            />
           ) : (
             <div className="part-grid">
               {blades.map((b) => <BladeCard key={b.id} blade={b} />)}
@@ -190,7 +195,11 @@ export function InventarioPage() {
         <section>
           <SectionHeader title={`🛡️ Racket (${rackets.length})`} />
           {rackets.length === 0 ? (
-            <EmptyState icon="📦" title="Nessun racket" />
+            <EmptyState
+              icon="🛡️"
+              title="Nessun dato disponibile"
+              description="Aggiungi il tuo primo racket dal catalogo."
+            />
           ) : (
             <div className="part-grid">
               {rackets.map((r) => <RacketCard key={r.id} racket={r} />)}
@@ -202,7 +211,11 @@ export function InventarioPage() {
         <section>
           <SectionHeader title={`💠 Bit (${bits.length})`} />
           {bits.length === 0 ? (
-            <EmptyState icon="📦" title="Nessun bit" />
+            <EmptyState
+              icon="💠"
+              title="Nessun dato disponibile"
+              description="Aggiungi il tuo primo bit dal catalogo."
+            />
           ) : (
             <div className="part-grid">
               {bits.map((bi) => <BitCard key={bi.id} bit={bi} />)}

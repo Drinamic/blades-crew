@@ -73,8 +73,12 @@ export function TorneiPage() {
         ) : filtered.length === 0 ? (
           <EmptyState
             icon="🏆"
-            title="Nessun torneo trovato"
-            description="Prova a cambiare il filtro o cerca un nome diverso."
+            title="Nessun dato disponibile"
+            description={
+              tournaments.length === 0
+                ? 'Nessun torneo disponibile al momento.'
+                : 'Prova a cambiare il filtro o cerca un nome diverso.'
+            }
           />
         ) : (
           <div className="tornei-page__list">

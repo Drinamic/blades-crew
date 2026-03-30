@@ -1,10 +1,20 @@
 import apiClient from './apiClient';
 import { AppNotification } from '../types';
 
+interface ListResponse<T> {
+  success: boolean;
+  data: T[];
+  count: number;
+}
+
 export const notificationsService = {
   async getMy(): Promise<AppNotification[]> {
-    const { data } = await apiClient.get<AppNotification[]>('/notifications');
-    return data;
+    try {
+      const { data } = await apiClient.get<ListResponse<AppNotification>>('/notifications');
+      return data.data ?? [];
+    } catch {
+      return [];
+    }
   },
 
   async markRead(id: string): Promise<void> {

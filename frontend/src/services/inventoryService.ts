@@ -1,6 +1,12 @@
 import apiClient from './apiClient';
 import { Blade, Racket, Bit } from '../types';
 
+interface ListResponse<T> {
+  success: boolean;
+  data: T[];
+  count: number;
+}
+
 // --- Blades ---
 export const bladeService = {
   async create(payload: Omit<Blade, 'id' | 'userId' | 'createdAt'>): Promise<Blade> {
@@ -9,8 +15,12 @@ export const bladeService = {
   },
 
   async getMy(): Promise<Blade[]> {
-    const { data } = await apiClient.get<Blade[]>('/blades/my');
-    return data;
+    try {
+      const { data } = await apiClient.get<ListResponse<Blade>>('/blades/my');
+      return data.data ?? [];
+    } catch {
+      return [];
+    }
   },
 
   async getById(id: string): Promise<Blade> {
@@ -36,8 +46,12 @@ export const racketService = {
   },
 
   async getMy(): Promise<Racket[]> {
-    const { data } = await apiClient.get<Racket[]>('/rackets/my');
-    return data;
+    try {
+      const { data } = await apiClient.get<ListResponse<Racket>>('/rackets/my');
+      return data.data ?? [];
+    } catch {
+      return [];
+    }
   },
 
   async getById(id: string): Promise<Racket> {
@@ -63,7 +77,11 @@ export const bitService = {
   },
 
   async getMy(): Promise<Bit[]> {
-    const { data } = await apiClient.get<Bit[]>('/tips/my');
-    return data;
+    try {
+      const { data } = await apiClient.get<ListResponse<Bit>>('/tips/my');
+      return data.data ?? [];
+    } catch {
+      return [];
+    }
   },
 };
