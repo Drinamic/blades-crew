@@ -20,6 +20,7 @@ export function useBlades(): UseBladesReturn {
 
   const refresh = useCallback(async () => {
     const data = await bladeService.getMy();
+    console.log('Blades fetched:', data.length);
     setBlades(data);
   }, []);
 
