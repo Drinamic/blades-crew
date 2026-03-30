@@ -43,7 +43,28 @@ function PartCard({ part, partLabel, selected, onClick }: PartCardProps) {
     >
       <div className="part-card__image-wrap">
         {part.imageUrl ? (
-          <img src={part.imageUrl} alt={part.name} className="part-card__image" />
+          <>
+            <img
+              src={part.imageUrl}
+              alt={part.name}
+              className="part-card__image"
+              onError={(e) => {
+                const img = e.currentTarget;
+                if (!img.dataset.fallback) {
+                  img.dataset.fallback = '1';
+                  img.src = img.src.endsWith('.png')
+                    ? img.src.replace(/\.png$/, '.jpg')
+                    : img.src.replace(/\.jpe?g$/, '.png');
+                } else {
+                  img.style.display = 'none';
+                  (img.nextSibling as HTMLElement | null)?.removeAttribute('hidden');
+                }
+              }}
+            />
+            <div className="part-card__image-placeholder" hidden>
+              {partLabel[0]}
+            </div>
+          </>
         ) : (
           <div className="part-card__image-placeholder">
             {partLabel[0]}

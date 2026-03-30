@@ -106,8 +106,16 @@ export function AddBladeModal({ isOpen, onClose, onAdd }: AddBladeModalProps) {
                       alt={item.name}
                       className="catalog-card__image"
                       onError={(e) => {
-                        (e.currentTarget as HTMLImageElement).style.display = 'none';
-                        (e.currentTarget.nextSibling as HTMLElement | null)?.removeAttribute('hidden');
+                        const img = e.currentTarget as HTMLImageElement;
+                        if (!img.dataset.fallback) {
+                          img.dataset.fallback = '1';
+                          img.src = img.src.endsWith('.png')
+                            ? img.src.replace(/\.png$/, '.jpg')
+                            : img.src.replace(/\.jpe?g$/, '.png');
+                        } else {
+                          img.style.display = 'none';
+                          (img.nextSibling as HTMLElement | null)?.removeAttribute('hidden');
+                        }
                       }}
                     />
                     <span className="catalog-card__image-fallback" hidden>⚔️</span>
