@@ -5,12 +5,14 @@ import { TopBar } from '../components/layout/TopBar';
 import { SectionHeader, Spinner, EmptyState, Button, Divider } from '../components/ui';
 import { BladeCard, RacketCard, BitCard } from '../components/PartCard';
 import { ComboCard } from '../components/ComboCard';
-import { bladeService, racketService, bitService } from '../services/inventoryService';
+import { AddBladeModal } from '../components/AddBladeModal';
+import { racketService, bitService } from '../services/inventoryService';
 import { comboService } from '../services/comboService';
 import { tournamentService } from '../services/tournamentService';
 import { statsService } from '../services/statsService';
+import { useBlades } from '../hooks/useBlades';
 import { useToast } from '../context/ToastContext';
-import { Blade, Racket, Bit, Combo, UserStats, BladeStats, ComboStats } from '../types';
+import { Racket, Bit, Combo, UserStats, BladeStats, ComboStats } from '../types';
 import './SharedPages.css';
 
 // ─── INVENTARIO ────────────────────────────────────────────────
@@ -18,25 +20,39 @@ import './SharedPages.css';
 export function InventarioPage() {
   const navigate = useNavigate();
   const { addToast } = useToast();
-  const [blades, setBlades]     = useState<Blade[]>([]);
+
+  // Blades via hook (catalog-based)
+  const { blades, loading: bladesLoading, addBlade } = useBlades();
+  const [showAddBlade, setShowAddBlade] = useState(false);
+
   const [rackets, setRackets]   = useState<Racket[]>([]);
   const [bits, setBits]         = useState<Bit[]>([]);
-  const [loading, setLoading]   = useState(true);
+  const [partsLoading, setPartsLoading] = useState(true);
 
   const [selected, setSelected] = useState<{
-    blade?: Blade; racket?: Racket; bit?: Bit;
+    blade?: typeof blades[number]; racket?: Racket; bit?: Bit;
   }>({});
   const [comboStep, setComboStep] = useState<'idle' | 'blade' | 'racket' | 'bit' | 'confirm'>('idle');
   const [comboName, setComboName] = useState('');
   const [saving, setSaving]     = useState(false);
 
   useEffect(() => {
-    // Services handle errors internally and return [] — Promise.all never rejects here.
-    // The global Axios interceptor already shows a toast on network/server errors.
-    Promise.all([bladeService.getMy(), racketService.getMy(), bitService.getMy()])
-      .then(([b, r, bi]) => { setBlades(b); setRackets(r); setBits(bi); })
-      .finally(() => setLoading(false));
+    Promise.all([racketService.getMy(), bitService.getMy()])
+      .then(([r, bi]) => { setRackets(r); setBits(bi); })
+      .finally(() => setPartsLoading(false));
   }, []);
+
+  const loading = bladesLoading || partsLoading;
+
+  const handleAddBlade = async (bladeCatalogId: string) => {
+    try {
+      await addBlade(bladeCatalogId);
+      addToast('info', 'Inventario', 'Blade aggiunta con successo!');
+    } catch {
+      addToast('info', 'Errore', 'Impossibile aggiungere la blade.');
+      throw new Error('add failed');
+    }
+  };
 
   const startCombo = () => {
     setSelected({});
@@ -76,11 +92,23 @@ export function InventarioPage() {
   return (
     <PageLayout header={<TopBar title="Inventario" />}>
       <div className="shared-page animate-fade-in">
-        {/* CTA crea combo */}
+        {/* Modali */}
+        <AddBladeModal
+          isOpen={showAddBlade}
+          onClose={() => setShowAddBlade(false)}
+          onAdd={handleAddBlade}
+        />
+
+        {/* CTA buttons */}
         {comboStep === 'idle' && (
-          <Button variant="primary" fullWidth onClick={startCombo}>
-            + Crea Combo
-          </Button>
+          <div className="shared-page__actions">
+            <Button variant="secondary" fullWidth onClick={() => setShowAddBlade(true)}>
+              + Aggiungi Blade
+            </Button>
+            <Button variant="primary" fullWidth onClick={startCombo}>
+              + Crea Combo
+            </Button>
+          </div>
         )}
 
         {/* === Wizard Crea Combo === */}
@@ -150,7 +178,7 @@ export function InventarioPage() {
             {comboStep === 'confirm' && selected.blade && selected.racket && selected.bit && (
               <div className="combo-wizard__confirm">
                 <div className="combo-wizard__summary">
-                  <SummaryRow label="Blade"  value={`${selected.blade.name} (${selected.blade.type})`}  />
+                  <SummaryRow label="Blade"  value={`${selected.blade.bladeCatalog.name} (${selected.blade.bladeCatalog.type})`}  />
                   <SummaryRow label="Racket" value={`${selected.racket.name} (${selected.racket.type})`} />
                   <SummaryRow label="Bit"    value={`${selected.bit.name} (${selected.bit.type})`}       />
                 </div>
@@ -181,8 +209,13 @@ export function InventarioPage() {
           {blades.length === 0 ? (
             <EmptyState
               icon="⚔️"
-              title="Nessun dato disponibile"
-              description="Aggiungi la tua prima blade dal catalogo."
+              title="Non possiedi ancora nessuna blade"
+              description="Seleziona una blade dal catalogo per aggiungerla al tuo inventario."
+              action={
+                <Button variant="primary" size="sm" onClick={() => setShowAddBlade(true)}>
+                  + Aggiungi Blade
+                </Button>
+              }
             />
           ) : (
             <div className="part-grid">

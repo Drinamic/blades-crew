@@ -64,12 +64,21 @@ export function BladeCard({
   selected?: boolean;
   onClick?: (b: Blade) => void;
 }) {
+  // Adatta la forma catalog-based al Part generico atteso da PartCard
+  const adapted: Part = {
+    id:       blade.id,
+    name:     blade.bladeCatalog.name,
+    type:     blade.bladeCatalog.type.toLowerCase() as PartType,
+    imageUrl: `/images/blades/${blade.bladeCatalog.slug}.png`,
+    userId:   blade.ownerId,
+    createdAt: blade.createdAt,
+  };
   return (
     <PartCard
-      part={blade}
+      part={adapted}
       partLabel="Blade"
       selected={selected}
-      onClick={onClick as ((p: Part) => void) | undefined}
+      onClick={onClick ? () => onClick(blade) : undefined}
     />
   );
 }
