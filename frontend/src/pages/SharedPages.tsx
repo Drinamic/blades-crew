@@ -1,48 +1,32 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { PageLayout } from '../components/layout/PageLayout';
 import { TopBar } from '../components/layout/TopBar';
-import { SectionHeader, Spinner, EmptyState, Button, Divider } from '../components/ui';
+import { SectionHeader, Spinner, EmptyState, Button } from '../components/ui';
 import { BladeCard, RacketCard, BitCard } from '../components/PartCard';
 import { ComboCard } from '../components/ComboCard';
 import { AddBladeModal } from '../components/AddBladeModal';
-import { racketService, bitService } from '../services/inventoryService';
 import { comboService } from '../services/comboService';
 import { tournamentService } from '../services/tournamentService';
 import { statsService } from '../services/statsService';
 import { useBlades } from '../hooks/useBlades';
+import { useRackets } from '../hooks/useRackets';
+import { useTips } from '../hooks/useTips';
 import { useToast } from '../context/ToastContext';
-import { Racket, Bit, Combo, UserStats, BladeStats, ComboStats } from '../types';
+import { Combo, UserStats, BladeStats, ComboStats } from '../types';
 import './SharedPages.css';
 
 // ─── INVENTARIO ────────────────────────────────────────────────
 
-export function InventarioPage() {
-  const navigate = useNavigate();
-  const { addToast } = useToast();
+type InvTab = 'blade' | 'racket' | 'tip';
 
-  // Blades via hook (catalog-based)
-  const { blades, loading: bladesLoading, addBlade } = useBlades();
+export function InventarioPage() {
+  const { addToast } = useToast();
+  const [activeTab, setActiveTab] = useState<InvTab>('blade');
   const [showAddBlade, setShowAddBlade] = useState(false);
 
-  const [rackets, setRackets]   = useState<Racket[]>([]);
-  const [bits, setBits]         = useState<Bit[]>([]);
-  const [partsLoading, setPartsLoading] = useState(true);
-
-  const [selected, setSelected] = useState<{
-    blade?: typeof blades[number]; racket?: Racket; bit?: Bit;
-  }>({});
-  const [comboStep, setComboStep] = useState<'idle' | 'blade' | 'racket' | 'bit' | 'confirm'>('idle');
-  const [comboName, setComboName] = useState('');
-  const [saving, setSaving]     = useState(false);
-
-  useEffect(() => {
-    Promise.all([racketService.getMy(), bitService.getMy()])
-      .then(([r, bi]) => { setRackets(r); setBits(bi); })
-      .finally(() => setPartsLoading(false));
-  }, []);
-
-  const loading = bladesLoading || partsLoading;
+  const { blades, loading: bladesLoading, addBlade } = useBlades();
+  const { rackets, loading: racketsLoading } = useRackets();
+  const { tips, loading: tipsLoading } = useTips();
 
   const handleAddBlade = async (bladeCatalogId: string) => {
     try {
@@ -54,218 +38,108 @@ export function InventarioPage() {
     }
   };
 
-  const startCombo = () => {
-    setSelected({});
-    setComboName('');
-    setComboStep('blade');
-  };
-
-  const cancelCombo = () => setComboStep('idle');
-
-  const saveCombo = async () => {
-    if (!selected.blade || !selected.racket || !selected.bit) return;
-    setSaving(true);
-    try {
-      await comboService.create({
-        bladeId: selected.blade.id,
-        racketId: selected.racket.id,
-        bitId: selected.bit.id,
-        name: comboName || undefined,
-      });
-      setComboStep('idle');
-      navigate('/combo');
-    } catch {
-      addToast('info', 'Errore', 'Impossibile salvare la combo.');
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  if (loading) {
-    return (
-      <PageLayout header={<TopBar title="Inventario" />}>
-        <div className="shared-page__loading"><Spinner size="lg" /></div>
-      </PageLayout>
-    );
-  }
-
   return (
     <PageLayout header={<TopBar title="Inventario" />}>
       <div className="shared-page animate-fade-in">
-        {/* Modali */}
         <AddBladeModal
           isOpen={showAddBlade}
           onClose={() => setShowAddBlade(false)}
           onAdd={handleAddBlade}
         />
 
-        {/* CTA buttons */}
-        {comboStep === 'idle' && (
-          <div className="shared-page__actions">
-            <Button variant="secondary" fullWidth onClick={() => setShowAddBlade(true)}>
-              + Aggiungi Blade
-            </Button>
-            <Button variant="primary" fullWidth onClick={startCombo}>
-              + Crea Combo
-            </Button>
-          </div>
-        )}
+        {/* Tabs */}
+        <div className="inv-tabs">
+          <button
+            className={`inv-tab ${activeTab === 'blade' ? 'inv-tab--active' : ''}`}
+            onClick={() => setActiveTab('blade')}
+          >
+            ⚔️ Blade
+          </button>
+          <button
+            className={`inv-tab ${activeTab === 'racket' ? 'inv-tab--active' : ''}`}
+            onClick={() => setActiveTab('racket')}
+          >
+            🛡️ Racket
+          </button>
+          <button
+            className={`inv-tab ${activeTab === 'tip' ? 'inv-tab--active' : ''}`}
+            onClick={() => setActiveTab('tip')}
+          >
+            💠 Tip
+          </button>
+        </div>
 
-        {/* === Wizard Crea Combo === */}
-        {comboStep !== 'idle' && (
-          <div className="combo-wizard">
-            <div className="combo-wizard__header">
-              <p className="combo-wizard__title">
-                {comboStep === 'blade'   && '1/3 — Scegli la Blade'}
-                {comboStep === 'racket'  && '2/3 — Scegli il Racket'}
-                {comboStep === 'bit'     && '3/3 — Scegli il Bit'}
-                {comboStep === 'confirm' && 'Conferma Combo'}
-              </p>
-              <button className="combo-wizard__cancel" onClick={cancelCombo}>✕</button>
-            </div>
-
-            {comboStep === 'blade' && (
-              <div className="combo-wizard__list">
-                {blades.map((b) => (
-                  <BladeCard
-                    key={b.id}
-                    blade={b}
-                    selected={selected.blade?.id === b.id}
-                    onClick={(blade) => {
-                      setSelected((s) => ({ ...s, blade }));
-                      setComboStep('racket');
-                    }}
-                  />
-                ))}
-                {blades.length === 0 && <p className="combo-wizard__empty">Nessuna blade disponibile.</p>}
-              </div>
-            )}
-
-            {comboStep === 'racket' && (
-              <div className="combo-wizard__list">
-                {rackets.map((r) => (
-                  <RacketCard
-                    key={r.id}
-                    racket={r}
-                    selected={selected.racket?.id === r.id}
-                    onClick={(racket) => {
-                      setSelected((s) => ({ ...s, racket }));
-                      setComboStep('bit');
-                    }}
-                  />
-                ))}
-                {rackets.length === 0 && <p className="combo-wizard__empty">Nessun racket disponibile.</p>}
-              </div>
-            )}
-
-            {comboStep === 'bit' && (
-              <div className="combo-wizard__list">
-                {bits.map((bi) => (
-                  <BitCard
-                    key={bi.id}
-                    bit={bi}
-                    selected={selected.bit?.id === bi.id}
-                    onClick={(bit) => {
-                      setSelected((s) => ({ ...s, bit }));
-                      setComboStep('confirm');
-                    }}
-                  />
-                ))}
-                {bits.length === 0 && <p className="combo-wizard__empty">Nessun bit disponibile.</p>}
-              </div>
-            )}
-
-            {comboStep === 'confirm' && selected.blade && selected.racket && selected.bit && (
-              <div className="combo-wizard__confirm">
-                <div className="combo-wizard__summary">
-                  <SummaryRow label="Blade"  value={`${selected.blade.bladeCatalog.name} (${selected.blade.bladeCatalog.type})`}  />
-                  <SummaryRow label="Racket" value={`${selected.racket.name} (${selected.racket.type})`} />
-                  <SummaryRow label="Bit"    value={`${selected.bit.name} (${selected.bit.type})`}       />
-                </div>
-                <input
-                  className="combo-wizard__name-input"
-                  type="text"
-                  placeholder="Nome combo (opzionale)"
-                  value={comboName}
-                  onChange={(e) => setComboName(e.target.value)}
-                  maxLength={40}
-                />
-                <Button variant="primary" fullWidth onClick={saveCombo} loading={saving}>
-                  Salva Combo
-                </Button>
-                <Button variant="ghost" fullWidth onClick={() => setComboStep('blade')}>
-                  Ricomincia
-                </Button>
-              </div>
-            )}
-          </div>
-        )}
-
-        <Divider />
-
-        {/* Blade */}
-        <section>
-          <SectionHeader title={`⚔️ Blade (${blades.length})`} />
-          {blades.length === 0 ? (
-            <EmptyState
-              icon="⚔️"
-              title="Non possiedi ancora nessuna blade"
-              description="Seleziona una blade dal catalogo per aggiungerla al tuo inventario."
-              action={
-                <Button variant="primary" size="sm" onClick={() => setShowAddBlade(true)}>
+        {/* ── Blade tab ── */}
+        {activeTab === 'blade' && (
+          <section>
+            <SectionHeader title={`Blade (${blades.length})`} />
+            {bladesLoading ? (
+              <div className="shared-page__loading"><Spinner size="lg" /></div>
+            ) : blades.length === 0 ? (
+              <EmptyState
+                icon="⚔️"
+                title="Non possiedi ancora nessuna blade"
+                description="Seleziona una blade dal catalogo per aggiungerla al tuo inventario."
+                action={
+                  <Button variant="primary" size="sm" onClick={() => setShowAddBlade(true)}>
+                    + Aggiungi Blade
+                  </Button>
+                }
+              />
+            ) : (
+              <>
+                <Button variant="secondary" fullWidth onClick={() => setShowAddBlade(true)}>
                   + Aggiungi Blade
                 </Button>
-              }
-            />
-          ) : (
-            <div className="part-grid">
-              {blades.map((b) => <BladeCard key={b.id} blade={b} />)}
-            </div>
-          )}
-        </section>
+                <div className="part-grid">
+                  {blades.map((b) => <BladeCard key={b.id} blade={b} />)}
+                </div>
+              </>
+            )}
+          </section>
+        )}
 
-        {/* Racket */}
-        <section>
-          <SectionHeader title={`🛡️ Racket (${rackets.length})`} />
-          {rackets.length === 0 ? (
-            <EmptyState
-              icon="🛡️"
-              title="Nessun dato disponibile"
-              description="Aggiungi il tuo primo racket dal catalogo."
-            />
-          ) : (
-            <div className="part-grid">
-              {rackets.map((r) => <RacketCard key={r.id} racket={r} />)}
-            </div>
-          )}
-        </section>
+        {/* ── Racket tab ── */}
+        {activeTab === 'racket' && (
+          <section>
+            <SectionHeader title={`Racket (${rackets.length})`} />
+            {racketsLoading ? (
+              <div className="shared-page__loading"><Spinner size="lg" /></div>
+            ) : rackets.length === 0 ? (
+              <EmptyState
+                icon="🛡️"
+                title="Non possiedi ancora nessun ratchet"
+                description="Aggiungi il tuo primo racket dal catalogo."
+              />
+            ) : (
+              <div className="part-grid">
+                {rackets.map((r) => <RacketCard key={r.id} racket={r} />)}
+              </div>
+            )}
+          </section>
+        )}
 
-        {/* Bit */}
-        <section>
-          <SectionHeader title={`💠 Bit (${bits.length})`} />
-          {bits.length === 0 ? (
-            <EmptyState
-              icon="💠"
-              title="Nessun dato disponibile"
-              description="Aggiungi il tuo primo bit dal catalogo."
-            />
-          ) : (
-            <div className="part-grid">
-              {bits.map((bi) => <BitCard key={bi.id} bit={bi} />)}
-            </div>
-          )}
-        </section>
+        {/* ── Tip tab ── */}
+        {activeTab === 'tip' && (
+          <section>
+            <SectionHeader title={`Tip (${tips.length})`} />
+            {tipsLoading ? (
+              <div className="shared-page__loading"><Spinner size="lg" /></div>
+            ) : tips.length === 0 ? (
+              <EmptyState
+                icon="💠"
+                title="Non possiedi ancora nessun tip"
+                description="Aggiungi il tuo primo tip dal catalogo."
+              />
+            ) : (
+              <div className="part-grid">
+                {tips.map((t) => <BitCard key={t.id} bit={t} />)}
+              </div>
+            )}
+          </section>
+        )}
       </div>
     </PageLayout>
-  );
-}
-
-function SummaryRow({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="summary-row">
-      <span className="summary-row__label">{label}</span>
-      <span className="summary-row__value">{value}</span>
-    </div>
   );
 }
 
