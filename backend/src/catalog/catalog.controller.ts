@@ -22,8 +22,9 @@ export class CatalogController {
   }
 
   @Get('blades')
-  findAllBlades() {
-    return this.catalogService.findAllBlades();
+  async findAllBlades() {
+    const data = await this.catalogService.findAllBlades();
+    return { success: true, data, count: data.length };
   }
 
   @Get('blades/:id')
