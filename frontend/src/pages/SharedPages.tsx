@@ -5,12 +5,15 @@ import { SectionHeader, Spinner, EmptyState, Button } from '../components/ui';
 import { BladeCard, RacketCard, BitCard } from '../components/PartCard';
 import { ComboCard } from '../components/ComboCard';
 import { AddBladeModal } from '../components/AddBladeModal';
+import { AddCatalogModal } from '../components/AddCatalogModal';
 import { comboService } from '../services/comboService';
 import { tournamentService } from '../services/tournamentService';
 import { statsService } from '../services/statsService';
 import { useBlades } from '../hooks/useBlades';
 import { useRackets } from '../hooks/useRackets';
 import { useTips } from '../hooks/useTips';
+import { useRacketCatalog } from '../hooks/useRacketCatalog';
+import { useTipCatalog } from '../hooks/useTipCatalog';
 import { useToast } from '../context/ToastContext';
 import { Combo, UserStats, BladeStats, ComboStats } from '../types';
 import './SharedPages.css';
@@ -22,11 +25,16 @@ type InvTab = 'blade' | 'racket' | 'tip';
 export function InventarioPage() {
   const { addToast } = useToast();
   const [activeTab, setActiveTab] = useState<InvTab>('blade');
-  const [showAddBlade, setShowAddBlade] = useState(false);
+  const [showAddBlade, setShowAddBlade]   = useState(false);
+  const [showAddRacket, setShowAddRacket] = useState(false);
+  const [showAddTip, setShowAddTip]       = useState(false);
 
-  const { blades, loading: bladesLoading, addBlade } = useBlades();
-  const { rackets, loading: racketsLoading } = useRackets();
-  const { tips, loading: tipsLoading } = useTips();
+  const { blades, loading: bladesLoading, addBlade }    = useBlades();
+  const { rackets, loading: racketsLoading, addRacket } = useRackets();
+  const { tips, loading: tipsLoading, addTip }          = useTips();
+
+  const { catalog: racketCatalog, loading: racketCatalogLoading, fetch: fetchRacketCatalog } = useRacketCatalog();
+  const { catalog: tipCatalog, loading: tipCatalogLoading, fetch: fetchTipCatalog }          = useTipCatalog();
 
   const handleAddBlade = async (bladeCatalogId: string) => {
     try {
@@ -38,6 +46,26 @@ export function InventarioPage() {
     }
   };
 
+  const handleAddRacket = async (racketCatalogId: string) => {
+    try {
+      await addRacket(racketCatalogId);
+      addToast('info', 'Inventario', 'Racket aggiunto con successo!');
+    } catch {
+      addToast('info', 'Errore', 'Impossibile aggiungere il racket.');
+      throw new Error('add failed');
+    }
+  };
+
+  const handleAddTip = async (tipCatalogId: string) => {
+    try {
+      await addTip(tipCatalogId);
+      addToast('info', 'Inventario', 'Tip aggiunto con successo!');
+    } catch {
+      addToast('info', 'Errore', 'Impossibile aggiungere il tip.');
+      throw new Error('add failed');
+    }
+  };
+
   return (
     <PageLayout header={<TopBar title="Inventario" />}>
       <div className="shared-page animate-fade-in">
@@ -45,6 +73,28 @@ export function InventarioPage() {
           isOpen={showAddBlade}
           onClose={() => setShowAddBlade(false)}
           onAdd={handleAddBlade}
+        />
+        <AddCatalogModal
+          isOpen={showAddRacket}
+          onClose={() => setShowAddRacket(false)}
+          title="Aggiungi Racket"
+          catalog={racketCatalog}
+          catalogLoading={racketCatalogLoading}
+          imageBasePath="/images/rackets"
+          imageFallback="🛡️"
+          onFetchCatalog={fetchRacketCatalog}
+          onAdd={handleAddRacket}
+        />
+        <AddCatalogModal
+          isOpen={showAddTip}
+          onClose={() => setShowAddTip(false)}
+          title="Aggiungi Tip"
+          catalog={tipCatalog}
+          catalogLoading={tipCatalogLoading}
+          imageBasePath="/images/tips"
+          imageFallback="💠"
+          onFetchCatalog={fetchTipCatalog}
+          onAdd={handleAddTip}
         />
 
         {/* Tabs */}
@@ -108,13 +158,23 @@ export function InventarioPage() {
             ) : rackets.length === 0 ? (
               <EmptyState
                 icon="🛡️"
-                title="Non possiedi ancora nessun ratchet"
-                description="Aggiungi il tuo primo racket dal catalogo."
+                title="Nessun Racket disponibile. Aggiungi un nuovo Racket per iniziare!"
+                description=""
+                action={
+                  <Button variant="primary" size="sm" onClick={() => setShowAddRacket(true)}>
+                    + Aggiungi Racket
+                  </Button>
+                }
               />
             ) : (
-              <div className="part-grid">
-                {rackets.map((r) => <RacketCard key={r.id} racket={r} />)}
-              </div>
+              <>
+                <Button variant="secondary" fullWidth onClick={() => setShowAddRacket(true)}>
+                  + Aggiungi Racket
+                </Button>
+                <div className="part-grid">
+                  {rackets.map((r) => <RacketCard key={r.id} racket={r} />)}
+                </div>
+              </>
             )}
           </section>
         )}
@@ -128,13 +188,23 @@ export function InventarioPage() {
             ) : tips.length === 0 ? (
               <EmptyState
                 icon="💠"
-                title="Non possiedi ancora nessun tip"
-                description="Aggiungi il tuo primo tip dal catalogo."
+                title="Nessun Tip disponibile. Aggiungi un nuovo Tip per iniziare!"
+                description=""
+                action={
+                  <Button variant="primary" size="sm" onClick={() => setShowAddTip(true)}>
+                    + Aggiungi Tip
+                  </Button>
+                }
               />
             ) : (
-              <div className="part-grid">
-                {tips.map((t) => <BitCard key={t.id} bit={t} />)}
-              </div>
+              <>
+                <Button variant="secondary" fullWidth onClick={() => setShowAddTip(true)}>
+                  + Aggiungi Tip
+                </Button>
+                <div className="part-grid">
+                  {tips.map((t) => <BitCard key={t.id} bit={t} />)}
+                </div>
+              </>
             )}
           </section>
         )}
