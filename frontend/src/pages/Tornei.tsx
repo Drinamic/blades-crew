@@ -4,9 +4,10 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faSearch } from '@fortawesome/free-solid-svg-icons';
 import { PageLayout } from '../components/layout/PageLayout';
 import { TopBar } from '../components/layout/TopBar';
-import { EmptyState, Spinner } from '../components/ui';
+import { EmptyState, Button } from '../components/ui';
 import { TournamentCard } from '../components/TournamentCard';
 import { useTournaments } from '../hooks/useTournaments';
+import { useAuthContext } from '../context/AuthContext';
 import { tournamentService } from '../services/tournamentService';
 import { Tournament, TournamentStatus, TournamentRegistration } from '../types';
 import './Tornei.css';
@@ -18,12 +19,17 @@ const FILTERS: { label: string; value: TournamentStatus | 'all' }[] = [
   { label: 'Conclusi',  value: 'completed' },
 ];
 
+const SKELETON_COUNT = 3;
+
 export function TorneiPage() {
   const navigate = useNavigate();
-  const { tournaments, isLoading } = useTournaments();
+  const { user } = useAuthContext();
+  const { tournaments, isLoading, error, refetch } = useTournaments();
   const [filter, setFilter] = useState<TournamentStatus | 'all'>('all');
   const [search, setSearch] = useState('');
   const [registrations, setRegistrations] = useState<TournamentRegistration[]>([]);
+
+  const isAdmin = user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN';
 
   useEffect(() => {
     tournamentService.getMyRegistrations()
@@ -38,6 +44,72 @@ export function TorneiPage() {
     .filter((t) => t.name.toLowerCase().includes(search.toLowerCase()));
 
   const handleAction = (t: Tournament) => navigate(`/tornei/${t.id}`);
+
+  const renderBody = () => {
+    // First load — show skeletons
+    if (isLoading && tournaments.length === 0) {
+      return (
+        <div className="tornei-page__list">
+          {Array.from({ length: SKELETON_COUNT }).map((_, i) => (
+            <TournamentCardSkeleton key={i} />
+          ))}
+        </div>
+      );
+    }
+
+    // Error state
+    if (error && tournaments.length === 0) {
+      return (
+        <EmptyState
+          icon="⚠️"
+          title="Errore di caricamento"
+          description="Impossibile caricare i tornei. Controlla la connessione."
+          action={
+            <Button variant="secondary" size="sm" onClick={refetch}>
+              Riprova
+            </Button>
+          }
+        />
+      );
+    }
+
+    // Empty (no results at all, or filter/search yields nothing)
+    if (filtered.length === 0) {
+      const noTournaments = tournaments.length === 0;
+      return (
+        <EmptyState
+          icon="🏆"
+          title={noTournaments ? 'Nessun torneo disponibile' : 'Nessun risultato'}
+          description={
+            noTournaments
+              ? 'Non ci sono tornei al momento.'
+              : 'Prova a cambiare il filtro o cerca un nome diverso.'
+          }
+          action={
+            isAdmin && noTournaments ? (
+              <Button variant="primary" size="sm" onClick={() => navigate('/tornei/nuovo')}>
+                + Crea torneo
+              </Button>
+            ) : undefined
+          }
+        />
+      );
+    }
+
+    // Populated list
+    return (
+      <div className="tornei-page__list">
+        {filtered.map((t) => (
+          <TournamentCard
+            key={t.id}
+            tournament={t}
+            isRegistered={registeredIds.has(t.id)}
+            onAction={handleAction}
+          />
+        ))}
+      </div>
+    );
+  };
 
   return (
     <PageLayout header={<TopBar title="Tornei" showNotifications />}>
@@ -67,32 +139,25 @@ export function TorneiPage() {
           ))}
         </div>
 
-        {/* List */}
-        {isLoading && !tournaments.length ? (
-          <div className="tornei-page__loading"><Spinner size="lg" /></div>
-        ) : filtered.length === 0 ? (
-          <EmptyState
-            icon="🏆"
-            title="Nessun dato disponibile"
-            description={
-              tournaments.length === 0
-                ? 'Nessun torneo disponibile al momento.'
-                : 'Prova a cambiare il filtro o cerca un nome diverso.'
-            }
-          />
-        ) : (
-          <div className="tornei-page__list">
-            {filtered.map((t) => (
-              <TournamentCard
-                key={t.id}
-                tournament={t}
-                isRegistered={registeredIds.has(t.id)}
-                onAction={handleAction}
-              />
-            ))}
-          </div>
-        )}
+        {renderBody()}
       </div>
     </PageLayout>
+  );
+}
+
+// ─── Skeleton card ────────────────────────────────────────────────────────────
+
+function TournamentCardSkeleton() {
+  return (
+    <div className="tournament-card-skeleton" aria-hidden="true">
+      <div className="skeleton-row">
+        <div className="skeleton skeleton--pill" />
+        <div className="skeleton skeleton--pill skeleton--pill-sm" />
+      </div>
+      <div className="skeleton skeleton--title" />
+      <div className="skeleton skeleton--line" />
+      <div className="skeleton skeleton--bar" />
+      <div className="skeleton skeleton--btn" />
+    </div>
   );
 }
