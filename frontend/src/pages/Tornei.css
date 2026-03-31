@@ -93,6 +93,28 @@
   gap: var(--sp-3);
 }
 
+/* ─── Admin new-tournament button (TopBar right) ─ */
+.tornei-page__new-btn {
+  height: 32px;
+  padding: 0 var(--sp-3);
+  border-radius: var(--radius-full);
+  background: var(--clr-primary);
+  color: #0a0a0f;
+  border: none;
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: filter var(--transition-fast), box-shadow var(--transition-fast);
+  -webkit-tap-highlight-color: transparent;
+}
+.tornei-page__new-btn:hover {
+  filter: brightness(1.1);
+  box-shadow: var(--shadow-glow-primary);
+}
+
 /* ─── Skeleton card ───────────────────────────── */
 .tournament-card-skeleton {
   background: var(--clr-surface);

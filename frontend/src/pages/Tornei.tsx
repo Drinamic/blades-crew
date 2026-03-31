@@ -85,13 +85,7 @@ export function TorneiPage() {
               ? 'Non ci sono tornei al momento.'
               : 'Prova a cambiare il filtro o cerca un nome diverso.'
           }
-          action={
-            isAdmin && noTournaments ? (
-              <Button variant="primary" size="sm" onClick={() => navigate('/tornei/nuovo')}>
-                + Crea torneo
-              </Button>
-            ) : undefined
-          }
+          action={undefined}
         />
       );
     }
@@ -112,7 +106,25 @@ export function TorneiPage() {
   };
 
   return (
-    <PageLayout header={<TopBar title="Tornei" showNotifications />}>
+    <PageLayout
+      header={
+        <TopBar
+          title="Tornei"
+          showNotifications
+          right={
+            isAdmin ? (
+              <button
+                className="tornei-page__new-btn"
+                onClick={() => navigate('/tornei/nuovo')}
+                aria-label="Crea torneo"
+              >
+                + Nuovo
+              </button>
+            ) : undefined
+          }
+        />
+      }
+    >
       <div className="tornei-page animate-fade-in">
         {/* Search */}
         <div className="tornei-page__search">

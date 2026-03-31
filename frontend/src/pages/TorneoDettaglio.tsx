@@ -73,16 +73,24 @@ export function TorneoDettaglioPage() {
   const fetchAll = useCallback(async () => {
     if (!id) return;
     try {
-      const [t, s, m] = await Promise.all([
-        tournamentService.getById(id),
+      // Fetch tournament data independently so a 404 on matches/standings
+      // (expected for a new tournament with no participants yet) does not
+      // prevent the tournament itself from rendering.
+      const t = await tournamentService.getById(id);
+      setTournament(t);
+
+      const [s, m] = await Promise.allSettled([
         tournamentService.getStandings(id),
         tournamentService.getMatches(id),
       ]);
-      setTournament(t);
-      setStandings(s);
-      detectChanges(m);
-      setMatches(m);
+
+      if (s.status === 'fulfilled') setStandings(s.value);
+      if (m.status === 'fulfilled') {
+        detectChanges(m.value);
+        setMatches(m.value);
+      }
     } catch {
+      // Only fires if getById itself fails (real error)
       addToast('info', 'Aggiornamento fallito', 'Impossibile aggiornare i dati del torneo.');
     } finally {
       setLoading(false);
