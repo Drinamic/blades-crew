@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { CreateComboPayload } from '../../types';
 import { useInventory } from '../../hooks/useInventory';
 import { getAssetUrl } from '../../lib/storage';
+import { Portal } from '../../lib/portal';
 import { Spinner, Button } from '../ui';
 import '../AddBladeModal/AddBladeModal.css';
 import './ComboBuilderModal.css';
@@ -70,7 +71,7 @@ export function ComboBuilderModal({ isOpen, onClose, onCreated }: ComboBuilderMo
       await onCreated({
         bladeId:  selectedBladeId!,
         racketId: selectedRacketId!,
-        bitId:    selectedTipId!,
+        tipId:    selectedTipId!,
       });
       onClose();
     } catch {
@@ -106,7 +107,8 @@ export function ComboBuilderModal({ isOpen, onClose, onCreated }: ComboBuilderMo
   }));
 
   return (
-    <div className="modal-backdrop" onClick={onClose} role="dialog" aria-modal>
+    <Portal>
+    <div className="modal-backdrop modal-backdrop--builder" onClick={onClose} role="dialog" aria-modal>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
 
         {/* Header */}
@@ -194,6 +196,7 @@ export function ComboBuilderModal({ isOpen, onClose, onCreated }: ComboBuilderMo
 
       </div>
     </div>
+    </Portal>
   );
 }
 

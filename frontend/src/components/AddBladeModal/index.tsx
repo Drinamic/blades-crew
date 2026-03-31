@@ -3,6 +3,7 @@ import { BladeCatalog } from '../../types';
 import { useBladeCatalog } from '../../hooks/useBladeCatalog';
 import { Spinner } from '../ui';
 import { getAssetUrl } from '../../lib/storage';
+import { Portal } from '../../lib/portal';
 import './AddBladeModal.css';
 
 interface AddBladeModalProps {
@@ -73,6 +74,7 @@ export function AddBladeModal({ isOpen, onClose, onAdd }: AddBladeModalProps) {
   };
 
   return (
+    <Portal>
     <div className="modal-backdrop" onClick={onClose} role="dialog" aria-modal>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         {/* Header */}
@@ -144,5 +146,6 @@ export function AddBladeModal({ isOpen, onClose, onAdd }: AddBladeModalProps) {
         </div>
       </div>
     </div>
+    </Portal>
   );
 }

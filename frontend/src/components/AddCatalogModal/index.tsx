@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Spinner } from '../ui';
 import { getAssetUrl } from '../../lib/storage';
+import { Portal } from '../../lib/portal';
 import '../AddBladeModal/AddBladeModal.css';
 
 export interface CatalogEntry {
@@ -90,6 +91,7 @@ export function AddCatalogModal({
   };
 
   return (
+    <Portal>
     <div className="modal-backdrop" onClick={onClose} role="dialog" aria-modal>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal__header">
@@ -158,5 +160,6 @@ export function AddCatalogModal({
         </div>
       </div>
     </div>
+    </Portal>
   );
 }

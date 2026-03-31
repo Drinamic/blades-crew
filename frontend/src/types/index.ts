@@ -117,7 +117,7 @@ export interface Combo {
 export interface CreateComboPayload {
   bladeId: string;
   racketId: string;
-  bitId: string;
+  tipId: string;
   name?: string;
 }
 
