@@ -75,7 +75,7 @@ export function ComboCard({ combo, isSelectedForTournament, onDelete }: ComboCar
             <div className="combo-card__parts">
               <ComboPartRow icon="⚔️" label="Blade"  name={combo.blade.bladeCatalog.name}  type={combo.blade.bladeCatalog.type.toLowerCase()}  />
               <ComboPartRow icon="🛡️" label="Racket" name={combo.racket.racketCatalog.name} type={combo.racket.racketCatalog.type.toLowerCase()} />
-              <ComboPartRow icon="🔩" label="Bit"    name={combo.bit.tipCatalog.name}       type={combo.bit.tipCatalog.type.toLowerCase()}       />
+              <ComboPartRow icon="🔩" label="Bit"    name={combo.tip.tipCatalog.name}       type={combo.tip.tipCatalog.type.toLowerCase()}       />
             </div>
             <span className="combo-card__flip-hint">Tocca per i dettagli →</span>
           </div>

@@ -106,7 +106,7 @@ export interface Combo {
   name?: string;
   blade: Blade;
   racket: Racket;
-  bit: Bit;
+  tip: Bit;
   userId: string;
   createdAt: string;
   // Stats
