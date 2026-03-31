@@ -1,4 +1,5 @@
 import { Blade, Racket, Bit, PartType } from '../../types';
+import { getAssetUrl } from '../../lib/storage';
 import './PartCard.css';
 
 interface GenericPart {
@@ -92,14 +93,11 @@ export function BladeCard({
   selected?: boolean;
   onClick?: (b: Blade) => void;
 }) {
-  // Adatta la forma catalog-based al Part generico atteso da PartCard
-  const adapted: Part = {
+  const adapted: GenericPart = {
     id:       blade.id,
     name:     blade.bladeCatalog.name,
     type:     blade.bladeCatalog.type.toLowerCase() as PartType,
-    imageUrl: `/images/blades/${blade.bladeCatalog.slug}.png`,
-    userId:   blade.ownerId,
-    createdAt: blade.createdAt,
+    imageUrl: getAssetUrl('blades', blade.bladeCatalog.slug),
   };
   return (
     <PartCard
@@ -124,7 +122,7 @@ export function RacketCard({
     id:       racket.id,
     name:     racket.racketCatalog.name,
     type:     racket.racketCatalog.type.toLowerCase() as PartType,
-    imageUrl: `/images/rackets/${racket.racketCatalog.slug}.png`,
+    imageUrl: getAssetUrl('rackets', racket.racketCatalog.slug),
   };
   return (
     <PartCard
@@ -149,7 +147,7 @@ export function BitCard({
     id:       bit.id,
     name:     bit.tipCatalog.name,
     type:     bit.tipCatalog.type.toLowerCase() as PartType,
-    imageUrl: `/images/tips/${bit.tipCatalog.slug}.png`,
+    imageUrl: getAssetUrl('tips', bit.tipCatalog.slug),
   };
   return (
     <PartCard
