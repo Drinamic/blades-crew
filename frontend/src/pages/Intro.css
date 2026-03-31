@@ -10,7 +10,7 @@
   overflow: hidden;
 
   /* Fade-in on mount */
-  animation: introFadeIn 300ms ease both;
+  animation: introFadeIn 400ms ease both;
 }
 
 .intro--fading {

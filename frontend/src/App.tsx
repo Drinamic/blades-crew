@@ -23,14 +23,14 @@ export default function App() {
         <ToastProvider>
         <FCMProvider>
         <Routes>
-          {/* Public */}
-          <Route path="/intro" element={<IntroPage />} />
-          <Route path="/login" element={<LoginPage />} />
+					{/* Mostriamo intro solo all’avvio */}
+					<Route path="/" element={<IntroPage />} />
 
-          {/* Protected */}
-          <Route path="/" element={
-            <ProtectedRoute><HomePage /></ProtectedRoute>
-          } />
+					{/* Public */}
+					<Route path="/login" element={<LoginPage />} />
+
+					{/* Protected */}
+					<Route path="/home" element={<ProtectedRoute><HomePage /></ProtectedRoute>} />
 
           <Route path="/tornei" element={
             <ProtectedRoute><TorneiPage /></ProtectedRoute>

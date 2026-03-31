@@ -1,29 +1,33 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../hooks/useAuth';
 import './Intro.css';
 
-// Video must be placed at: public/intro.mp4
 const VIDEO_SRC = '/intro.mp4';
-// Fallback timeout in ms — fires if the video fails to load or triggers onEnded late
-const FALLBACK_MS = 3500;
+const FALLBACK_MS = 10000;
 
 export function IntroPage() {
-  const navigate    = useNavigate();
-  const videoRef    = useRef<HTMLVideoElement>(null);
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const videoRef = useRef<HTMLVideoElement>(null);
   const [fading, setFading] = useState(false);
 
-  const goToLogin = () => {
+  const goNext = () => {
     setFading(true);
-    // Let the fade-out animation finish before navigating
-    setTimeout(() => navigate('/login', { replace: true }), 400);
+    setTimeout(() => {
+      if (user) {
+        navigate('/home', { replace: true }); // utente già loggato
+      } else {
+        navigate('/login', { replace: true }); // non loggato
+      }
+    }, 400); // lascia finire animazione fade
   };
 
-  useEffect(() => {
-    // Fallback: navigate after FALLBACK_MS even if onEnded never fires
-    const fallback = setTimeout(goToLogin, FALLBACK_MS);
-    return () => clearTimeout(fallback);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+	useEffect(() => {
+		// fallback solo molto più lungo, tipo 10s
+		const fallback = setTimeout(goNext, FALLBACK_MS);
+		return () => clearTimeout(fallback);
+	}, [user]);
 
   return (
     <div className={`intro${fading ? ' intro--fading' : ''}`} aria-hidden="true">
@@ -35,15 +39,9 @@ export function IntroPage() {
         muted
         playsInline
         disablePictureInPicture
-        onEnded={goToLogin}
+        onEnded={goNext}
       />
-
-      {/* Skip button */}
-      <button
-        className="intro__skip"
-        onClick={goToLogin}
-        aria-label="Salta intro"
-      >
+      <button className="intro__skip" onClick={goNext} aria-label="Salta intro">
         Salta ›
       </button>
     </div>
