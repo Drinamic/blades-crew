@@ -94,4 +94,8 @@ export const bitService = {
     const { data } = await apiClient.get<ListResponse<Bit>>('/tips/my');
     return data.data ?? [];
   },
+
+  async delete(id: string): Promise<void> {
+    await apiClient.delete(`/tips/${id}`);
+  },
 };

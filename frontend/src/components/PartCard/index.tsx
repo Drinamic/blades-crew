@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Blade, Racket, Bit, PartType } from '../../types';
 import { getAssetUrl } from '../../lib/storage';
 import './PartCard.css';
@@ -30,9 +31,36 @@ interface PartCardProps {
   partLabel: 'Blade' | 'Racket' | 'Bit';
   selected?: boolean;
   onClick?: (part: GenericPart) => void;
+  onDelete?: (id: string) => Promise<void>;
 }
 
-function PartCard({ part, partLabel, selected, onClick }: PartCardProps) {
+function PartCard({ part, partLabel, selected, onClick, onDelete }: PartCardProps) {
+  const [confirming, setConfirming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  const handleDeleteClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setConfirming(true);
+  };
+
+  const handleCancel = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setConfirming(false);
+  };
+
+  const handleConfirm = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setDeleting(true);
+    try {
+      await onDelete!(part.id);
+      // parent removes item from list → card unmounts
+    } catch {
+      // interceptor shows error toast; hook rolls back
+      setDeleting(false);
+      setConfirming(false);
+    }
+  };
+
   return (
     <div
       className={`part-card part-card--${part.type} ${selected ? 'part-card--selected' : ''} ${onClick ? 'part-card--clickable' : ''}`}
@@ -72,6 +100,7 @@ function PartCard({ part, partLabel, selected, onClick }: PartCardProps) {
           </div>
         )}
       </div>
+
       <div className="part-card__body">
         <span className="part-card__label">{partLabel}</span>
         <p className="part-card__name">{part.name}</p>
@@ -79,7 +108,43 @@ function PartCard({ part, partLabel, selected, onClick }: PartCardProps) {
           {TYPE_LABEL[part.type]}
         </span>
       </div>
-      {selected && <span className="part-card__check">✓</span>}
+
+      {/* Selected checkmark — only when no delete action */}
+      {selected && !onDelete && <span className="part-card__check">✓</span>}
+
+      {/* Delete trigger — hidden when selected to avoid overlap with checkmark */}
+      {onDelete && !selected && (
+        <button
+          className="part-card__delete"
+          onClick={handleDeleteClick}
+          aria-label={`Rimuovi ${part.name}`}
+        >
+          ✕
+        </button>
+      )}
+
+      {/* Inline confirm overlay */}
+      {confirming && (
+        <div className="part-card__confirm" onClick={(e) => e.stopPropagation()}>
+          <p className="part-card__confirm-text">Rimuovere?</p>
+          <div className="part-card__confirm-actions">
+            <button
+              className="part-card__confirm-cancel"
+              onClick={handleCancel}
+              disabled={deleting}
+            >
+              Annulla
+            </button>
+            <button
+              className="part-card__confirm-remove"
+              onClick={handleConfirm}
+              disabled={deleting}
+            >
+              {deleting ? '…' : 'Rimuovi'}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -88,10 +153,12 @@ export function BladeCard({
   blade,
   selected,
   onClick,
+  onDelete,
 }: {
   blade: Blade;
   selected?: boolean;
   onClick?: (b: Blade) => void;
+  onDelete?: (id: string) => Promise<void>;
 }) {
   const adapted: GenericPart = {
     id:       blade.id,
@@ -105,6 +172,7 @@ export function BladeCard({
       partLabel="Blade"
       selected={selected}
       onClick={onClick ? () => onClick(blade) : undefined}
+      onDelete={onDelete}
     />
   );
 }
@@ -113,10 +181,12 @@ export function RacketCard({
   racket,
   selected,
   onClick,
+  onDelete,
 }: {
   racket: Racket;
   selected?: boolean;
   onClick?: (r: Racket) => void;
+  onDelete?: (id: string) => Promise<void>;
 }) {
   const adapted: GenericPart = {
     id:       racket.id,
@@ -130,6 +200,7 @@ export function RacketCard({
       partLabel="Racket"
       selected={selected}
       onClick={onClick ? () => onClick(racket) : undefined}
+      onDelete={onDelete}
     />
   );
 }
@@ -138,10 +209,12 @@ export function BitCard({
   bit,
   selected,
   onClick,
+  onDelete,
 }: {
   bit: Bit;
   selected?: boolean;
   onClick?: (b: Bit) => void;
+  onDelete?: (id: string) => Promise<void>;
 }) {
   const adapted: GenericPart = {
     id:       bit.id,
@@ -155,6 +228,7 @@ export function BitCard({
       partLabel="Bit"
       selected={selected}
       onClick={onClick ? () => onClick(bit) : undefined}
+      onDelete={onDelete}
     />
   );
 }

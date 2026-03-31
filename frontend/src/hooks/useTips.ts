@@ -8,6 +8,7 @@ interface UseTipsReturn {
   error: boolean;
   refresh: () => Promise<void>;
   addTip: (tipCatalogId: string) => Promise<void>;
+  deleteTip: (id: string) => Promise<void>;
 }
 
 export function useTips(): UseTipsReturn {
@@ -35,5 +36,16 @@ export function useTips(): UseTipsReturn {
     await refresh();
   }, [refresh]);
 
-  return { tips, loading, error, refresh, addTip };
+  const deleteTip = useCallback(async (id: string) => {
+    let snapshot: Bit[] = [];
+    setTips(prev => { snapshot = prev; return prev.filter(t => t.id !== id); });
+    try {
+      await bitService.delete(id);
+    } catch (e) {
+      setTips(snapshot);
+      throw e;
+    }
+  }, []);
+
+  return { tips, loading, error, refresh, addTip, deleteTip };
 }

@@ -8,6 +8,7 @@ interface UseBladesReturn {
   error: boolean;
   refresh: () => Promise<void>;
   addBlade: (bladeCatalogId: string) => Promise<void>;
+  deleteBlade: (id: string) => Promise<void>;
 }
 
 export function useBlades(): UseBladesReturn {
@@ -35,5 +36,16 @@ export function useBlades(): UseBladesReturn {
     await refresh();
   }, [refresh]);
 
-  return { blades, loading, error, refresh, addBlade };
+  const deleteBlade = useCallback(async (id: string) => {
+    let snapshot: Blade[] = [];
+    setBlades(prev => { snapshot = prev; return prev.filter(b => b.id !== id); });
+    try {
+      await bladeService.delete(id);
+    } catch (e) {
+      setBlades(snapshot);
+      throw e;
+    }
+  }, []);
+
+  return { blades, loading, error, refresh, addBlade, deleteBlade };
 }

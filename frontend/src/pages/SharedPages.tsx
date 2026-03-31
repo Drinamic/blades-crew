@@ -59,9 +59,9 @@ export function InventarioPage() {
   const [showAddRacket, setShowAddRacket] = useState(false);
   const [showAddTip, setShowAddTip]       = useState(false);
 
-  const { blades, loading: bladesLoading, error: bladesError, refresh: refreshBlades, addBlade }    = useBlades();
-  const { rackets, loading: racketsLoading, error: racketsError, refresh: refreshRackets, addRacket } = useRackets();
-  const { tips, loading: tipsLoading, error: tipsError, refresh: refreshTips, addTip }              = useTips();
+  const { blades, loading: bladesLoading, error: bladesError, refresh: refreshBlades, addBlade, deleteBlade }    = useBlades();
+  const { rackets, loading: racketsLoading, error: racketsError, refresh: refreshRackets, addRacket, deleteRacket } = useRackets();
+  const { tips, loading: tipsLoading, error: tipsError, refresh: refreshTips, addTip, deleteTip }                  = useTips();
 
   const { catalog: racketCatalog, loading: racketCatalogLoading, fetch: fetchRacketCatalog } = useRacketCatalog();
   const { catalog: tipCatalog, loading: tipCatalogLoading, fetch: fetchTipCatalog }          = useTipCatalog();
@@ -79,6 +79,21 @@ export function InventarioPage() {
   const handleAddTip = async (tipCatalogId: string) => {
     await addTip(tipCatalogId);
     addToast('success', 'Inventario', 'Tip aggiunto con successo!');
+  };
+
+  const handleDeleteBlade = async (id: string) => {
+    await deleteBlade(id);
+    addToast('success', 'Inventario', 'Elemento rimosso.');
+  };
+
+  const handleDeleteRacket = async (id: string) => {
+    await deleteRacket(id);
+    addToast('success', 'Inventario', 'Elemento rimosso.');
+  };
+
+  const handleDeleteTip = async (id: string) => {
+    await deleteTip(id);
+    addToast('success', 'Inventario', 'Elemento rimosso.');
   };
 
   return (
@@ -148,7 +163,7 @@ export function InventarioPage() {
                   + Aggiungi Blade
                 </Button>
                 <div className="part-grid">
-                  {blades.map((b) => <BladeCard key={b.id} blade={b} />)}
+                  {blades.map((b) => <BladeCard key={b.id} blade={b} onDelete={handleDeleteBlade} />)}
                 </div>
               </>
             )}
@@ -189,7 +204,7 @@ export function InventarioPage() {
                   + Aggiungi Racket
                 </Button>
                 <div className="part-grid">
-                  {rackets.map((r) => <RacketCard key={r.id} racket={r} />)}
+                  {rackets.map((r) => <RacketCard key={r.id} racket={r} onDelete={handleDeleteRacket} />)}
                 </div>
               </>
             )}
@@ -230,7 +245,7 @@ export function InventarioPage() {
                   + Aggiungi Tip
                 </Button>
                 <div className="part-grid">
-                  {tips.map((t) => <BitCard key={t.id} bit={t} />)}
+                  {tips.map((t) => <BitCard key={t.id} bit={t} onDelete={handleDeleteTip} />)}
                 </div>
               </>
             )}

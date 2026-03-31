@@ -8,6 +8,7 @@ interface UseRacketsReturn {
   error: boolean;
   refresh: () => Promise<void>;
   addRacket: (racketCatalogId: string) => Promise<void>;
+  deleteRacket: (id: string) => Promise<void>;
 }
 
 export function useRackets(): UseRacketsReturn {
@@ -35,5 +36,16 @@ export function useRackets(): UseRacketsReturn {
     await refresh();
   }, [refresh]);
 
-  return { rackets, loading, error, refresh, addRacket };
+  const deleteRacket = useCallback(async (id: string) => {
+    let snapshot: Racket[] = [];
+    setRackets(prev => { snapshot = prev; return prev.filter(r => r.id !== id); });
+    try {
+      await racketService.delete(id);
+    } catch (e) {
+      setRackets(snapshot);
+      throw e;
+    }
+  }, []);
+
+  return { rackets, loading, error, refresh, addRacket, deleteRacket };
 }
