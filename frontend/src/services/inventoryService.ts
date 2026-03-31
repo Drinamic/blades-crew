@@ -27,12 +27,8 @@ export const bladeService = {
   },
 
   async getMy(): Promise<Blade[]> {
-    try {
-      const { data } = await apiClient.get<ListResponse<Blade>>('/blades/my');
-      return data.data ?? [];
-    } catch {
-      return [];
-    }
+    const { data } = await apiClient.get<ListResponse<Blade>>('/blades/my');
+    return data.data ?? [];
   },
 
   async getById(id: string): Promise<Blade> {
@@ -73,12 +69,8 @@ export const racketService = {
   },
 
   async getMy(): Promise<Racket[]> {
-    try {
-      const { data } = await apiClient.get<ListResponse<Racket>>('/rackets/my');
-      return data.data ?? [];
-    } catch {
-      return [];
-    }
+    const { data } = await apiClient.get<ListResponse<Racket>>('/rackets/my');
+    return data.data ?? [];
   },
 
   async getById(id: string): Promise<Racket> {
@@ -99,11 +91,7 @@ export const bitService = {
   },
 
   async getMy(): Promise<Bit[]> {
-    try {
-      const { data } = await apiClient.get<ListResponse<Bit>>('/tips/my');
-      return data.data ?? [];
-    } catch {
-      return [];
-    }
+    const { data } = await apiClient.get<ListResponse<Bit>>('/tips/my');
+    return data.data ?? [];
   },
 };

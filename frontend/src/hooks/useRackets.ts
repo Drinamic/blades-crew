@@ -5,6 +5,7 @@ import { racketService } from '../services/inventoryService';
 interface UseRacketsReturn {
   rackets: Racket[];
   loading: boolean;
+  error: boolean;
   refresh: () => Promise<void>;
   addRacket: (racketCatalogId: string) => Promise<void>;
 }
@@ -12,11 +13,17 @@ interface UseRacketsReturn {
 export function useRackets(): UseRacketsReturn {
   const [rackets, setRackets] = useState<Racket[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   const refresh = useCallback(async () => {
-    const data = await racketService.getMy();
-    console.log('Rackets fetched:', data.length);
-    setRackets(data);
+    setError(false);
+    try {
+      const data = await racketService.getMy();
+      setRackets(data);
+    } catch {
+      setError(true);
+      setRackets([]);
+    }
   }, []);
 
   useEffect(() => {
@@ -28,5 +35,5 @@ export function useRackets(): UseRacketsReturn {
     await refresh();
   }, [refresh]);
 
-  return { rackets, loading, refresh, addRacket };
+  return { rackets, loading, error, refresh, addRacket };
 }

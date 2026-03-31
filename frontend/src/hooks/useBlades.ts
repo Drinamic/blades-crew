@@ -5,23 +5,25 @@ import { bladeService } from '../services/inventoryService';
 interface UseBladesReturn {
   blades: Blade[];
   loading: boolean;
+  error: boolean;
   refresh: () => Promise<void>;
   addBlade: (bladeCatalogId: string) => Promise<void>;
 }
 
-/**
- * Gestisce l'inventario blade dell'utente.
- * - Carica le blade al mount.
- * - Espone `addBlade` per aggiungere una blade dal catalogo e ricaricare.
- */
 export function useBlades(): UseBladesReturn {
   const [blades, setBlades] = useState<Blade[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   const refresh = useCallback(async () => {
-    const data = await bladeService.getMy();
-    console.log('Blades fetched:', data.length);
-    setBlades(data);
+    setError(false);
+    try {
+      const data = await bladeService.getMy();
+      setBlades(data);
+    } catch {
+      setError(true);
+      setBlades([]);
+    }
   }, []);
 
   useEffect(() => {
@@ -33,5 +35,5 @@ export function useBlades(): UseBladesReturn {
     await refresh();
   }, [refresh]);
 
-  return { blades, loading, refresh, addBlade };
+  return { blades, loading, error, refresh, addBlade };
 }
