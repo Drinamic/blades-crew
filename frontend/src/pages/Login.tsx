@@ -15,7 +15,7 @@ export function LoginPage() {
   const [showPwd, setShowPwd] = useState(false);
   const [form, setForm] = useState({ username: '', email: '', password: '' });
 
-  if (isAuthenticated) return <Navigate to="/" replace />;
+  if (isAuthenticated) return <Navigate to="/home" replace />;
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();

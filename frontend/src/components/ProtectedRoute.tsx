@@ -20,7 +20,7 @@ export function ProtectedRoute({ children, requireAdmin = false }: ProtectedRout
 
   if (!isAuthenticated) return <Navigate to="/login" replace />;
 
-  if (requireAdmin && user?.role === 'USER') return <Navigate to="/" replace />;
+  if (requireAdmin && user?.role === 'USER') return <Navigate to="/home" replace />;
 
   return <>{children}</>;
 }

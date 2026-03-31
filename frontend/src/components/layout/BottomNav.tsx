@@ -10,7 +10,7 @@ import {
 import './BottomNav.css';
 
 const NAV_ITEMS = [
-  { to: '/',           icon: faHouse,      label: 'Home'      },
+  { to: '/home',       icon: faHouse,      label: 'Home'      },
   { to: '/tornei',     icon: faTrophy,     label: 'Tornei'    },
   { to: '/inventario', icon: faBoxOpen,    label: 'Inventario'},
   { to: '/combo',      icon: faLayerGroup, label: 'Combo'     },
@@ -25,7 +25,7 @@ export function BottomNav() {
       <div className="bottom-nav__track">
         {NAV_ITEMS.map(({ to, icon, label }) => {
           const isActive =
-            to === '/' ? location.pathname === '/' : location.pathname.startsWith(to);
+            to === '/home' ? location.pathname === '/home' : location.pathname.startsWith(to);
 
           return (
             <NavLink
