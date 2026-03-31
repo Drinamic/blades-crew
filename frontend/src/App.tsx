@@ -4,6 +4,7 @@ import { ToastProvider } from './context/ToastContext';
 import { FCMProvider } from './context/FCMContext';
 import { ProtectedRoute } from './components/ProtectedRoute';
 
+import { IntroPage }           from './pages/Intro';
 import { LoginPage }           from './pages/Login';
 import { HomePage }            from './pages/Home';
 import { TorneiPage }          from './pages/Tornei';
@@ -23,6 +24,7 @@ export default function App() {
         <FCMProvider>
         <Routes>
           {/* Public */}
+          <Route path="/intro" element={<IntroPage />} />
           <Route path="/login" element={<LoginPage />} />
 
           {/* Protected */}
