@@ -1,5 +1,6 @@
 /* ─── 3D Scene wrapper ───────────────────────── */
 .combo-card-scene {
+  position: relative; /* anchor for delete button + confirm overlay */
   perspective: 900px;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -179,6 +180,7 @@
 .combo-part-row__type--defense { background: rgba(58,240,255,0.12); color: var(--clr-accent);  }
 .combo-part-row__type--stamina { background: rgba(58,255,158,0.12); color: var(--clr-success); }
 .combo-part-row__type--balance { background: rgba(255,179,71,0.14); color: var(--clr-warning); }
+.combo-part-row__type--extreme { background: rgba(168,85,247,0.14); color: #a855f7; }
 
 /* ─── Flip hint ──────────────────────────────── */
 .combo-card__flip-hint {
@@ -237,6 +239,114 @@
   transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
+/* ─── Delete button (scene level, above flip) ── */
+.combo-card__delete {
+  position: absolute;
+  top: var(--sp-2);
+  right: var(--sp-2);
+  z-index: 10;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-full);
+  background: transparent;
+  border: none;
+  color: var(--clr-text-subtle);
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.4;
+  transition:
+    opacity var(--transition-fast),
+    background var(--transition-fast),
+    color var(--transition-fast);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.combo-card__delete:hover,
+.combo-card__delete:focus-visible {
+  opacity: 1;
+  background: rgba(255, 77, 109, 0.15);
+  color: var(--clr-danger);
+  outline: none;
+}
+
+/* ─── Inline confirm overlay (scene level) ───── */
+.combo-card__confirm {
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  background: var(--clr-surface);
+  border: 1.5px solid var(--clr-border);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  animation: fadeIn 120ms ease both;
+}
+
+.combo-card__confirm-text {
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-semi);
+  color: var(--clr-text);
+  text-align: center;
+  margin: 0;
+}
+
+.combo-card__confirm-actions {
+  display: flex;
+  gap: var(--sp-2);
+  width: 100%;
+  max-width: 220px;
+}
+
+.combo-card__confirm-cancel,
+.combo-card__confirm-remove {
+  flex: 1;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--radius-md);
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-semi);
+  cursor: pointer;
+  border: 1.5px solid;
+  transition: opacity var(--transition-fast), background var(--transition-fast);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.combo-card__confirm-cancel {
+  background: transparent;
+  border-color: var(--clr-border-hover);
+  color: var(--clr-text-muted);
+}
+
+.combo-card__confirm-cancel:hover:not(:disabled) { background: var(--clr-surface-2); }
+
+.combo-card__confirm-remove {
+  background: rgba(255, 77, 109, 0.12);
+  border-color: var(--clr-danger);
+  color: var(--clr-danger);
+}
+
+.combo-card__confirm-remove:hover:not(:disabled) { background: rgba(255, 77, 109, 0.25); }
+
+.combo-card__confirm-cancel:disabled,
+.combo-card__confirm-remove:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ─── No-stats placeholder ───────────────────── */
 .combo-card__no-stats {
   font-size: var(--text-sm);
   color: var(--clr-text-muted);

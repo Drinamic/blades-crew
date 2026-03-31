@@ -16,4 +16,8 @@ export const comboService = {
     const { data } = await apiClient.get<Combo>(`/combos/${id}`);
     return data;
   },
+
+  async delete(id: string): Promise<void> {
+    await apiClient.delete(`/combos/${id}`);
+  },
 };

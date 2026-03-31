@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { PageLayout } from '../components/layout/PageLayout';
 import { TopBar } from '../components/layout/TopBar';
 import { SectionHeader, Spinner, EmptyState, Button } from '../components/ui';
@@ -6,7 +6,6 @@ import { BladeCard, RacketCard, BitCard } from '../components/PartCard';
 import { ComboCard } from '../components/ComboCard';
 import { AddBladeModal } from '../components/AddBladeModal';
 import { AddCatalogModal } from '../components/AddCatalogModal';
-import { comboService } from '../services/comboService';
 import { tournamentService } from '../services/tournamentService';
 import { statsService } from '../services/statsService';
 import { useBlades } from '../hooks/useBlades';
@@ -15,7 +14,9 @@ import { useTips } from '../hooks/useTips';
 import { useRacketCatalog } from '../hooks/useRacketCatalog';
 import { useTipCatalog } from '../hooks/useTipCatalog';
 import { useToast } from '../context/ToastContext';
-import { Combo, UserStats, BladeStats, ComboStats } from '../types';
+import { useCombos } from '../hooks/useCombos';
+import { ComboBuilderModal } from '../components/ComboBuilderModal';
+import { UserStats, BladeStats, ComboStats, CreateComboPayload } from '../types';
 import './SharedPages.css';
 
 // ─── INVENTARIO ────────────────────────────────────────────────
@@ -260,51 +261,79 @@ export function InventarioPage() {
 
 export function ComboPage() {
   const { addToast } = useToast();
-  const [combos, setCombos]           = useState<Combo[]>([]);
+  const { combos, loading, error, refresh, createCombo, deleteCombo } = useCombos();
+  const [showBuilder, setShowBuilder] = useState(false);
   const [registeredComboIds, setRegisteredComboIds] = useState<Set<string>>(new Set());
-  const [loading, setLoading]         = useState(true);
 
-  const fetchData = useCallback(async () => {
-    try {
-      const [cs, regs] = await Promise.all([
-        comboService.getMy(),
-        tournamentService.getMyRegistrations().catch(() => []),
-      ]);
-      setCombos(cs);
-      const ids = new Set<string>(
-        regs.flatMap((r) => r.combos.map((c) => c.id)),
-      );
-      setRegisteredComboIds(ids);
-    } catch {
-      addToast('info', 'Combo', 'Impossibile caricare le combo.');
-    }
-  }, [addToast]);
-
+  // Tournament registrations are independent of combo CRUD — fetch separately
   useEffect(() => {
-    fetchData().finally(() => setLoading(false));
-  }, [fetchData]);
+    tournamentService.getMyRegistrations()
+      .then((regs) => {
+        const ids = new Set<string>(regs.flatMap((r) => r.combos.map((c) => c.id)));
+        setRegisteredComboIds(ids);
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleCreate = async (payload: CreateComboPayload) => {
+    await createCombo(payload);
+    addToast('success', 'Combo', 'Combo creata con successo!');
+  };
+
+  const handleDelete = async (id: string) => {
+    await deleteCombo(id);
+    addToast('success', 'Combo', 'Combo eliminata.');
+  };
 
   return (
     <PageLayout header={<TopBar title="Combo" />}>
       <div className="shared-page animate-fade-in">
+        <ComboBuilderModal
+          isOpen={showBuilder}
+          onClose={() => setShowBuilder(false)}
+          onCreated={handleCreate}
+        />
+
         {loading ? (
           <div className="shared-page__loading"><Spinner size="lg" /></div>
+        ) : error ? (
+          <EmptyState
+            icon="⚠️"
+            title="Errore nel caricamento"
+            description="Impossibile caricare le combo."
+            action={
+              <Button variant="secondary" size="sm" onClick={refresh}>
+                Riprova
+              </Button>
+            }
+          />
         ) : combos.length === 0 ? (
           <EmptyState
             icon="🔗"
-            title="Nessuna combo"
-            description="Crea la tua prima combo dall'inventario."
+            title="Non hai ancora combo"
+            description="Costruisci la tua prima combo scegliendo blade, racket e tip."
+            action={
+              <Button variant="primary" size="sm" onClick={() => setShowBuilder(true)}>
+                Crea la prima combo
+              </Button>
+            }
           />
         ) : (
-          <div className="combo-list">
-            {combos.map((c) => (
-              <ComboCard
-                key={c.id}
-                combo={c}
-                isSelectedForTournament={registeredComboIds.has(c.id)}
-              />
-            ))}
-          </div>
+          <>
+            <Button variant="secondary" fullWidth onClick={() => setShowBuilder(true)}>
+              + Nuova combo
+            </Button>
+            <div className="combo-list">
+              {combos.map((c) => (
+                <ComboCard
+                  key={c.id}
+                  combo={c}
+                  isSelectedForTournament={registeredComboIds.has(c.id)}
+                  onDelete={handleDelete}
+                />
+              ))}
+            </div>
+          </>
         )}
       </div>
     </PageLayout>
