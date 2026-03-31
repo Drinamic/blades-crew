@@ -1,6 +1,7 @@
 import apiClient from './apiClient';
 import {
   Tournament,
+  TournamentType,
   TournamentRegistration,
   RegisterPayloadTournament,
   Match,
@@ -8,6 +9,12 @@ import {
   SubmitRoundPayload,
   Round,
 } from '../types';
+
+export interface CreateTournamentPayload {
+  name: string;
+  type: TournamentType;
+  config?: Record<string, unknown>;
+}
 
 interface ListResponse<T> {
   success: boolean;
@@ -62,7 +69,7 @@ export const tournamentService = {
   },
 
   // ADMIN only
-  async create(payload: Partial<Tournament>): Promise<Tournament> {
+  async create(payload: CreateTournamentPayload): Promise<Tournament> {
     const { data } = await apiClient.post<Tournament>('/tournaments', payload);
     return data;
   },

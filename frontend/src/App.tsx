@@ -6,6 +6,8 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 
 import { IntroPage }           from './pages/Intro';
 import { LoginPage }           from './pages/Login';
+import { NuovoTorneoPage }     from './pages/NuovoTorneo';
+import { CreaTorneoPage }      from './pages/CreaTorneo';
 import { HomePage }            from './pages/Home';
 import { TorneiPage }          from './pages/Tornei';
 import { TorneoDettaglioPage } from './pages/TorneoDettaglio';
@@ -34,6 +36,14 @@ export default function App() {
 
           <Route path="/tornei" element={
             <ProtectedRoute><TorneiPage /></ProtectedRoute>
+          } />
+
+          {/* Admin: tournament creation — MUST be before /tornei/:id */}
+          <Route path="/tornei/nuovo" element={
+            <ProtectedRoute><NuovoTorneoPage /></ProtectedRoute>
+          } />
+          <Route path="/tornei/nuovo/:type" element={
+            <ProtectedRoute><CreaTorneoPage /></ProtectedRoute>
           } />
 
           <Route path="/tornei/:id" element={
