@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Spinner } from '../ui';
+import { getAssetUrl } from '../../lib/storage';
 import '../AddBladeModal/AddBladeModal.css';
 
 export interface CatalogEntry {
@@ -15,7 +16,7 @@ interface AddCatalogModalProps {
   title: string;
   catalog: CatalogEntry[];
   catalogLoading: boolean;
-  imageBasePath: string; // e.g. '/images/rackets'
+  bucket: string; // MinIO bucket name, e.g. 'rackets'
   imageFallback: string; // emoji shown when image fails
   onFetchCatalog: () => void;
   onAdd: (itemId: string) => Promise<void>;
@@ -43,7 +44,7 @@ export function AddCatalogModal({
   title,
   catalog,
   catalogLoading,
-  imageBasePath,
+  bucket,
   imageFallback,
   onFetchCatalog,
   onAdd,
@@ -64,6 +65,11 @@ export function AddCatalogModal({
     return () => window.removeEventListener('keydown', handler);
   }, [isOpen, onClose]);
 
+  // Reset search when modal closes
+  useEffect(() => {
+    if (!isOpen) setSearch('');
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   const filtered = catalog.filter((c) =>
@@ -76,6 +82,8 @@ export function AddCatalogModal({
     try {
       await onAdd(item.id);
       onClose();
+    } catch {
+      // interceptor already showed the error toast; keep modal open
     } finally {
       setAdding(null);
     }
@@ -118,7 +126,7 @@ export function AddCatalogModal({
                 >
                   <div className="catalog-card__image-wrap">
                     <img
-                      src={`${imageBasePath}/${item.slug}.png`}
+                      src={getAssetUrl(bucket, item.slug)}
                       alt={item.name}
                       className="catalog-card__image"
                       onError={(e) => {

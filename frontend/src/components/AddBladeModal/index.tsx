@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { BladeCatalog } from '../../types';
 import { useBladeCatalog } from '../../hooks/useBladeCatalog';
 import { Spinner } from '../ui';
+import { getAssetUrl } from '../../lib/storage';
 import './AddBladeModal.css';
 
 interface AddBladeModalProps {
@@ -16,6 +17,7 @@ const TYPE_CLASS: Record<string, string> = {
   DEFENSE: 'catalog-card__type--defense',
   STAMINA: 'catalog-card__type--stamina',
   BALANCE: 'catalog-card__type--balance',
+  EXTREME: 'catalog-card__type--extreme',
 };
 
 const TYPE_LABEL: Record<string, string> = {
@@ -23,6 +25,7 @@ const TYPE_LABEL: Record<string, string> = {
   DEFENSE: 'Defense',
   STAMINA: 'Stamina',
   BALANCE: 'Balance',
+  EXTREME: 'Extreme',
 };
 
 export function AddBladeModal({ isOpen, onClose, onAdd }: AddBladeModalProps) {
@@ -36,6 +39,11 @@ export function AddBladeModal({ isOpen, onClose, onAdd }: AddBladeModalProps) {
       fetch();
     }
   }, [isOpen, catalog.length, fetch]);
+
+  // Reset search when modal closes
+  useEffect(() => {
+    if (!isOpen) setSearch('');
+  }, [isOpen]);
 
   // Chiudi con ESC
   useEffect(() => {
@@ -57,6 +65,8 @@ export function AddBladeModal({ isOpen, onClose, onAdd }: AddBladeModalProps) {
     try {
       await onAdd(item.id);
       onClose();
+    } catch {
+      // interceptor already showed the error toast; keep modal open
     } finally {
       setAdding(null);
     }
@@ -102,7 +112,7 @@ export function AddBladeModal({ isOpen, onClose, onAdd }: AddBladeModalProps) {
                 >
                   <div className="catalog-card__image-wrap">
                     <img
-                      src={`/images/blades/${item.slug}.png`}
+                      src={getAssetUrl('blades', item.slug)}
                       alt={item.name}
                       className="catalog-card__image"
                       onError={(e) => {
