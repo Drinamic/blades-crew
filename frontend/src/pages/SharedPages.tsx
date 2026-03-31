@@ -22,6 +22,36 @@ import './SharedPages.css';
 
 type InvTab = 'blade' | 'racket' | 'tip';
 
+interface InventoryTabsProps {
+  activeTab: InvTab;
+  onChange: (tab: InvTab) => void;
+}
+
+function InventoryTabs({ activeTab, onChange }: InventoryTabsProps) {
+  return (
+    <div className="inv-tabs">
+      <button
+        className={`inv-tab ${activeTab === 'blade' ? 'inv-tab--active' : ''}`}
+        onClick={() => onChange('blade')}
+      >
+        ⚔️ Blade
+      </button>
+      <button
+        className={`inv-tab ${activeTab === 'racket' ? 'inv-tab--active' : ''}`}
+        onClick={() => onChange('racket')}
+      >
+        🛡️ Racket
+      </button>
+      <button
+        className={`inv-tab ${activeTab === 'tip' ? 'inv-tab--active' : ''}`}
+        onClick={() => onChange('tip')}
+      >
+        💠 Tip
+      </button>
+    </div>
+  );
+}
+
 export function InventarioPage() {
   const { addToast } = useToast();
   const [activeTab, setActiveTab] = useState<InvTab>('blade');
@@ -29,41 +59,26 @@ export function InventarioPage() {
   const [showAddRacket, setShowAddRacket] = useState(false);
   const [showAddTip, setShowAddTip]       = useState(false);
 
-  const { blades, loading: bladesLoading, addBlade }    = useBlades();
-  const { rackets, loading: racketsLoading, addRacket } = useRackets();
-  const { tips, loading: tipsLoading, addTip }          = useTips();
+  const { blades, loading: bladesLoading, error: bladesError, refresh: refreshBlades, addBlade }    = useBlades();
+  const { rackets, loading: racketsLoading, error: racketsError, refresh: refreshRackets, addRacket } = useRackets();
+  const { tips, loading: tipsLoading, error: tipsError, refresh: refreshTips, addTip }              = useTips();
 
   const { catalog: racketCatalog, loading: racketCatalogLoading, fetch: fetchRacketCatalog } = useRacketCatalog();
   const { catalog: tipCatalog, loading: tipCatalogLoading, fetch: fetchTipCatalog }          = useTipCatalog();
 
   const handleAddBlade = async (bladeCatalogId: string) => {
-    try {
-      await addBlade(bladeCatalogId);
-      addToast('info', 'Inventario', 'Blade aggiunta con successo!');
-    } catch {
-      addToast('info', 'Errore', 'Impossibile aggiungere la blade.');
-      throw new Error('add failed');
-    }
+    await addBlade(bladeCatalogId);
+    addToast('success', 'Inventario', 'Blade aggiunta con successo!');
   };
 
   const handleAddRacket = async (racketCatalogId: string) => {
-    try {
-      await addRacket(racketCatalogId);
-      addToast('info', 'Inventario', 'Racket aggiunto con successo!');
-    } catch {
-      addToast('info', 'Errore', 'Impossibile aggiungere il racket.');
-      throw new Error('add failed');
-    }
+    await addRacket(racketCatalogId);
+    addToast('success', 'Inventario', 'Racket aggiunto con successo!');
   };
 
   const handleAddTip = async (tipCatalogId: string) => {
-    try {
-      await addTip(tipCatalogId);
-      addToast('info', 'Inventario', 'Tip aggiunto con successo!');
-    } catch {
-      addToast('info', 'Errore', 'Impossibile aggiungere il tip.');
-      throw new Error('add failed');
-    }
+    await addTip(tipCatalogId);
+    addToast('success', 'Inventario', 'Tip aggiunto con successo!');
   };
 
   return (
@@ -80,7 +95,7 @@ export function InventarioPage() {
           title="Aggiungi Racket"
           catalog={racketCatalog}
           catalogLoading={racketCatalogLoading}
-          imageBasePath="/images/rackets"
+          bucket="rackets"
           imageFallback="🛡️"
           onFetchCatalog={fetchRacketCatalog}
           onAdd={handleAddRacket}
@@ -91,33 +106,13 @@ export function InventarioPage() {
           title="Aggiungi Tip"
           catalog={tipCatalog}
           catalogLoading={tipCatalogLoading}
-          imageBasePath="/images/tips"
+          bucket="tips"
           imageFallback="💠"
           onFetchCatalog={fetchTipCatalog}
           onAdd={handleAddTip}
         />
 
-        {/* Tabs */}
-        <div className="inv-tabs">
-          <button
-            className={`inv-tab ${activeTab === 'blade' ? 'inv-tab--active' : ''}`}
-            onClick={() => setActiveTab('blade')}
-          >
-            ⚔️ Blade
-          </button>
-          <button
-            className={`inv-tab ${activeTab === 'racket' ? 'inv-tab--active' : ''}`}
-            onClick={() => setActiveTab('racket')}
-          >
-            🛡️ Racket
-          </button>
-          <button
-            className={`inv-tab ${activeTab === 'tip' ? 'inv-tab--active' : ''}`}
-            onClick={() => setActiveTab('tip')}
-          >
-            💠 Tip
-          </button>
-        </div>
+        <InventoryTabs activeTab={activeTab} onChange={setActiveTab} />
 
         {/* ── Blade tab ── */}
         {activeTab === 'blade' && (
@@ -125,6 +120,17 @@ export function InventarioPage() {
             <SectionHeader title={`Blade (${blades.length})`} />
             {bladesLoading ? (
               <div className="shared-page__loading"><Spinner size="lg" /></div>
+            ) : bladesError ? (
+              <EmptyState
+                icon="⚠️"
+                title="Errore nel caricamento"
+                description="Impossibile caricare le blade."
+                action={
+                  <Button variant="secondary" size="sm" onClick={refreshBlades}>
+                    Riprova
+                  </Button>
+                }
+              />
             ) : blades.length === 0 ? (
               <EmptyState
                 icon="⚔️"
@@ -155,11 +161,22 @@ export function InventarioPage() {
             <SectionHeader title={`Racket (${rackets.length})`} />
             {racketsLoading ? (
               <div className="shared-page__loading"><Spinner size="lg" /></div>
+            ) : racketsError ? (
+              <EmptyState
+                icon="⚠️"
+                title="Errore nel caricamento"
+                description="Impossibile caricare i racket."
+                action={
+                  <Button variant="secondary" size="sm" onClick={refreshRackets}>
+                    Riprova
+                  </Button>
+                }
+              />
             ) : rackets.length === 0 ? (
               <EmptyState
                 icon="🛡️"
-                title="Nessun Racket disponibile. Aggiungi un nuovo Racket per iniziare!"
-                description=""
+                title="Nessun Racket nel tuo inventario"
+                description="Seleziona un racket dal catalogo per aggiungerlo."
                 action={
                   <Button variant="primary" size="sm" onClick={() => setShowAddRacket(true)}>
                     + Aggiungi Racket
@@ -185,11 +202,22 @@ export function InventarioPage() {
             <SectionHeader title={`Tip (${tips.length})`} />
             {tipsLoading ? (
               <div className="shared-page__loading"><Spinner size="lg" /></div>
+            ) : tipsError ? (
+              <EmptyState
+                icon="⚠️"
+                title="Errore nel caricamento"
+                description="Impossibile caricare i tip."
+                action={
+                  <Button variant="secondary" size="sm" onClick={refreshTips}>
+                    Riprova
+                  </Button>
+                }
+              />
             ) : tips.length === 0 ? (
               <EmptyState
                 icon="💠"
-                title="Nessun Tip disponibile. Aggiungi un nuovo Tip per iniziare!"
-                description=""
+                title="Nessun Tip nel tuo inventario"
+                description="Seleziona un tip dal catalogo per aggiungerlo."
                 action={
                   <Button variant="primary" size="sm" onClick={() => setShowAddTip(true)}>
                     + Aggiungi Tip
@@ -311,7 +339,7 @@ export function StatistichePage() {
               <StatBox label="Tornei giocati"   value={String(stats.tournamentsPlayed)} />
               <StatBox label="Tornei vinti"     value={String(stats.tournamentsWon)} />
               {stats.bestCombo && (
-                <StatBox label="Miglior combo" value={stats.bestCombo.name ?? `${stats.bestCombo.blade.name} combo`} />
+                <StatBox label="Miglior combo" value={stats.bestCombo.name ?? `${stats.bestCombo.blade.id} combo`} />
               )}
             </div>
           </section>
@@ -333,7 +361,7 @@ export function StatistichePage() {
                 .sort((a, b) => b.winRate - a.winRate)
                 .map((bs) => (
                   <div key={bs.blade.id} className="stats-table__row">
-                    <span className="stats-table__name">{bs.blade.name}</span>
+                    <span className="stats-table__name">{bs.blade.id}</span>
                     <span className="stats-table__win">{bs.wins}</span>
                     <span className="stats-table__loss">{bs.losses}</span>
                     <WinRateBar pct={Math.round(bs.winRate * 100)} />
@@ -359,7 +387,7 @@ export function StatistichePage() {
                 .map((cs) => (
                   <div key={cs.combo.id} className="stats-table__row">
                     <span className="stats-table__name">
-                      {cs.combo.name ?? `${cs.combo.blade.name} · ${cs.combo.racket.name}`}
+                      {cs.combo.name ?? `${cs.combo.blade.id} · ${cs.combo.racket.id}`}
                     </span>
                     <span className="stats-table__neutral">{cs.usageCount}</span>
                     <WinRateBar pct={Math.round(cs.winRate * 100)} />
