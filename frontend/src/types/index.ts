@@ -290,7 +290,7 @@ export interface Mission {
 }
 
 // --- Notifications ---
-export type NotificationType = 'challenge' | 'result' | 'badge' | 'mission' | 'info';
+export type NotificationType = 'challenge' | 'result' | 'badge' | 'mission' | 'info' | 'success' | 'error';
 
 export interface AppNotification {
   id: string;

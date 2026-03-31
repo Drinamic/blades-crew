@@ -64,12 +64,16 @@
 .notif-toast--badge     { border-left: 3px solid var(--clr-primary); }
 .notif-toast--mission   { border-left: 3px solid var(--clr-accent);  }
 .notif-toast--info      { border-left: 3px solid var(--clr-text-muted); }
+.notif-toast--success   { border-left: 3px solid var(--clr-success); }
+.notif-toast--error     { border-left: 3px solid var(--clr-danger);  }
 
 /* Type glow */
 .notif-toast--challenge { box-shadow: var(--shadow-lg), 0 0 12px rgba(255,77,109,0.12); }
 .notif-toast--result    { box-shadow: var(--shadow-lg), 0 0 12px rgba(58,255,158,0.10); }
 .notif-toast--badge     { box-shadow: var(--shadow-lg), var(--shadow-glow-primary); }
 .notif-toast--mission   { box-shadow: var(--shadow-lg), var(--shadow-glow-accent2); }
+.notif-toast--success   { box-shadow: var(--shadow-lg), 0 0 12px rgba(58,255,158,0.10); }
+.notif-toast--error     { box-shadow: var(--shadow-lg), 0 0 12px rgba(255,77,109,0.12); }
 
 /* Icon */
 .notif-toast__icon {

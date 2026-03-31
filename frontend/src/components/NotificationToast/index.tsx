@@ -14,6 +14,8 @@ const TYPE_ICON: Record<NotificationType, string> = {
   badge: '🏅',
   mission: '🎯',
   info: 'ℹ️',
+  success: '✅',
+  error: '❌',
 };
 
 export function NotificationToast({

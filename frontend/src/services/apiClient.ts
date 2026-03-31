@@ -48,7 +48,7 @@ apiClient.interceptors.response.use(
         : serverMessage ?? error.message ?? 'Errore di rete';
 
       toastEmitter.emit({
-        type: 'info',
+        type: 'error',
         title: status ? `Errore ${status}` : 'Errore di rete',
         message: String(message),
       });
