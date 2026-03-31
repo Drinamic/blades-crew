@@ -3,6 +3,7 @@
 .part-card {
   position: relative;
   display: flex;
+	flex-direction: column;
   align-items: center;
   gap: var(--sp-3);
   background: var(--clr-surface);

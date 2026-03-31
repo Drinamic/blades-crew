@@ -77,37 +77,28 @@ export function ComboCard({ combo, isSelectedForTournament, onDelete }: ComboCar
               <ComboPartRow icon="🛡️" label="Racket" name={combo.racket.racketCatalog.name} type={combo.racket.racketCatalog.type.toLowerCase()} />
               <ComboPartRow icon="🔩" label="Bit"    name={combo.tip.tipCatalog.name}       type={combo.tip.tipCatalog.type.toLowerCase()}       />
             </div>
-            <span className="combo-card__flip-hint">Tocca per i dettagli →</span>
+            <span className="combo-card__flip-hint">
+							Tocca per {flipped ? 'tornare alla vista principale' : 'vedere i dettagli'}
+						</span>
           </div>
         </div>
 
         {/* ── BACK ── */}
         <div className="combo-card__face combo-card__back">
           <div className="combo-card__banner" />
-          <div className="combo-card__back-body">
-            <span className="combo-card__name">{combo.name ?? 'Combo senza nome'}</span>
+					<div className="combo-card__back-body">
+						<h4 className="combo-card__back-title">Dettagli combo</h4>
+						<span className="combo-card__name">{combo.name ?? 'Combo senza nome'}</span>
             {(winPct != null || combo.usageCount != null) ? (
-              <div className="combo-card__stats">
-                {winPct != null && (
-                  <div className="combo-card__stat">
-                    <span className="combo-card__stat-value">{winPct}%</span>
-                    <span className="combo-card__stat-label">Win rate</span>
-                    <div className="combo-card__stat-bar">
-                      <div className="combo-card__stat-bar-fill" style={{ width: `${winPct}%` }} />
-                    </div>
-                  </div>
-                )}
-                {combo.usageCount != null && (
-                  <div className="combo-card__stat">
-                    <span className="combo-card__stat-value">{combo.usageCount}</span>
-                    <span className="combo-card__stat-label">Match giocati</span>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <p className="combo-card__no-stats">Ancora nessuna partita</p>
-            )}
-            <span className="combo-card__flip-hint">← Torna alla vista</span>
+							<div className="combo-card__stats">
+								...
+							</div>
+						) : (
+							<p className="combo-card__no-stats">Statistiche non ancora disponibili</p>
+						)}
+            <span className="combo-card__flip-hint">
+							Tocca per {flipped ? 'tornare alla vista principale' : 'vedere i dettagli'}
+						</span>
           </div>
         </div>
       </div>
