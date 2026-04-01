@@ -5,6 +5,7 @@ import { faArrowLeft } from '@fortawesome/free-solid-svg-icons';
 import { PageLayout } from '../components/layout/PageLayout';
 import { Button } from '../components/ui';
 import { tournamentService } from '../services/tournamentService';
+import { combineDateTimeToISO, isFutureDatetime } from '../utils/comboValidation';
 import { TournamentType } from '../types';
 import './CreaTorneo.css';
 
@@ -24,6 +25,9 @@ const VALID_TYPES = Object.keys(TYPE_META) as TournamentType[];
 interface FormState {
   name: string;
   maxParticipants: string;
+  // Scheduling
+  date: string;
+  time: string;
   // GROUP_STAGE
   groupSize: string;
   qualifiedPerGroup: string;
@@ -35,6 +39,8 @@ interface FormState {
 const DEFAULT_FORM: FormState = {
   name:              '',
   maxParticipants:   '',
+  date:              '',
+  time:              '',
   groupSize:         '4',
   qualifiedPerGroup: '2',
   swissRounds:       '',
@@ -105,11 +111,30 @@ export function CreaTorneoPage() {
       return;
     }
 
+    // Date + time are required
+    if (!form.date || !form.time) {
+      setError('Inserisci la data e l\'ora di inizio del torneo.');
+      return;
+    }
+
+    // Must be in the future
+    if (!isFutureDatetime(form.date, form.time)) {
+      setError('La data e l\'ora di inizio devono essere nel futuro.');
+      return;
+    }
+
+    const startDate = combineDateTimeToISO(form.date, form.time);
+    if (!startDate) {
+      setError('Data o ora non valide.');
+      return;
+    }
+
     setSubmitting(true);
     try {
       const tournament = await tournamentService.create({
         name,
         type: tournamentType,
+        startDate,
         config: buildConfig(),
       });
       navigate(`/tornei/${tournament.id}`, { replace: true });
@@ -170,6 +195,35 @@ export function CreaTorneoPage() {
               value={form.maxParticipants}
               onChange={set('maxParticipants')}
             />
+          </div>
+
+          {/* Data e ora di inizio */}
+          <div className="crea-config-section">
+            <p className="crea-config-section__title">Data e ora di inizio</p>
+            <div className="crea-config-row">
+              <div className="crea-field">
+                <label className="crea-field__label" htmlFor="t-date">Data</label>
+                <input
+                  id="t-date"
+                  className="crea-field__input"
+                  type="date"
+                  value={form.date}
+                  onChange={set('date')}
+                  required
+                />
+              </div>
+              <div className="crea-field">
+                <label className="crea-field__label" htmlFor="t-time">Ora</label>
+                <input
+                  id="t-time"
+                  className="crea-field__input"
+                  type="time"
+                  value={form.time}
+                  onChange={set('time')}
+                  required
+                />
+              </div>
+            </div>
           </div>
 
           {/* GROUP_STAGE config */}
@@ -250,7 +304,12 @@ export function CreaTorneoPage() {
             variant="primary"
             fullWidth
             loading={submitting}
-            disabled={form.name.trim().length < 3}
+            disabled={
+              form.name.trim().length < 3 ||
+              !form.date ||
+              !form.time ||
+              !isFutureDatetime(form.date, form.time)
+            }
           >
             Crea Torneo
           </Button>
