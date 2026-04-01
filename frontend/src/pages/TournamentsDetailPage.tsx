@@ -8,9 +8,12 @@ import { ClassificaTable } from '../components/ClassificaTable';
 import { MatchList } from '../components/MatchList';
 import { TournamentEmptyState } from '../components/TournamentEmptyState';
 import { TournamentErrorState } from '../components/TournamentErrorState';
+import { TournamentRegistrationSection } from '../components/TournamentRegistrationSection';
 import { tournamentService } from '../services/tournamentService';
 import { useTournamentMatches } from '../hooks/useTournamentMatches';
 import { useGenerateTournament } from '../hooks/useGenerateTournament';
+import { useTournamentRegistration } from '../hooks/useTournamentRegistration';
+import { useCombos } from '../hooks/useCombos';
 import { useAuthContext } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { usePolling } from '../hooks/usePolling';
@@ -55,6 +58,18 @@ export function TournamentsDetailPage() {
   } = useTournamentMatches(tournamentId);
 
   const { generate, isGenerating } = useGenerateTournament(tournamentId);
+
+  const {
+    registration,
+    isLoading:    regLoading,
+    isSubmitting: regSubmitting,
+    isError:      regError,
+    register,
+    unregister,
+    refetch:      refetchRegistration,
+  } = useTournamentRegistration(tournamentId);
+
+  const { combos: userCombos } = useCombos();
 
   // Track previous match states to detect real-time changes
   const prevMatchesRef = useRef<Match[]>([]);
@@ -119,7 +134,8 @@ export function TournamentsDetailPage() {
   const refetchAll = useCallback(() => {
     fetchTournamentAndStandings();
     refetchMatches();
-  }, [fetchTournamentAndStandings, refetchMatches]);
+    refetchRegistration();
+  }, [fetchTournamentAndStandings, refetchMatches, refetchRegistration]);
 
   usePolling(refetchAll, { interval: 10_000, immediate: false });
 
@@ -248,6 +264,18 @@ export function TournamentsDetailPage() {
             {tournament.description && (
               <p className="torneo-det__desc">{tournament.description}</p>
             )}
+
+            {/* Registration section — only visible for pending tournaments */}
+            <TournamentRegistrationSection
+              tournament={tournament}
+              registration={registration}
+              userCombos={userCombos}
+              isLoading={regLoading}
+              isSubmitting={regSubmitting}
+              isError={regError}
+              onRegister={register}
+              onUnregister={unregister}
+            />
           </div>
         )}
 
