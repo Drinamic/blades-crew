@@ -55,7 +55,15 @@ export const tournamentService = {
   },
 
   async getMatches(id: string): Promise<Match[]> {
-    const { data } = await apiClient.get<Match[]>(`/tournaments/${id}/matches`);
+    // _skipToast: true — 404 is a valid "no matches yet" response handled by callers
+    const { data } = await apiClient.get<Match[]>(`/tournaments/${id}/matches`, {
+      _skipToast: true,
+    });
+    return data;
+  },
+
+  async generate(id: string): Promise<Tournament> {
+    const { data } = await apiClient.post<Tournament>(`/tournaments/${id}/generate`);
     return data;
   },
 
