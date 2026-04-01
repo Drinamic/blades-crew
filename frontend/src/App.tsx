@@ -10,7 +10,7 @@ import { NuovoTorneoPage }     from './pages/NuovoTorneo';
 import { CreaTorneoPage }      from './pages/CreaTorneo';
 import { HomePage }            from './pages/Home';
 import { TorneiPage }          from './pages/Tornei';
-import { TorneoDettaglioPage } from './pages/TorneoDettaglio';
+import { TournamentsDetailPage } from './pages/TournamentsDetailPage';
 import { ProfiloPage }         from './pages/Profilo';
 import {
   InventarioPage,
@@ -47,7 +47,7 @@ export default function App() {
           } />
 
           <Route path="/tornei/:id" element={
-            <ProtectedRoute><TorneoDettaglioPage /></ProtectedRoute>
+            <ProtectedRoute><TournamentsDetailPage /></ProtectedRoute>
           } />
 
           <Route path="/profilo" element={
