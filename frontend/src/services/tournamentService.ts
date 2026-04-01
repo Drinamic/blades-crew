@@ -13,8 +13,7 @@ import {
 export interface CreateTournamentPayload {
   name: string;
   type: TournamentType;
-  /** ISO datetime string for the tournament start. Used to compute the registration lock. */
-  startDate?: string;
+  // TODO: re-add startDate once the backend DTO whitelists it
   config?: Record<string, unknown>;
 }
 

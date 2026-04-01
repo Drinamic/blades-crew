@@ -5,7 +5,7 @@ import { faArrowLeft } from '@fortawesome/free-solid-svg-icons';
 import { PageLayout } from '../components/layout/PageLayout';
 import { Button } from '../components/ui';
 import { tournamentService } from '../services/tournamentService';
-import { combineDateTimeToISO, isFutureDatetime } from '../utils/comboValidation';
+import { isFutureDatetime } from '../utils/comboValidation';
 import { TournamentType } from '../types';
 import './CreaTorneo.css';
 
@@ -111,30 +111,24 @@ export function CreaTorneoPage() {
       return;
     }
 
-    // Date + time are required
-    if (!form.date || !form.time) {
-      setError('Inserisci la data e l\'ora di inizio del torneo.');
-      return;
-    }
-
-    // Must be in the future
-    if (!isFutureDatetime(form.date, form.time)) {
-      setError('La data e l\'ora di inizio devono essere nel futuro.');
-      return;
-    }
-
-    const startDate = combineDateTimeToISO(form.date, form.time);
-    if (!startDate) {
-      setError('Data o ora non valide.');
-      return;
+    // Validate date + time if both are filled in
+    if (form.date || form.time) {
+      if (!form.date || !form.time) {
+        setError('Inserisci sia la data che l\'ora di inizio.');
+        return;
+      }
+      if (!isFutureDatetime(form.date, form.time)) {
+        setError('La data e l\'ora di inizio devono essere nel futuro.');
+        return;
+      }
     }
 
     setSubmitting(true);
     try {
+      // TODO: include startDate once the backend DTO accepts it
       const tournament = await tournamentService.create({
         name,
         type: tournamentType,
-        startDate,
         config: buildConfig(),
       });
       navigate(`/tornei/${tournament.id}`, { replace: true });
@@ -306,9 +300,10 @@ export function CreaTorneoPage() {
             loading={submitting}
             disabled={
               form.name.trim().length < 3 ||
-              !form.date ||
-              !form.time ||
-              !isFutureDatetime(form.date, form.time)
+              // Disable if only one of date/time is filled (partial = invalid)
+              (!!form.date !== !!form.time) ||
+              // Disable if both are filled but datetime is not in the future
+              (!!form.date && !!form.time && !isFutureDatetime(form.date, form.time))
             }
           >
             Crea Torneo

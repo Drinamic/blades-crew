@@ -105,6 +105,17 @@
 .crea-field__input::-webkit-outer-spin-button,
 .crea-field__input::-webkit-inner-spin-button { -webkit-appearance: none; }
 
+/* Restore native chrome for date/time pickers — the textfield reset above
+   strips the calendar/clock icon in Firefox and some WebKit browsers */
+.crea-field__input[type="date"],
+.crea-field__input[type="time"] {
+  -webkit-appearance: auto;
+  -moz-appearance: auto;
+  appearance: auto;
+  /* enough right padding for the picker icon so it doesn't overlap text */
+  padding-right: var(--sp-2);
+}
+
 .crea-field__input::placeholder { color: var(--clr-text-subtle); }
 
 .crea-field__input:focus {
