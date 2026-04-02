@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, UseGuards } from '@nestjs/common';
 import { Role } from '@prisma/client';
 import { RoundsService } from './rounds.service';
 import { SubmitRoundDto } from './dto/submit-round.dto';
@@ -46,5 +46,20 @@ export class RoundsController {
     @Body() dto: SubmitRoundDto,
   ) {
     return this.roundsService.submitRound(matchId, dto);
+  }
+
+  /**
+   * Elimina l'ultimo round di un match e ripristina gli score.
+   * Solo ADMIN e SUPER_ADMIN. Utile per correggere errori di inserimento.
+   *
+   * - Funziona solo sull'ultimo round (roundNumber massimo).
+   * - Se il match era COMPLETED, lo riporta a IN_PROGRESS e storna le statistiche.
+   * - Non applicabile a match BYE.
+   */
+  @Delete('last')
+  @UseGuards(RolesGuard)
+  @Roles(Role.ADMIN, Role.SUPER_ADMIN)
+  deleteLastRound(@Param('matchId') matchId: string) {
+    return this.roundsService.deleteLastRound(matchId);
   }
 }

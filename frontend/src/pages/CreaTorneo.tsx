@@ -14,7 +14,7 @@ import './CreaTorneo.css';
 const TYPE_META: Record<TournamentType, { label: string; icon: string }> = {
   ROUND_ROBIN:        { label: 'Round Robin',          icon: '🔄' },
   SINGLE_ELIMINATION: { label: 'Eliminazione Diretta', icon: '⚔️' },
-  GROUP_STAGE:        { label: 'Gironi + Eliminazione', icon: '🏟️' },
+  GROUPS_ELIMINATION: { label: 'Gironi + Eliminazione', icon: '🏟️' },
   SWISS:              { label: 'Swiss',                icon: '🇨🇭' },
 };
 
@@ -28,7 +28,7 @@ interface FormState {
   // Scheduling
   date: string;
   time: string;
-  // GROUP_STAGE
+  // GROUPS_ELIMINATION
   groupSize: string;
   qualifiedPerGroup: string;
   // SWISS
@@ -87,7 +87,7 @@ export function CreaTorneoPage() {
     const maxP = parseInt(form.maxParticipants, 10);
     if (!isNaN(maxP) && maxP > 0) cfg.maxParticipants = maxP;
 
-    if (tournamentType === 'GROUP_STAGE') {
+    if (tournamentType === 'GROUPS_ELIMINATION') {
       cfg.groupSize         = parseInt(form.groupSize, 10) || 4;
       cfg.qualifiedPerGroup = parseInt(form.qualifiedPerGroup, 10) || 2;
     }
@@ -220,8 +220,8 @@ export function CreaTorneoPage() {
             </div>
           </div>
 
-          {/* GROUP_STAGE config */}
-          {tournamentType === 'GROUP_STAGE' && (
+          {/* GROUPS_ELIMINATION config */}
+          {tournamentType === 'GROUPS_ELIMINATION' && (
             <div className="crea-config-section">
               <p className="crea-config-section__title">Configurazione gironi</p>
               <div className="crea-config-row">

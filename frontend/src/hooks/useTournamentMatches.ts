@@ -1,5 +1,4 @@
 import { useState, useCallback, useEffect } from 'react';
-import { AxiosError } from 'axios';
 import { Match } from '../types';
 import { tournamentService } from '../services/tournamentService';
 
@@ -13,11 +12,7 @@ export interface UseTournamentMatchesResult {
 
 /**
  * Fetches matches for a tournament.
- *
- * Backend contract:
- *   200 → matches returned as-is
- *   404 → no matches yet; treated as data: [] (not an error)
- *   other → real error; isError set to true
+ * Backend returns 200 with an empty array when no matches have been generated yet.
  */
 export function useTournamentMatches(tournamentId: string): UseTournamentMatchesResult {
   const [data, setData] = useState<Match[]>([]);
@@ -38,14 +33,8 @@ export function useTournamentMatches(tournamentId: string): UseTournamentMatches
       const matches = await tournamentService.getMatches(tournamentId);
       setData(matches);
     } catch (err) {
-      const status = (err as AxiosError)?.response?.status;
-      if (status === 404) {
-        // No matches yet — valid state for a newly created tournament
-        setData([]);
-      } else {
-        setIsError(true);
-        setError(err);
-      }
+      setIsError(true);
+      setError(err);
     } finally {
       setIsLoading(false);
     }

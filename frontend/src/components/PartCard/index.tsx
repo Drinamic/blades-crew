@@ -160,11 +160,12 @@ export function BladeCard({
   onClick?: (b: Blade) => void;
   onDelete?: (id: string) => Promise<void>;
 }) {
+  const catalog = blade.bladeCatalog!; // inventory API always joins catalog
   const adapted: GenericPart = {
     id:       blade.id,
-    name:     blade.bladeCatalog.name,
-    type:     blade.bladeCatalog.type.toLowerCase() as PartType,
-    imageUrl: getAssetUrl('blades', blade.bladeCatalog.slug),
+    name:     catalog.name,
+    type:     catalog.type.toLowerCase() as PartType,
+    imageUrl: getAssetUrl('blades', catalog.slug),
   };
   return (
     <PartCard
@@ -188,11 +189,12 @@ export function RacketCard({
   onClick?: (r: Racket) => void;
   onDelete?: (id: string) => Promise<void>;
 }) {
+  const catalog = racket.racketCatalog!; // inventory API always joins catalog
   const adapted: GenericPart = {
     id:       racket.id,
-    name:     racket.racketCatalog.name,
-    type:     racket.racketCatalog.type.toLowerCase() as PartType,
-    imageUrl: getAssetUrl('rackets', racket.racketCatalog.slug),
+    name:     catalog.name,
+    type:     catalog.type.toLowerCase() as PartType,
+    imageUrl: getAssetUrl('rackets', catalog.slug),
   };
   return (
     <PartCard
@@ -216,11 +218,12 @@ export function BitCard({
   onClick?: (b: Bit) => void;
   onDelete?: (id: string) => Promise<void>;
 }) {
+  const catalog = bit.tipCatalog!; // inventory API always joins catalog
   const adapted: GenericPart = {
     id:       bit.id,
-    name:     bit.tipCatalog.name,
-    type:     bit.tipCatalog.type.toLowerCase() as PartType,
-    imageUrl: getAssetUrl('tips', bit.tipCatalog.slug),
+    name:     catalog.name,
+    type:     catalog.type.toLowerCase() as PartType,
+    imageUrl: getAssetUrl('tips', catalog.slug),
   };
   return (
     <PartCard
