@@ -11,6 +11,52 @@ export function ClassificaTable({ standings, currentUserId }: ClassificaTablePro
     return <p className="classifica-empty">Nessun dato disponibile.</p>;
   }
 
+  // Raggruppa per groupId preservando l'ordine di arrivo dal backend
+  const groups = standings.reduce<Map<string, StandingEntry[]>>((acc, entry) => {
+    const key = entry.groupId ?? 'MAIN';
+    if (!acc.has(key)) acc.set(key, []);
+    acc.get(key)!.push(entry);
+    return acc;
+  }, new Map());
+
+  // MAIN viene mostrato per ultimo (fase finale), gli altri in ordine alfabetico
+  const sortedGroupKeys = [...groups.keys()].sort((a, b) => {
+    if (a === 'MAIN') return 1;
+    if (b === 'MAIN') return -1;
+    return a.localeCompare(b);
+  });
+
+  const hasMultipleGroups = groups.size > 1;
+
+  return (
+    <div className="classifica-sections">
+      {sortedGroupKeys.map((groupKey) => {
+        const rows = groups.get(groupKey)!;
+        const label =
+          groupKey === 'MAIN'
+            ? hasMultipleGroups ? 'Classifica finale' : null
+            : `Girone ${groupKey}`;
+
+        return (
+          <div key={groupKey} className="classifica-group">
+            {label && (
+              <h3 className="classifica-group__title">{label}</h3>
+            )}
+            <StandingsTable rows={rows} currentUserId={currentUserId} />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function StandingsTable({
+  rows,
+  currentUserId,
+}: {
+  rows: StandingEntry[];
+  currentUserId?: string;
+}) {
   return (
     <div className="classifica-wrap">
       <table className="classifica-table">
@@ -25,20 +71,25 @@ export function ClassificaTable({ standings, currentUserId }: ClassificaTablePro
           </tr>
         </thead>
         <tbody>
-          {standings.map((entry) => {
-            const isMe = entry.user.id === currentUserId;
-            const isTop3 = entry.rank <= 3;
+          {rows.map((entry, index) => {
+            const rank   = index + 1;
+            const isMe   = entry.user.id === currentUserId;
+            const isTop3 = rank <= 3;
 
             return (
               <tr
-                key={entry.user.id}
-                className={`classifica-table__row ${isMe ? 'classifica-table__row--me' : ''} ${isTop3 ? 'classifica-table__row--top' : ''}`}
+                key={entry.id}
+                className={[
+                  'classifica-table__row',
+                  isMe   ? 'classifica-table__row--me'  : '',
+                  isTop3 ? 'classifica-table__row--top' : '',
+                ].filter(Boolean).join(' ')}
               >
                 <td className="classifica-table__td classifica-table__td--rank">
-                  {entry.rank === 1 && '🥇'}
-                  {entry.rank === 2 && '🥈'}
-                  {entry.rank === 3 && '🥉'}
-                  {entry.rank > 3 && entry.rank}
+                  {rank === 1 && '🥇'}
+                  {rank === 2 && '🥈'}
+                  {rank === 3 && '🥉'}
+                  {rank > 3 && rank}
                 </td>
                 <td className="classifica-table__td classifica-table__td--player">
                   <div className="classifica-player">

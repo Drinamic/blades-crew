@@ -219,7 +219,9 @@ export interface SubmitRoundPayload {
 
 // --- Standings / Leaderboard ---
 export interface StandingEntry {
-  rank: number;
+  id: string;
+  /** "MAIN" per tornei senza gironi, "A"/"B"/… per gironi */
+  groupId: string;
   user: AuthUser;
   points: number;
   wins: number;

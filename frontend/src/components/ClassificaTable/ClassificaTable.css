@@ -1,3 +1,20 @@
+/* Multiple groups layout */
+.classifica-sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+
+.classifica-group__title {
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-bold);
+  color: var(--clr-text-subtle);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 0 0 var(--sp-2) 0;
+}
+
 .classifica-empty {
   text-align: center;
   color: var(--clr-text-muted);

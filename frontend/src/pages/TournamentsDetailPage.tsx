@@ -292,6 +292,52 @@ export function TournamentsDetailPage() {
               <p className="torneo-det__desc">{tournament.description}</p>
             )}
 
+            {/* Torneo concluso */}
+            {tournament.status === 'completed' && (() => {
+              const winner = standings.find((s) => s.groupId === 'MAIN') ?? standings[0];
+              return (
+                <div className="torneo-det__completed-banner">
+                  <div className="torneo-det__completed-icon">🏆</div>
+                  <div className="torneo-det__completed-body">
+                    <p className="torneo-det__completed-label">Torneo concluso</p>
+                    {winner && (
+                      <p className="torneo-det__completed-winner">
+                        Vincitore: <strong>{winner.user.username}</strong>
+                      </p>
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
+
+            {/* Torneo in corso — riepilogo rapido */}
+            {tournament.status === 'active' && (
+              <div className="torneo-det__active-info">
+                <div className="torneo-det__active-row">
+                  <span className="torneo-det__active-label">Sfide totali</span>
+                  <span className="torneo-det__active-value">{matches.length}</span>
+                </div>
+                <div className="torneo-det__active-row">
+                  <span className="torneo-det__active-label">Completate</span>
+                  <span className="torneo-det__active-value">
+                    {matches.filter((m) => m.status === 'completed').length}
+                  </span>
+                </div>
+                <div className="torneo-det__active-row">
+                  <span className="torneo-det__active-label">In corso</span>
+                  <span className="torneo-det__active-value">
+                    {matches.filter((m) => m.status === 'in_progress').length}
+                  </span>
+                </div>
+                <div className="torneo-det__active-row">
+                  <span className="torneo-det__active-label">In attesa</span>
+                  <span className="torneo-det__active-value">
+                    {matches.filter((m) => m.status === 'pending' && !m.isBye).length}
+                  </span>
+                </div>
+              </div>
+            )}
+
             {/* Registration section — only visible for pending tournaments */}
             <TournamentRegistrationSection
               tournament={tournament}
