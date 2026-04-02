@@ -65,6 +65,12 @@ export class TournamentsController {
     return this.tournamentsService.getStandings(id);
   }
 
+  /** Match di un torneo — restituisce array vuoto se non ancora generati */
+  @Get(':id/matches')
+  getMatches(@Param('id') id: string) {
+    return this.tournamentsService.getMatchesByTournament(id);
+  }
+
   // ─── Iscrizione ────────────────────────────────────────────────────────────
 
   /**

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Combo } from '../../types';
+import { getAssetUrl } from '../../lib/storage';
 import './ComboCard.css';
 
 interface ComboCardProps {
@@ -14,6 +15,7 @@ const TYPE_COLOR: Record<string, string> = {
   stamina: 'var(--clr-success)',
   balance: 'var(--clr-warning)',
   extreme: '#a855f7',
+	card_retro: 'var(--clr-bg)',
 };
 
 export function ComboCard({ combo, isSelectedForTournament, onDelete }: ComboCardProps) {
@@ -22,8 +24,14 @@ export function ComboCard({ combo, isSelectedForTournament, onDelete }: ComboCar
   const [deleting, setDeleting]     = useState(false);
 
   const winPct = combo.winRate != null ? Math.round(combo.winRate * 100) : null;
-  const dominantType = combo.blade.bladeCatalog.type.toLowerCase();
-  const accentColor  = TYPE_COLOR[dominantType] ?? 'var(--clr-primary)';
+
+  const bladeCatalog  = combo.blade.bladeCatalog;
+  const racketCatalog = combo.racket.racketCatalog;
+  const tipCatalog    = combo.tip.tipCatalog;
+  const catalogsReady = bladeCatalog != null && racketCatalog != null && tipCatalog != null;
+
+  const dominantType = bladeCatalog?.type.toLowerCase() ?? 'balance';
+  const accentColor  = TYPE_COLOR[dominantType] ?? 'var(--clr-bg)';
 
   const handleDeleteClick = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -65,40 +73,54 @@ export function ComboCard({ combo, isSelectedForTournament, onDelete }: ComboCar
           <div className="combo-card__banner" />
           <div className="combo-card__front-body">
             <div className="combo-card__header">
-              <span className="combo-card__name">{combo.name ?? 'Combo senza nome'}</span>
-              <div className="combo-card__badges">
+              <span className="combo-card__name">{combo.name}</span>
+              <div className="combo-card__header-side">
                 {isSelectedForTournament && (
                   <span className="combo-card__badge combo-card__badge--active">In torneo</span>
                 )}
+                {bladeCatalog && !flipped && (
+									<img
+										className="combo-card__blade-img"
+										src={getAssetUrl('blades', bladeCatalog.slug)}
+										alt={bladeCatalog.name}
+										onError={(e) => { e.currentTarget.style.display = 'none'; }}
+									/>
+								)}
               </div>
             </div>
             <div className="combo-card__parts">
-              <ComboPartRow icon="⚔️" label="Blade"  name={combo.blade.bladeCatalog.name}  type={combo.blade.bladeCatalog.type.toLowerCase()}  />
-              <ComboPartRow icon="🛡️" label="Racket" name={combo.racket.racketCatalog.name} type={combo.racket.racketCatalog.type.toLowerCase()} />
-              <ComboPartRow icon="🔩" label="Bit"    name={combo.tip.tipCatalog.name}       type={combo.tip.tipCatalog.type.toLowerCase()}       />
+              {catalogsReady ? (
+                <>
+                  <ComboPartRow icon="⚔️" label="Blade"  name={bladeCatalog.name}  type={bladeCatalog.type.toLowerCase()}  />
+                  <ComboPartRow icon="🛡️" label="Racket" name={racketCatalog.name} type={racketCatalog.type.toLowerCase()} />
+                  <ComboPartRow icon="🔩" label="Bit"    name={tipCatalog.name}    type={tipCatalog.type.toLowerCase()}    />
+                </>
+              ) : (
+                <p className="combo-card__no-catalog">Dati catalogo non disponibili</p>
+              )}
             </div>
             <span className="combo-card__flip-hint">
-							Tocca per {flipped ? 'tornare alla vista principale' : 'vedere i dettagli'}
-						</span>
+              Tocca per vedere i dettagli
+            </span>
           </div>
         </div>
 
         {/* ── BACK ── */}
         <div className="combo-card__face combo-card__back">
           <div className="combo-card__banner" />
-					<div className="combo-card__back-body">
-						<h4 className="combo-card__back-title">Dettagli combo</h4>
-						<span className="combo-card__name">{combo.name ?? 'Combo senza nome'}</span>
+          <div className="combo-card__back-body" style={{ transform: 'rotateY(180deg)' }}>
+            <h4 className="combo-card__back-title">Dettagli combo</h4>
+            <span className="combo-card__name">{combo.name}</span>
             {(winPct != null || combo.usageCount != null) ? (
-							<div className="combo-card__stats">
-								...
-							</div>
-						) : (
-							<p className="combo-card__no-stats">Statistiche non ancora disponibili</p>
-						)}
+              <div className="combo-card__stats">
+                ...
+              </div>
+            ) : (
+              <p className="combo-card__no-stats">Statistiche non ancora disponibili</p>
+            )}
             <span className="combo-card__flip-hint">
-							Tocca per {flipped ? 'tornare alla vista principale' : 'vedere i dettagli'}
-						</span>
+              Tocca per tornare alla vista principale
+            </span>
           </div>
         </div>
       </div>

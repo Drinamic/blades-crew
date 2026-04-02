@@ -5,6 +5,7 @@ import { faArrowLeft } from '@fortawesome/free-solid-svg-icons';
 import { PageLayout } from '../components/layout/PageLayout';
 import { Button } from '../components/ui';
 import { tournamentService } from '../services/tournamentService';
+import { isFutureDatetime } from '../utils/comboValidation';
 import { TournamentType } from '../types';
 import './CreaTorneo.css';
 
@@ -13,7 +14,7 @@ import './CreaTorneo.css';
 const TYPE_META: Record<TournamentType, { label: string; icon: string }> = {
   ROUND_ROBIN:        { label: 'Round Robin',          icon: '🔄' },
   SINGLE_ELIMINATION: { label: 'Eliminazione Diretta', icon: '⚔️' },
-  GROUP_STAGE:        { label: 'Gironi + Eliminazione', icon: '🏟️' },
+  GROUPS_ELIMINATION: { label: 'Gironi + Eliminazione', icon: '🏟️' },
   SWISS:              { label: 'Swiss',                icon: '🇨🇭' },
 };
 
@@ -24,7 +25,10 @@ const VALID_TYPES = Object.keys(TYPE_META) as TournamentType[];
 interface FormState {
   name: string;
   maxParticipants: string;
-  // GROUP_STAGE
+  // Scheduling
+  date: string;
+  time: string;
+  // GROUPS_ELIMINATION
   groupSize: string;
   qualifiedPerGroup: string;
   // SWISS
@@ -35,6 +39,8 @@ interface FormState {
 const DEFAULT_FORM: FormState = {
   name:              '',
   maxParticipants:   '',
+  date:              '',
+  time:              '',
   groupSize:         '4',
   qualifiedPerGroup: '2',
   swissRounds:       '',
@@ -81,7 +87,7 @@ export function CreaTorneoPage() {
     const maxP = parseInt(form.maxParticipants, 10);
     if (!isNaN(maxP) && maxP > 0) cfg.maxParticipants = maxP;
 
-    if (tournamentType === 'GROUP_STAGE') {
+    if (tournamentType === 'GROUPS_ELIMINATION') {
       cfg.groupSize         = parseInt(form.groupSize, 10) || 4;
       cfg.qualifiedPerGroup = parseInt(form.qualifiedPerGroup, 10) || 2;
     }
@@ -105,8 +111,21 @@ export function CreaTorneoPage() {
       return;
     }
 
+    // Validate date + time if both are filled in
+    if (form.date || form.time) {
+      if (!form.date || !form.time) {
+        setError('Inserisci sia la data che l\'ora di inizio.');
+        return;
+      }
+      if (!isFutureDatetime(form.date, form.time)) {
+        setError('La data e l\'ora di inizio devono essere nel futuro.');
+        return;
+      }
+    }
+
     setSubmitting(true);
     try {
+      // TODO: include startDate once the backend DTO accepts it
       const tournament = await tournamentService.create({
         name,
         type: tournamentType,
@@ -172,8 +191,37 @@ export function CreaTorneoPage() {
             />
           </div>
 
-          {/* GROUP_STAGE config */}
-          {tournamentType === 'GROUP_STAGE' && (
+          {/* Data e ora di inizio */}
+          <div className="crea-config-section">
+            <p className="crea-config-section__title">Data e ora di inizio</p>
+            <div className="crea-config-row">
+              <div className="crea-field">
+                <label className="crea-field__label" htmlFor="t-date">Data</label>
+                <input
+                  id="t-date"
+                  className="crea-field__input"
+                  type="date"
+                  value={form.date}
+                  onChange={set('date')}
+                  required
+                />
+              </div>
+              <div className="crea-field">
+                <label className="crea-field__label" htmlFor="t-time">Ora</label>
+                <input
+                  id="t-time"
+                  className="crea-field__input"
+                  type="time"
+                  value={form.time}
+                  onChange={set('time')}
+                  required
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* GROUPS_ELIMINATION config */}
+          {tournamentType === 'GROUPS_ELIMINATION' && (
             <div className="crea-config-section">
               <p className="crea-config-section__title">Configurazione gironi</p>
               <div className="crea-config-row">
@@ -250,7 +298,13 @@ export function CreaTorneoPage() {
             variant="primary"
             fullWidth
             loading={submitting}
-            disabled={form.name.trim().length < 3}
+            disabled={
+              form.name.trim().length < 3 ||
+              // Disable if only one of date/time is filled (partial = invalid)
+              (!!form.date !== !!form.time) ||
+              // Disable if both are filled but datetime is not in the future
+              (!!form.date && !!form.time && !isFutureDatetime(form.date, form.time))
+            }
           >
             Crea Torneo
           </Button>

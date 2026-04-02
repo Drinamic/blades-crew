@@ -55,9 +55,9 @@ export function ComboBuilderModal({ isOpen, onClose, onCreated }: ComboBuilderMo
   const selectedTip    = tips.find(t => t.id === selectedTipId)       ?? null;
 
   const nameParts = [
-    selectedBlade?.bladeCatalog.name,
-    selectedRacket?.racketCatalog.name,
-    selectedTip?.tipCatalog.name,
+    selectedBlade?.bladeCatalog?.name,
+    selectedRacket?.racketCatalog?.name,
+    selectedTip?.tipCatalog?.name,
   ].filter(Boolean);
 
   const generatedName = nameParts.join(' ');
@@ -81,28 +81,29 @@ export function ComboBuilderModal({ isOpen, onClose, onCreated }: ComboBuilderMo
     }
   };
 
-  // Map inventory items to the generic PickerItem shape
+  // Map inventory items to the generic PickerItem shape.
+  // Inventory API always joins catalog data, so non-null assertions are safe here.
   const bladeItems: PickerItem[] = blades.map(b => ({
     id:            b.id,
-    name:          b.bladeCatalog.name,
-    type:          b.bladeCatalog.type.toLowerCase(),
-    imageUrl:      getAssetUrl('blades', b.bladeCatalog.slug),
+    name:          b.bladeCatalog!.name,
+    type:          b.bladeCatalog!.type.toLowerCase(),
+    imageUrl:      getAssetUrl('blades', b.bladeCatalog!.slug),
     fallbackEmoji: '⚔️',
   }));
 
   const racketItems: PickerItem[] = rackets.map(r => ({
     id:            r.id,
-    name:          r.racketCatalog.name,
-    type:          r.racketCatalog.type.toLowerCase(),
-    imageUrl:      getAssetUrl('rackets', r.racketCatalog.slug),
+    name:          r.racketCatalog!.name,
+    type:          r.racketCatalog!.type.toLowerCase(),
+    imageUrl:      getAssetUrl('rackets', r.racketCatalog!.slug),
     fallbackEmoji: '🛡️',
   }));
 
   const tipItems: PickerItem[] = tips.map(t => ({
     id:            t.id,
-    name:          t.tipCatalog.name,
-    type:          t.tipCatalog.type.toLowerCase(),
-    imageUrl:      getAssetUrl('tips', t.tipCatalog.slug),
+    name:          t.tipCatalog!.name,
+    type:          t.tipCatalog!.type.toLowerCase(),
+    imageUrl:      getAssetUrl('tips', t.tipCatalog!.slug),
     fallbackEmoji: '💠',
   }));
 
@@ -122,8 +123,8 @@ export function ComboBuilderModal({ isOpen, onClose, onCreated }: ComboBuilderMo
           <div className="builder-preview__image">
             {selectedBlade ? (
               <img
-                src={getAssetUrl('blades', selectedBlade.bladeCatalog.slug)}
-                alt={selectedBlade.bladeCatalog.name}
+                src={getAssetUrl('blades', selectedBlade.bladeCatalog!.slug)}
+                alt={selectedBlade.bladeCatalog!.name}
                 onError={(e) => {
                   const img = e.currentTarget as HTMLImageElement;
                   if (!img.dataset.fallback) {

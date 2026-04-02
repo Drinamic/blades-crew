@@ -55,7 +55,9 @@ export interface BladeCatalog {
 export interface Blade {
   id: string;
   bladeCatalogId: string;
-  bladeCatalog: BladeCatalog;
+  /** Presente quando l'endpoint fa il join col catalogo (inventory API).
+   *  Può essere assente in risposte di registrazione torneo senza join profondo. */
+  bladeCatalog?: BladeCatalog;
   totalWins: number;
   totalLosses: number;
   totalUsage: number;
@@ -84,7 +86,8 @@ export interface TipCatalog {
 export interface Racket {
   id: string;
   racketCatalogId: string;
-  racketCatalog: RacketCatalog;
+  /** Presente quando l'endpoint fa il join col catalogo. */
+  racketCatalog?: RacketCatalog;
   ownerId: string;
   createdAt: string;
   updatedAt: string;
@@ -94,7 +97,8 @@ export interface Racket {
 export interface Bit {
   id: string;
   tipCatalogId: string;
-  tipCatalog: TipCatalog;
+  /** Presente quando l'endpoint fa il join col catalogo. */
+  tipCatalog?: TipCatalog;
   ownerId: string;
   createdAt: string;
   updatedAt: string;
@@ -125,7 +129,7 @@ export interface CreateComboPayload {
 export type TournamentType =
   | 'ROUND_ROBIN'
   | 'SINGLE_ELIMINATION'
-  | 'GROUP_STAGE'
+  | 'GROUPS_ELIMINATION'
   | 'SWISS';
 
 export type TournamentStatus = 'pending' | 'active' | 'completed';
@@ -158,7 +162,7 @@ export interface TournamentRegistration {
   tournamentId: string;
   userId: string;
   combos: Combo[];
-  registeredAt: string;
+  createdAt: string;
 }
 
 export interface RegisterPayloadTournament {
@@ -178,6 +182,10 @@ export interface Match {
   player2Score: number;
   winner?: AuthUser;
   rounds: Round[];
+  isBye?: boolean;
+  phase?: string;
+  roundNumber?: number;
+  groupId?: string;
   createdAt: string;
 }
 
@@ -211,7 +219,9 @@ export interface SubmitRoundPayload {
 
 // --- Standings / Leaderboard ---
 export interface StandingEntry {
-  rank: number;
+  id: string;
+  /** "MAIN" per tornei senza gironi, "A"/"B"/… per gironi */
+  groupId: string;
   user: AuthUser;
   points: number;
   wins: number;

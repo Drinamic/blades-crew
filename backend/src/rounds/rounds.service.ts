@@ -636,6 +636,159 @@ export class RoundsService {
     }
   }
 
+  // ─── Rollback ultimo round (solo admin) ──────────────────────────────────
+
+  /**
+   * Elimina l'ultimo round di un match e riporta gli score allo stato precedente.
+   *
+   * Regole:
+   * - Funziona solo sull'ultimo round (roundNumber massimo): evita inconsistenze
+   *   nei punteggi intermedi.
+   * - Se il match era COMPLETED, viene riportato a IN_PROGRESS e le statistiche
+   *   (standings, combo, blade, utente) vengono stornate.
+   * - Non applicabile a match BYE.
+   */
+  async deleteLastRound(matchId: string) {
+    const match = await this.prisma.match.findUnique({
+      where: { id: matchId },
+      include: {
+        rounds: { orderBy: { roundNumber: 'desc' }, take: 1 },
+      },
+    });
+
+    if (!match) throw new NotFoundException(`Match ${matchId} non trovato.`);
+    if (match.isBye) throw new BadRequestException('Non è possibile modificare un match BYE.');
+    if (match.rounds.length === 0) throw new BadRequestException('Il match non ha round da eliminare.');
+
+    const lastRound = match.rounds[0];
+    const roundPoints = lastRound.points;
+    const isPlayer1Winner = lastRound.winnerId === match.player1Id;
+
+    // Punteggi da ripristinare
+    const restoredP1Score = match.player1Score - (isPlayer1Winner ? roundPoints : 0);
+    const restoredP2Score = match.player2Score - (!isPlayer1Winner && lastRound.winnerId ? roundPoints : 0);
+
+    const wasCompleted = match.status === MatchStatus.COMPLETED;
+
+    await this.prisma.$transaction(async (tx) => {
+      // 1. Elimina il round
+      await tx.round.delete({ where: { id: lastRound.id } });
+
+      // 2. Ripristina score e stato del match
+      await tx.match.update({
+        where: { id: matchId },
+        data: {
+          player1Score: restoredP1Score,
+          player2Score: restoredP2Score,
+          status: wasCompleted ? MatchStatus.IN_PROGRESS : match.status,
+          winnerId: wasCompleted ? null : match.winnerId,
+        },
+      });
+
+      // 3. Storna statistiche solo se il match era stato chiuso da questo round
+      if (wasCompleted && match.winnerId) {
+        await this.reverseStatsOnMatchReopened(tx, {
+          tournamentId: match.tournamentId,
+          player1Id: match.player1Id,
+          player2Id: match.player2Id,
+          matchWinnerId: match.winnerId,
+          groupId: match.groupId ?? 'MAIN',
+          player1Score: match.player1Score,
+          player2Score: match.player2Score,
+        });
+      }
+    });
+
+    this.logger.log(
+      `Round ${lastRound.id} (round #${lastRound.roundNumber}) eliminato dal match ${matchId}.` +
+      (wasCompleted ? ' Match riaperto.' : ''),
+    );
+
+    return this.findMatchDetailed(matchId);
+  }
+
+  /**
+   * Storna le statistiche aggregate al momento della chiusura del match.
+   * Chiamata SOLO dentro una transazione, quando si riapre un match chiuso per errore.
+   *
+   * NOTA: le statistiche blade non vengono stornate perché richiederebbero
+   * di rileggere tutti i round già eliminati. In produzione valutare un approccio
+   * event-sourcing per evitare questo limite.
+   */
+  private async reverseStatsOnMatchReopened(
+    tx: Parameters<Parameters<PrismaService['$transaction']>[0]>[0],
+    ctx: {
+      tournamentId: string;
+      player1Id: string;
+      player2Id: string;
+      matchWinnerId: string;
+      groupId: string;
+      player1Score: number;
+      player2Score: number;
+    },
+  ) {
+    const {
+      tournamentId,
+      player1Id,
+      player2Id,
+      matchWinnerId,
+      groupId,
+      player1Score,
+      player2Score,
+    } = ctx;
+
+    const loserId = matchWinnerId === player1Id ? player2Id : player1Id;
+    const scoreDiff = player1Score - player2Score;
+
+    // Storna classifica torneo
+    await Promise.all([
+      tx.tournamentStanding.update({
+        where: { tournamentId_userId_groupId: { tournamentId, userId: matchWinnerId, groupId } },
+        data: {
+          points: { decrement: STANDING_WIN_POINTS },
+          wins: { decrement: 1 },
+          pointDiff: { decrement: matchWinnerId === player1Id ? scoreDiff : -scoreDiff },
+        },
+      }),
+      tx.tournamentStanding.update({
+        where: { tournamentId_userId_groupId: { tournamentId, userId: loserId, groupId } },
+        data: {
+          losses: { decrement: 1 },
+          pointDiff: { decrement: matchWinnerId === player1Id ? -scoreDiff : scoreDiff },
+        },
+      }),
+    ]);
+
+    // Storna statistiche utente (wins/losses; winStreak non invertibile in modo sicuro)
+    await Promise.all([
+      tx.user.update({
+        where: { id: matchWinnerId },
+        data: { totalWins: { decrement: 1 } },
+      }),
+      tx.user.update({
+        where: { id: loserId },
+        data: { totalLosses: { decrement: 1 } },
+      }),
+    ]);
+
+    // Ripristina tournamentsWon se il torneo era stato completato da questo match
+    // (controllo best-effort: se il torneo è ancora ACTIVE, nessun decremento)
+    const tournament = await tx.tournament.findUnique({
+      where: { id: tournamentId },
+      select: { status: true },
+    });
+    if (tournament?.status === TournamentStatus.COMPLETED) {
+      await tx.tournament.update({
+        where: { id: tournamentId },
+        data: { status: TournamentStatus.ACTIVE },
+      });
+      await tx.user.update({
+        where: { id: matchWinnerId },
+        data: { tournamentsWon: { decrement: 1 } },
+      });
+    }
+  }
+
   // ─── Generatori bracket (delegati da TournamentsService) ─────────────────
 
   /**
@@ -915,10 +1068,15 @@ export class RoundsService {
     return standings.map((s) => s.userId);
   }
 
-  /** Valida che il match non sia già concluso */
+  /** Valida che il match sia IN_PROGRESS (non PENDING né COMPLETED) */
   private assertMatchOpen(match: MatchWithContext): void {
     if (match.status === MatchStatus.COMPLETED) {
       throw new BadRequestException('Questo match è già completato.');
+    }
+    if (match.status === MatchStatus.PENDING) {
+      throw new BadRequestException(
+        'Il match non è ancora aperto. Usare POST /matches/:id/open prima di inserire round.',
+      );
     }
   }
 

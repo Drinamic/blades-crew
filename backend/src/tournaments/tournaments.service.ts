@@ -90,7 +90,13 @@ export class TournamentsService {
             user: { select: { id: true, username: true, avatarUrl: true } },
             selectedCombos: {
               include: {
-                combo: { include: { blade: true, racket: true, tip: true } },
+                combo: {
+                  include: {
+                    blade:   { include: { bladeCatalog: true } },
+                    racket:  { include: { racketCatalog: true } },
+                    tip:     { include: { tipCatalog: true } },
+                  },
+                },
               },
             },
           },
@@ -477,6 +483,28 @@ export class TournamentsService {
       .catch((err) => this.logger.warn(`WS emitPhaseAdvanced Swiss top-cut fallito: ${err}`));
 
     return { message: `Top-${topCut} knockout generato.` };
+  }
+
+  // ─── Match ────────────────────────────────────────────────────────────────
+
+  /** Lista match di un torneo (array vuoto se nessun match ancora generato) */
+  async getMatchesByTournament(tournamentId: string) {
+    const tournament = await this.prisma.tournament.findUnique({
+      where: { id: tournamentId },
+      select: { id: true },
+    });
+    if (!tournament) throw new NotFoundException(`Torneo ${tournamentId} non trovato.`);
+
+    return this.prisma.match.findMany({
+      where: { tournamentId },
+      include: {
+        player1: { select: { id: true, username: true, avatarUrl: true } },
+        player2: { select: { id: true, username: true, avatarUrl: true } },
+        winner:  { select: { id: true, username: true } },
+        rounds:  true,
+      },
+      orderBy: [{ roundNumber: 'asc' }, { createdAt: 'asc' }],
+    });
   }
 
   // ─── Classifica ──────────────────────────────────────────────────────────

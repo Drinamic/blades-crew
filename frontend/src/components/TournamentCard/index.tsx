@@ -16,7 +16,7 @@ const STATUS_LABEL: Record<TournamentStatus, string> = {
 const TYPE_LABEL: Record<TournamentType, string> = {
   ROUND_ROBIN:        'Round Robin',
   SINGLE_ELIMINATION: 'Eliminazione',
-  GROUP_STAGE:        'Gironi',
+  GROUPS_ELIMINATION: 'Gironi',
   SWISS:              'Swiss',
 };
 

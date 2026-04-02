@@ -34,7 +34,7 @@
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 
-  background: var(--clr-surface);
+  background: var(--);
   border: 1.5px solid var(--clr-border);
   border-radius: var(--radius-lg);
   overflow: hidden;
@@ -79,10 +79,18 @@
 /* ─── Front face ─────────────────────────────── */
 .combo-card__back {
   transform: rotateY(180deg);
+  background: var(--combo-accent, var(--clr-primary)); /* retro colorato */
+  color: white; /* opzionale: testi più leggibili sul retro */
+}
+
+.combo-card__front,
+.combo-card__back {
+  backface-visibility: hidden;
 }
 
 .combo-card__front-body,
 .combo-card__back-body {
+	transform: rotateY(180deg);
   padding: var(--sp-3) var(--sp-4);
   display: flex;
   flex-direction: column;
@@ -344,6 +352,15 @@
 @keyframes fadeIn {
   from { opacity: 0; }
   to   { opacity: 1; }
+}
+
+/* ─── No-catalog fallback ────────────────────── */
+.combo-card__no-catalog {
+  font-size: var(--text-sm);
+  color: var(--clr-text-subtle);
+  font-style: italic;
+  padding: var(--sp-3) 0;
+  margin: 0;
 }
 
 /* ─── No-stats placeholder ───────────────────── */

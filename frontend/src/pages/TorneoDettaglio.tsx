@@ -25,7 +25,7 @@ const TABS: { id: Tab; label: string; icon: typeof faTrophy }[] = [
 const TYPE_LABEL: Record<string, string> = {
   ROUND_ROBIN:          'Round Robin',
   SINGLE_ELIMINATION:   'Eliminazione Diretta',
-  GROUP_STAGE:          'Gironi',
+  GROUPS_ELIMINATION:   'Gironi',
   SWISS:                'Swiss',
 };
 

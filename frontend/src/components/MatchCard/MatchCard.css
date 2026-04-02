@@ -226,3 +226,58 @@
 .match-card__winner strong {
   font-weight: var(--fw-bold);
 }
+
+/* BYE match: dimmed */
+.match-card--bye {
+  opacity: 0.6;
+}
+
+/* Admin action bar */
+.match-card__admin-bar {
+  display: flex;
+  gap: var(--sp-2);
+  padding-top: var(--sp-2);
+  border-top: 1px solid var(--clr-border);
+}
+
+.match-card__admin-btn {
+  flex: 1;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--radius-md);
+  border: 1.5px solid transparent;
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    opacity var(--transition-fast);
+}
+
+.match-card__admin-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.match-card__admin-btn--open {
+  background: var(--clr-surface-3);
+  border-color: var(--clr-border);
+  color: var(--clr-text-muted);
+}
+
+.match-card__admin-btn--open:hover:not(:disabled) {
+  border-color: var(--clr-text-subtle);
+  color: var(--clr-text);
+}
+
+.match-card__admin-btn--round {
+  background: var(--clr-primary-dim);
+  border-color: rgba(232,255,58,0.35);
+  color: var(--clr-primary);
+}
+
+.match-card__admin-btn--round:hover:not(:disabled) {
+  box-shadow: var(--shadow-glow-primary);
+}

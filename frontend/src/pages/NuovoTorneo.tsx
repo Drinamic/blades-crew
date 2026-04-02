@@ -27,7 +27,7 @@ const TYPES: TournamentTypeOption[] = [
     description: 'Una sconfitta ed è fuori. Bracket a eliminazione singola.',
   },
   {
-    type:        'GROUP_STAGE',
+    type:        'GROUPS_ELIMINATION',
     label:       'Gironi + Eliminazione',
     icon:        '🏟️',
     description: 'Fase a gironi seguita da eliminazione diretta.',
