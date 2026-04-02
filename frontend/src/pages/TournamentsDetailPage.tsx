@@ -1,5 +1,5 @@
 import { useParams, useNavigate } from 'react-router-dom';
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowLeft, faTrophy, faChartBar, faBolt } from '@fortawesome/free-solid-svg-icons';
 import { PageLayout } from '../components/layout/PageLayout';
@@ -18,7 +18,7 @@ import { useAuthContext } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { usePolling } from '../hooks/usePolling';
 import { FCM_UPDATE_EVENT } from '../context/FCMContext';
-import { Tournament, StandingEntry, Match } from '../types';
+import { Tournament, StandingEntry, Match, Combo } from '../types';
 import './TorneoDettaglio.css';
 
 type Tab = 'info' | 'classifica' | 'sfide';
@@ -156,6 +156,25 @@ export function TournamentsDetailPage() {
     refetchAll();
   }, [generate, refetchAll]);
 
+  const isAdmin = user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN';
+
+  /**
+   * Mappa userId → combo[] estratta dalle iscrizioni del torneo.
+   * Usata dai MatchCard admin per popolare il selettore combo nel modal round.
+   * Il campo `registrations` è incluso nella risposta di getById ma non nel tipo
+   * Tournament — è presente a runtime grazie allo spread in normalizeTournament.
+   * NOTA: dichiarato PRIMA degli early return per rispettare le Rules of Hooks.
+   */
+  const playerCombos = useMemo<Record<string, Combo[]>>(() => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const regs: any[] = (tournament as any)?.registrations ?? [];
+    const map: Record<string, Combo[]> = {};
+    for (const reg of regs) {
+      map[reg.userId] = (reg.selectedCombos ?? []).map((sc: any) => sc.combo as Combo);
+    }
+    return map;
+  }, [tournament]);
+
   // ─── Loading state ────────────────────────────────────────────
   if (loadingPage) {
     return (
@@ -212,7 +231,15 @@ export function TournamentsDetailPage() {
       );
     }
 
-    return <MatchList matches={matches} currentUserId={user?.id} />;
+    return (
+      <MatchList
+        matches={matches}
+        currentUserId={user?.id}
+        isAdmin={isAdmin}
+        playerCombos={playerCombos}
+        onMatchUpdated={refetchAll}
+      />
+    );
   }
 
   return (

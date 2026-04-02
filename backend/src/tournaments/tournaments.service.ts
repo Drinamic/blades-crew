@@ -90,7 +90,13 @@ export class TournamentsService {
             user: { select: { id: true, username: true, avatarUrl: true } },
             selectedCombos: {
               include: {
-                combo: { include: { blade: true, racket: true, tip: true } },
+                combo: {
+                  include: {
+                    blade:   { include: { bladeCatalog: true } },
+                    racket:  { include: { racketCatalog: true } },
+                    tip:     { include: { tipCatalog: true } },
+                  },
+                },
               },
             },
           },

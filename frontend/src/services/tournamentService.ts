@@ -10,7 +10,6 @@ import {
   Combo,
   StandingEntry,
   SubmitRoundPayload,
-  Round,
 } from '../types';
 
 export interface CreateTournamentPayload {
@@ -136,13 +135,25 @@ export const tournamentService = {
 
 export const matchService = {
   async getById(id: string): Promise<Match> {
-    const { data } = await apiClient.get<Match>(`/matches/${id}`);
-    return data;
+    const { data } = await apiClient.get<unknown>(`/matches/${id}`);
+    return normalizeMatch(data);
   },
 
   // ADMIN only
-  async submitRound(matchId: string, payload: SubmitRoundPayload): Promise<Round> {
-    const { data } = await apiClient.post<Round>(`/matches/${matchId}/rounds`, payload);
-    return data;
+  async openMatch(matchId: string): Promise<Match> {
+    const { data } = await apiClient.post<unknown>(`/matches/${matchId}/open`);
+    return normalizeMatch(data);
+  },
+
+  // ADMIN only
+  async submitRound(matchId: string, payload: SubmitRoundPayload): Promise<Match> {
+    const { data } = await apiClient.post<unknown>(`/matches/${matchId}/rounds`, payload);
+    return normalizeMatch(data);
+  },
+
+  // ADMIN only — rimuove l'ultimo round inserito
+  async deleteLastRound(matchId: string): Promise<Match> {
+    const { data } = await apiClient.delete<unknown>(`/matches/${matchId}/rounds/last`);
+    return normalizeMatch(data);
   },
 };

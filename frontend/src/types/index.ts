@@ -182,6 +182,10 @@ export interface Match {
   player2Score: number;
   winner?: AuthUser;
   rounds: Round[];
+  isBye?: boolean;
+  phase?: string;
+  roundNumber?: number;
+  groupId?: string;
   createdAt: string;
 }
 
