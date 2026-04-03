@@ -18,7 +18,7 @@ export const authService = {
   },
 
   async me(): Promise<AuthUser> {
-    const { data } = await apiClient.get<AuthUser>('/auth/me');
+    const { data } = await apiClient.get<AuthUser>('/users/me');
     return data;
   },
 
