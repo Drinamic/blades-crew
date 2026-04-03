@@ -106,5 +106,10 @@ export function useAuth() {
 
   const clearError = useCallback(() => setError(null), []);
 
-  return { ...state, login, register, logout, clearError };
+  const updateUser = useCallback((user: AuthUser) => {
+    authService.saveUser(user);
+    setState((s) => ({ ...s, user }));
+  }, []);
+
+  return { ...state, login, register, logout, clearError, updateUser };
 }

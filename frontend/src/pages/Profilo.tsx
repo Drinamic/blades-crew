@@ -2,72 +2,59 @@ import { useState, useEffect } from 'react';
 import { PageLayout } from '../components/layout/PageLayout';
 import { TopBar } from '../components/layout/TopBar';
 import { Button, SectionHeader, Spinner, Divider } from '../components/ui';
-import { UserProfile } from '../components/UserProfile';
-import { BadgeCard, MissionCard } from '../components/BadgeMissionCard';
+import { MissionCard } from '../components/BadgeMissionCard';
+import { ProfileHeader } from '../components/ProfileHeader';
+import { StatsSection } from '../components/StatsSection';
+import { BadgeGrid } from '../components/BadgeGrid';
+import { useProfile } from '../hooks/useProfile';
 import { useAuthContext } from '../context/AuthContext';
-import { useToast } from '../context/ToastContext';
-import { statsService } from '../services/statsService';
-import { badgesService } from '../services/badgesService';
 import { missionsService } from '../services/missionsService';
-import { UserStats, AppBadge, Mission } from '../types';
+import { Mission } from '../types';
 import './Profilo.css';
 
 export function ProfiloPage() {
-  const { user, logout } = useAuthContext();
-  const { addToast } = useToast();
+  const { logout } = useAuthContext();
+  const { user, stats, badges, loading, updateAvatar } = useProfile();
 
-  const [stats, setStats]       = useState<UserStats | null>(null);
-  const [badges, setBadges]     = useState<AppBadge[]>([]);
   const [missions, setMissions] = useState<Mission[]>([]);
-  const [loading, setLoading]   = useState(true);
+  const [missionsLoading, setMissionsLoading] = useState(true);
 
   useEffect(() => {
     if (!user) return;
-    Promise.all([
-      statsService.getMyStats().catch(() => null),
-      badgesService.getMy().catch(() => []),
-      missionsService.getMy().catch(() => []),
-    ]).then(([s, b, m]) => {
-      setStats(s);
-      setBadges(b as AppBadge[]);
-      setMissions(m as Mission[]);
-    }).catch(() => {
-      addToast('info', 'Profilo', 'Impossibile caricare i dati del profilo.');
-    }).finally(() => setLoading(false));
-  }, [user, addToast]);
-
-  const totalScore = stats
-    ? stats.totalWins * 3 + (stats.tournamentsWon * 10)
-    : undefined;
+    missionsService
+      .getMy()
+      .catch(() => [] as Mission[])
+      .then((m) => setMissions(m as Mission[]))
+      .finally(() => setMissionsLoading(false));
+  }, [user]);
 
   return (
     <PageLayout header={<TopBar title="Profilo" />}>
       <div className="profilo-page animate-fade-in">
-        {/* User Profile card */}
-        {user && (
-          <UserProfile
-            user={user}
-            stats={stats ?? undefined}
-            totalScore={totalScore}
-          />
-        )}
+        {/* Header: avatar + identity */}
+        {user && <ProfileHeader user={user} onAvatarChange={updateAvatar} />}
+
+        {/* Stats */}
+        <StatsSection stats={stats} />
 
         {loading && (
-          <div className="profilo-page__loading"><Spinner size="md" /></div>
+          <div className="profilo-page__loading">
+            <Spinner size="md" />
+          </div>
         )}
 
         {/* Badge */}
-        {!loading && badges.length > 0 && (
+        {!loading && (
           <section>
-            <SectionHeader title={`🏅 Badge (${badges.length})`} />
-            <div className="profilo-page__badge-list">
-              {badges.map((b) => <BadgeCard key={b.id} badge={b} />)}
-            </div>
+            <SectionHeader
+              title={`🏅 Badge${badges.length > 0 ? ` (${badges.filter((b) => b.unlockedAt).length}/${badges.length})` : ''}`}
+            />
+            <BadgeGrid badges={badges} />
           </section>
         )}
 
         {/* Missioni attive */}
-        {!loading && missions.length > 0 && (
+        {!missionsLoading && missions.length > 0 && (
           <section>
             <SectionHeader
               title="🎯 Missioni"
@@ -78,7 +65,9 @@ export function ProfiloPage() {
               }
             />
             <div className="profilo-page__mission-list">
-              {missions.map((m) => <MissionCard key={m.id} mission={m} />)}
+              {missions.map((m) => (
+                <MissionCard key={m.id} mission={m} />
+              ))}
             </div>
           </section>
         )}

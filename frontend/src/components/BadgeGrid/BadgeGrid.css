@@ -1,0 +1,143 @@
+/* ─── Grid ───────────────────────────────────────── */
+
+.badge-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--sp-3);
+}
+
+/* ─── Item ───────────────────────────────────────── */
+
+.badge-grid__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-4) var(--sp-3);
+  background: var(--clr-surface);
+  border: 1.5px solid var(--clr-border);
+  border-radius: var(--radius-lg);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+/* Shimmer for unlocked */
+.badge-grid__item--unlocked::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--card-holo-gradient);
+  background-size: 200% 100%;
+  animation: holoSweep 0.8s ease forwards;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.badge-grid__item--unlocked {
+  border-color: var(--clr-primary);
+  box-shadow: var(--shadow-glow-primary);
+}
+
+.badge-grid__item--unlocked:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card-hover), var(--shadow-glow-primary);
+}
+
+.badge-grid__item--locked {
+  opacity: 0.5;
+  filter: grayscale(0.6);
+}
+
+.badge-grid__item > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ─── Icon wrap ──────────────────────────────────── */
+
+.badge-grid__icon-wrap {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-full);
+  background: var(--clr-surface-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.badge-grid__item--unlocked .badge-grid__icon-wrap {
+  background: var(--clr-primary-dim);
+  animation: badgeGlow 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.badge-grid__icon {
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.badge-grid__lock {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  font-size: 0.7rem;
+}
+
+/* ─── Text ───────────────────────────────────────── */
+
+.badge-grid__name {
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-bold);
+  color: var(--clr-text);
+  line-height: 1.2;
+}
+
+.badge-grid__status {
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-semi);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 2px var(--sp-2);
+  border-radius: var(--radius-full);
+}
+
+.badge-grid__status--unlocked {
+  background: var(--clr-primary-dim);
+  color: var(--clr-primary);
+}
+
+.badge-grid__status--locked {
+  background: var(--clr-surface-3);
+  color: var(--clr-text-subtle);
+}
+
+/* ─── Empty state ────────────────────────────────── */
+
+.badge-grid__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-8) var(--sp-4);
+  background: var(--clr-surface-2);
+  border: 1.5px dashed var(--clr-border);
+  border-radius: var(--radius-lg);
+  text-align: center;
+}
+
+.badge-grid__empty-icon {
+  font-size: 2.5rem;
+  opacity: 0.4;
+}
+
+.badge-grid__empty-text {
+  font-size: var(--text-sm);
+  color: var(--clr-text-subtle);
+}
