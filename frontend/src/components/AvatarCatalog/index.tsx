@@ -4,9 +4,7 @@ import { Button } from '../ui';
 import './AvatarCatalog.css';
 
 interface AvatarCatalogProps {
-  /** Avatar sbloccati dell'utente (da useProfile) */
   avatars: AvatarItem[];
-  /** Nome file dell'avatar correntemente selezionato */
   currentAvatarName: string | undefined;
   onConfirm: (avatarName: string) => Promise<void>;
   onClose: () => void;
@@ -18,13 +16,21 @@ export function AvatarCatalog({
   onConfirm,
   onClose,
 }: AvatarCatalogProps) {
+  const firstUnlocked = avatars.find((a) => a.unlocked) ?? null;
   const [selected, setSelected] = useState<AvatarItem | null>(
-    avatars.find((a) => a.avatarName === currentAvatarName) ?? avatars[0] ?? null,
+    avatars.find((a) => a.avatarName === currentAvatarName) ?? firstUnlocked,
   );
   const [saving, setSaving] = useState(false);
 
+  const unlockedCount = avatars.filter((a) => a.unlocked).length;
+
+  const handleSelect = (avatar: AvatarItem) => {
+    if (!avatar.unlocked) return;
+    setSelected(avatar);
+  };
+
   const handleConfirm = async () => {
-    if (!selected || selected.avatarName === currentAvatarName) {
+    if (!selected || !selected.unlocked || selected.avatarName === currentAvatarName) {
       onClose();
       return;
     }
@@ -37,79 +43,110 @@ export function AvatarCatalog({
     }
   };
 
+  const noUnlocked = unlockedCount === 0;
+
   return (
     <div className="avatar-catalog-overlay" onClick={onClose}>
       <div className="avatar-catalog" onClick={(e) => e.stopPropagation()}>
+
         {/* Header */}
         <div className="avatar-catalog__header">
-          <h3 className="avatar-catalog__title">Scegli avatar</h3>
+          <div>
+            <h3 className="avatar-catalog__title">Scegli avatar</h3>
+            <p className="avatar-catalog__subtitle">
+              {unlockedCount}/{avatars.length} sbloccati
+            </p>
+          </div>
           <button className="avatar-catalog__close" onClick={onClose} aria-label="Chiudi">
             ✕
           </button>
         </div>
 
-        {avatars.length === 0 ? (
-          /* Empty state */
-          <div className="avatar-catalog__empty">
-            <span className="avatar-catalog__empty-icon">🔒</span>
-            <p className="avatar-catalog__empty-text">Nessun avatar sbloccato</p>
-            <p className="avatar-catalog__empty-sub">
-              Completa missioni ed eventi per sbloccare nuovi avatar.
+        {/* Preview */}
+        <div className="avatar-catalog__preview">
+          {selected && selected.unlocked ? (
+            <img
+              src={selected.url}
+              alt={selected.avatarName}
+              className="avatar-catalog__preview-img"
+            />
+          ) : (
+            <div className="avatar-catalog__preview-placeholder">
+              <span>🔒</span>
+            </div>
+          )}
+          {selected && (
+            <p className="avatar-catalog__preview-name">
+              {selected.unlocked
+                ? selected.avatarName.replace(/\.[^.]+$/, '').replace(/-/g, ' ')
+                : 'Bloccato'}
             </p>
-          </div>
-        ) : (
-          <>
-            {/* Preview */}
-            <div className="avatar-catalog__preview">
-              {selected ? (
-                <img
-                  src={selected.url}
-                  alt={selected.avatarName}
-                  className="avatar-catalog__preview-img"
-                />
-              ) : (
-                <div className="avatar-catalog__preview-placeholder">?</div>
-              )}
-            </div>
+          )}
+        </div>
 
-            {/* Grid */}
-            <div className="avatar-catalog__grid">
-              {avatars.map((avatar) => (
-                <button
-                  key={avatar.id}
-                  className={`avatar-catalog__item ${
-                    selected?.avatarName === avatar.avatarName
-                      ? 'avatar-catalog__item--active'
-                      : ''
-                  }`}
-                  onClick={() => setSelected(avatar)}
-                  aria-label={avatar.avatarName}
-                  title={avatar.avatarName}
-                >
-                  <img
-                    src={avatar.url}
-                    alt={avatar.avatarName}
-                    className="avatar-catalog__item-img"
-                  />
-                </button>
-              ))}
-            </div>
-
-            {/* Actions */}
-            <div className="avatar-catalog__actions">
-              <Button variant="ghost" onClick={onClose} disabled={saving}>
-                Annulla
-              </Button>
-              <Button
-                variant="primary"
-                onClick={handleConfirm}
-                disabled={saving || !selected}
+        {/* Grid */}
+        <div className="avatar-catalog__grid">
+          {avatars.map((avatar) => {
+            const isActive = selected?.avatarName === avatar.avatarName;
+            const isCurrent = avatar.avatarName === currentAvatarName;
+            return (
+              <button
+                key={avatar.id}
+                className={[
+                  'avatar-catalog__item',
+                  isActive && 'avatar-catalog__item--active',
+                  !avatar.unlocked && 'avatar-catalog__item--locked',
+                  isCurrent && 'avatar-catalog__item--current',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+                onClick={() => handleSelect(avatar)}
+                disabled={!avatar.unlocked}
+                aria-label={
+                  avatar.unlocked
+                    ? avatar.avatarName
+                    : `${avatar.avatarName} (bloccato)`
+                }
+                title={
+                  avatar.unlocked
+                    ? avatar.avatarName.replace(/\.[^.]+$/, '').replace(/-/g, ' ')
+                    : 'Avatar bloccato'
+                }
               >
-                {saving ? 'Salvo…' : 'Conferma'}
-              </Button>
-            </div>
-          </>
-        )}
+                <img
+                  src={avatar.url}
+                  alt={avatar.avatarName}
+                  className="avatar-catalog__item-img"
+                />
+                {!avatar.unlocked && (
+                  <div className="avatar-catalog__item-lock" aria-hidden>
+                    🔒
+                  </div>
+                )}
+                {isCurrent && avatar.unlocked && (
+                  <div className="avatar-catalog__item-current-badge" aria-hidden>
+                    ✓
+                  </div>
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Actions */}
+        <div className="avatar-catalog__actions">
+          <Button variant="ghost" onClick={onClose} disabled={saving}>
+            Annulla
+          </Button>
+          <Button
+            variant="primary"
+            onClick={handleConfirm}
+            disabled={saving || !selected || !selected.unlocked || noUnlocked}
+          >
+            {saving ? 'Salvo…' : 'Conferma'}
+          </Button>
+        </div>
+
       </div>
     </div>
   );

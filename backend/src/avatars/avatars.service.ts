@@ -91,8 +91,9 @@ export class AvatarsService {
     await this.ensureUserAvatars(userId);
 
     const records = await this.prisma.avatarCatalog.findMany({
-      where: { userId, unlocked: true },
-      orderBy: { unlockedAt: 'asc' },
+      where: { userId },
+      // Sbloccati per primi (per unlockedAt asc), poi i bloccati
+      orderBy: [{ unlocked: 'desc' }, { unlockedAt: 'asc' }, { avatarName: 'asc' }],
     });
 
     return records.map((r) => ({
