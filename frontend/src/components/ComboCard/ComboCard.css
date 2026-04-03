@@ -1,51 +1,57 @@
-/* ─── 3D Scene wrapper ───────────────────────── */
+/* ═══════════════════════════════════════════════════
+   ComboCard — flip card
+   Fronte: immagine blade dominante
+   Retro:  componenti + statistiche su sfondo solido
+   ═══════════════════════════════════════════════════ */
+
+/* ─── Scene wrapper ──────────────────────────────── */
+
 .combo-card-scene {
-  position: relative; /* anchor for delete button + confirm overlay */
+  position: relative;
   perspective: 900px;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   outline: none;
+  height: 220px;
 }
 
-/* ─── Inner card (flip container) ───────────── */
+/* ─── Inner (flip container) ─────────────────────── */
+
 .combo-card__inner {
   position: relative;
+  width: 100%;
+  height: 100%;
   transform-style: preserve-3d;
-  transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.52s cubic-bezier(0.4, 0, 0.2, 1);
   border-radius: var(--radius-lg);
-  /* min-height so back and front match */
-  min-height: 160px;
 }
 
 .combo-card__inner--flipped {
   transform: rotateY(180deg);
 }
 
-.combo-card__inner--selected .combo-card__front,
-.combo-card__inner--selected .combo-card__back {
+.combo-card__inner--selected .combo-card__face {
   border-color: var(--clr-primary);
   box-shadow: var(--shadow-card-active);
 }
 
-/* ─── Face (shared: front + back) ───────────── */
+/* ─── Face (condiviso) ───────────────────────────── */
+
 .combo-card__face {
   position: absolute;
   inset: 0;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-
-  background: var(--);
-  border: 1.5px solid var(--clr-border);
   border-radius: var(--radius-lg);
+  border: 1.5px solid var(--clr-border);
   overflow: hidden;
   display: flex;
   flex-direction: column;
-
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
-/* Holo shimmer on hover */
-.combo-card-scene:hover .combo-card__face::before {
+/* Holo shimmer al hover (solo fronte non girata) */
+.combo-card-scene:hover .combo-card__inner:not(.combo-card__inner--flipped) .combo-card__front::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -58,72 +64,81 @@
 }
 
 .combo-card-scene:hover .combo-card__inner:not(.combo-card__inner--flipped) .combo-card__front {
-  transform: translateY(-2px);
   border-color: var(--clr-border-hover);
   box-shadow: var(--shadow-card-hover);
+  transform: translateY(-2px);
 }
 
-/* ─── Type accent banner ─────────────────────── */
+/* ─── FRONTE ─────────────────────────────────────── */
+
+.combo-card__front {
+  background: var(--clr-surface);
+}
+
+/* Striscia accent tipo in cima */
 .combo-card__banner {
   height: 5px;
   background: var(--combo-accent, var(--clr-primary));
   flex-shrink: 0;
-  opacity: 0.85;
-  transition: opacity var(--transition-fast);
+  opacity: 0.9;
 }
 
-.combo-card-scene:hover .combo-card__banner {
-  opacity: 1;
-}
-
-/* ─── Front face ─────────────────────────────── */
-.combo-card__back {
-  transform: rotateY(180deg);
-  background: var(--combo-accent, var(--clr-primary)); /* retro colorato */
-  color: white; /* opzionale: testi più leggibili sul retro */
-}
-
-.combo-card__front,
-.combo-card__back {
-  backface-visibility: hidden;
-}
-
-.combo-card__front-body,
-.combo-card__back-body {
-	transform: rotateY(180deg);
-  padding: var(--sp-3) var(--sp-4);
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
+/* Area immagine — flex:1 per occupare tutto lo spazio disponibile */
+.combo-card__front-img-wrap {
   flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-3) var(--sp-4);
   position: relative;
   z-index: 1;
 }
 
-/* ─── Header ─────────────────────────────────── */
-.combo-card__header {
+.combo-card__front-img {
+  max-height: 118px;
+  max-width: 100%;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.5));
+}
+
+.combo-card__front-img-fallback {
+  font-size: 3.5rem;
+  opacity: 0.2;
+}
+
+/* Footer: nome + badges */
+.combo-card__front-footer {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3) var(--sp-3);
+  position: relative;
+  z-index: 1;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.6) 0%, transparent 100%);
 }
 
-.combo-card__name {
+.combo-card__front-name {
   font-family: var(--font-display);
-  font-size: var(--text-base);
+  font-size: var(--text-sm);
   font-weight: var(--fw-bold);
   color: var(--clr-text);
-  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 
-.combo-card__badges {
+.combo-card__front-badges {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
+  align-items: center;
   gap: var(--sp-1);
   flex-shrink: 0;
 }
 
+/* Badge "In torneo" */
 .combo-card__badge {
   font-family: var(--font-display);
   font-size: var(--text-xs);
@@ -140,114 +155,168 @@
   color: var(--clr-primary);
 }
 
-/* ─── Parts list ─────────────────────────────── */
-.combo-card__parts {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-1);
-}
-
-.combo-part-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr 2fr 1fr;
-  align-items: center;
-  gap: var(--sp-2);
-}
-
-.combo-part-row__icon  { font-size: var(--text-sm); line-height: 1; }
-
-.combo-part-row__label {
-  font-family: var(--font-display);
-  font-size: var(--text-xs);
-  font-weight: var(--fw-semi);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--clr-text-subtle);
-}
-
-.combo-part-row__name {
-  font-size: var(--text-sm);
-  font-weight: var(--fw-medium);
-  color: var(--clr-text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.combo-part-row__type {
+/* Pill tipo */
+.combo-card__type-pill {
   font-family: var(--font-display);
   font-size: var(--text-xs);
   font-weight: var(--fw-semi);
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  padding: 2px 6px;
+  padding: 2px var(--sp-2);
   border-radius: var(--radius-full);
+  white-space: nowrap;
 }
 
-.combo-part-row__type--attack  { background: rgba(255,77,109,0.14); color: var(--clr-danger);  }
-.combo-part-row__type--defense { background: rgba(58,240,255,0.12); color: var(--clr-accent);  }
-.combo-part-row__type--stamina { background: rgba(58,255,158,0.12); color: var(--clr-success); }
-.combo-part-row__type--balance { background: rgba(255,179,71,0.14); color: var(--clr-warning); }
-.combo-part-row__type--extreme { background: rgba(168,85,247,0.14); color: #a855f7; }
+.combo-card__type-pill--attack  { background: rgba(255,77,109,0.18);  color: var(--clr-danger);  }
+.combo-card__type-pill--defense { background: rgba(58,240,255,0.15);  color: var(--clr-accent);  }
+.combo-card__type-pill--stamina { background: rgba(58,255,158,0.15);  color: var(--clr-success); }
+.combo-card__type-pill--balance { background: rgba(255,179,71,0.18);  color: var(--clr-warning); }
+.combo-card__type-pill--extreme { background: rgba(168,85,247,0.18);  color: #a855f7; }
 
-/* ─── Flip hint ──────────────────────────────── */
-.combo-card__flip-hint {
-  font-size: var(--text-xs);
-  color: var(--clr-text-subtle);
-  text-align: right;
-  margin-top: auto;
-  padding-top: var(--sp-2);
-  letter-spacing: 0.02em;
+/* ─── RETRO ──────────────────────────────────────── */
+
+/* Pre-ruotata di 180°: visibile quando l'inner fa rotateY(180deg).
+   Il contenuto interno NON richiede transform aggiuntivi. */
+.combo-card__back {
+  transform: rotateY(180deg);
+  background: var(--combo-bg, #0e0e18);
+  border-color: transparent;
 }
 
-/* ─── Back: stats ────────────────────────────── */
 .combo-card__back-body {
-  justify-content: space-between;
-}
-
-.combo-card__stats {
   display: flex;
-  gap: var(--sp-5);
-  padding: var(--sp-2) 0;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  height: 100%;
 }
 
-.combo-card__stat {
+/* Nome combo */
+.combo-card__back-name {
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: var(--fw-black);
+  color: var(--combo-accent, var(--clr-primary));
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 0;
+}
+
+/* Divisori */
+.combo-card__back-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+
+/* ─── Componenti (retro) ─────────────────────────── */
+
+.combo-card__back-parts {
   display: flex;
   flex-direction: column;
   gap: var(--sp-1);
 }
 
-.combo-card__stat-value {
+.combo-back-row {
+  display: grid;
+  grid-template-columns: 18px 44px 1fr;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.combo-back-row__icon {
+  font-size: var(--text-sm);
+  line-height: 1;
+}
+
+.combo-back-row__label {
   font-family: var(--font-display);
-  font-size: var(--text-xl);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-semi);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.32);
+}
+
+.combo-back-row__name {
+  font-size: var(--text-sm);
+  font-weight: var(--fw-medium);
+  color: rgba(255, 255, 255, 0.82);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ─── Statistiche (retro) ────────────────────────── */
+
+.combo-card__back-stats {
+  display: flex;
+  gap: var(--sp-4);
+  align-items: flex-start;
+  margin-top: auto;
+}
+
+.combo-card__back-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.combo-card__back-stat--wide {
+  flex: 1;
+}
+
+.combo-card__back-stat-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+}
+
+.combo-card__back-stat-value {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
   font-weight: var(--fw-black);
   color: var(--combo-accent, var(--clr-primary));
   line-height: 1;
 }
 
-.combo-card__stat-label {
+.combo-card__back-stat-label {
   font-size: var(--text-xs);
-  color: var(--clr-text-subtle);
   text-transform: uppercase;
   letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.35);
 }
 
-.combo-card__stat-bar {
+/* Barra win rate */
+.combo-card__back-winbar {
   height: 4px;
-  background: var(--clr-surface-3);
+  background: rgba(255, 255, 255, 0.1);
   border-radius: var(--radius-full);
   overflow: hidden;
-  width: 80px;
+  margin-top: var(--sp-1);
 }
 
-.combo-card__stat-bar-fill {
+.combo-card__back-winbar-fill {
   height: 100%;
   background: var(--combo-accent, var(--clr-primary));
   border-radius: var(--radius-full);
   transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* ─── Delete button (scene level, above flip) ── */
+/* ─── Hint flip ──────────────────────────────────── */
+
+.combo-card__flip-hint {
+  font-size: var(--text-xs);
+  color: rgba(255, 255, 255, 0.25);
+  text-align: right;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+}
+
+/* ─── Delete button ──────────────────────────────── */
+
 .combo-card__delete {
   position: absolute;
   top: var(--sp-2);
@@ -264,23 +333,26 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  opacity: 0.4;
-  transition:
-    opacity var(--transition-fast),
-    background var(--transition-fast),
-    color var(--transition-fast);
+  opacity: 0;
+  transition: opacity var(--transition-fast), background var(--transition-fast), color var(--transition-fast);
   -webkit-tap-highlight-color: transparent;
+}
+
+.combo-card-scene:hover .combo-card__delete,
+.combo-card-scene:focus-within .combo-card__delete {
+  opacity: 0.5;
 }
 
 .combo-card__delete:hover,
 .combo-card__delete:focus-visible {
-  opacity: 1;
+  opacity: 1 !important;
   background: rgba(255, 77, 109, 0.15);
   color: var(--clr-danger);
   outline: none;
 }
 
-/* ─── Inline confirm overlay (scene level) ───── */
+/* ─── Confirm overlay ────────────────────────────── */
+
 .combo-card__confirm {
   position: absolute;
   inset: 0;
@@ -349,25 +421,9 @@
   cursor: not-allowed;
 }
 
+/* ─── Animations ─────────────────────────────────── */
+
 @keyframes fadeIn {
   from { opacity: 0; }
   to   { opacity: 1; }
-}
-
-/* ─── No-catalog fallback ────────────────────── */
-.combo-card__no-catalog {
-  font-size: var(--text-sm);
-  color: var(--clr-text-subtle);
-  font-style: italic;
-  padding: var(--sp-3) 0;
-  margin: 0;
-}
-
-/* ─── No-stats placeholder ───────────────────── */
-.combo-card__no-stats {
-  font-size: var(--text-sm);
-  color: var(--clr-text-muted);
-  font-style: italic;
-  padding: var(--sp-4) 0;
-  text-align: center;
 }
