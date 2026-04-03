@@ -1,8 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
-import { UserStats, AppBadge } from '../types';
+import { UserStats, AppBadge, AvatarItem } from '../types';
 import { statsService } from '../services/statsService';
 import { badgesService } from '../services/badgesService';
-import { authService } from '../services/authService';
+import { avatarsService } from '../services/avatarsService';
 import { useAuthContext } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 
@@ -10,8 +10,9 @@ interface UseProfileReturn {
   user: ReturnType<typeof useAuthContext>['user'];
   stats: UserStats | null;
   badges: AppBadge[];
+  avatars: AvatarItem[];
   loading: boolean;
-  updateAvatar: (avatarUrl: string) => Promise<void>;
+  updateAvatar: (avatarName: string) => Promise<void>;
 }
 
 export function useProfile(): UseProfileReturn {
@@ -20,6 +21,7 @@ export function useProfile(): UseProfileReturn {
 
   const [stats, setStats] = useState<UserStats | null>(null);
   const [badges, setBadges] = useState<AppBadge[]>([]);
+  const [avatars, setAvatars] = useState<AvatarItem[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -30,30 +32,41 @@ export function useProfile(): UseProfileReturn {
       statsService.getMyStats().catch(() => null),
       badgesService.getAll().catch(() => [] as AppBadge[]),
       badgesService.getMy().catch(() => [] as AppBadge[]),
+      avatarsService.getMy().catch(() => [] as AvatarItem[]),
     ])
-      .then(([s, all, my]) => {
+      .then(([s, all, my, avs]) => {
         setStats(s);
-        // Merge: for each badge in the full catalog, check if user has unlocked it
+
+        // Merge: per ogni badge del catalogo completo, segna se sbloccato
         const myMap = new Map((my as AppBadge[]).map((b) => [b.id, b]));
         const merged = (all as AppBadge[]).map((b) => myMap.get(b.id) ?? b);
         setBadges(merged);
+
+        setAvatars(avs as AvatarItem[]);
       })
       .finally(() => setLoading(false));
   }, [user]);
 
+  /**
+   * Seleziona un avatar sbloccato.
+   * Chiama il backend per validare e aggiornare User.avatarUrl,
+   * poi aggiorna lo stato globale del profilo.
+   */
   const updateAvatar = useCallback(
-    async (avatarUrl: string) => {
+    async (avatarName: string) => {
       try {
-        const updated = await authService.updateProfile({ avatarUrl });
-        updateUser(updated);
+        const { avatarUrl } = await avatarsService.select(avatarName);
+        if (user) {
+          updateUser({ ...user, avatarUrl });
+        }
         addToast('success', 'Avatar', 'Avatar aggiornato!');
       } catch {
         addToast('error', 'Avatar', "Impossibile aggiornare l'avatar.");
         throw new Error('Avatar update failed');
       }
     },
-    [updateUser, addToast],
+    [user, updateUser, addToast],
   );
 
-  return { user, stats, badges, loading, updateAvatar };
+  return { user, stats, badges, avatars, loading, updateAvatar };
 }

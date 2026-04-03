@@ -14,7 +14,7 @@ import './Profilo.css';
 
 export function ProfiloPage() {
   const { logout } = useAuthContext();
-  const { user, stats, badges, loading, updateAvatar } = useProfile();
+  const { user, stats, badges, avatars, loading, updateAvatar } = useProfile();
 
   const [missions, setMissions] = useState<Mission[]>([]);
   const [missionsLoading, setMissionsLoading] = useState(true);
@@ -32,7 +32,9 @@ export function ProfiloPage() {
     <PageLayout header={<TopBar title="Profilo" />}>
       <div className="profilo-page animate-fade-in">
         {/* Header: avatar + identity */}
-        {user && <ProfileHeader user={user} onAvatarChange={updateAvatar} />}
+        {user && (
+          <ProfileHeader user={user} avatars={avatars} onAvatarChange={updateAvatar} />
+        )}
 
         {/* Stats */}
         <StatsSection stats={stats} />

@@ -1,50 +1,36 @@
 import { useState } from 'react';
+import { AvatarItem } from '../../types';
 import { Button } from '../ui';
 import './AvatarCatalog.css';
 
-export interface AvatarOption {
-  id: string;
-  emoji: string;
-  label: string;
-}
-
-export const AVATAR_OPTIONS: AvatarOption[] = [
-  { id: 'dragon', emoji: '🐉', label: 'Dragon' },
-  { id: 'phoenix', emoji: '🔥', label: 'Phoenix' },
-  { id: 'vortex', emoji: '🌀', label: 'Vortex' },
-  { id: 'lightning', emoji: '⚡', label: 'Lightning' },
-  { id: 'wolf', emoji: '🐺', label: 'Wolf' },
-  { id: 'lion', emoji: '🦁', label: 'Lion' },
-  { id: 'falcon', emoji: '🦅', label: 'Falcon' },
-  { id: 'crown', emoji: '👑', label: 'Crown' },
-  { id: 'skull', emoji: '💀', label: 'Skull' },
-  { id: 'star', emoji: '⭐', label: 'Star' },
-  { id: 'shield', emoji: '🛡️', label: 'Shield' },
-  { id: 'robot', emoji: '🤖', label: 'Robot' },
-  { id: 'knight', emoji: '⚔️', label: 'Knight' },
-  { id: 'gem', emoji: '💎', label: 'Gem' },
-  { id: 'comet', emoji: '☄️', label: 'Comet' },
-  { id: 'tiger', emoji: '🐯', label: 'Tiger' },
-];
-
 interface AvatarCatalogProps {
-  currentAvatar: string | undefined;
-  onConfirm: (avatarUrl: string) => Promise<void>;
+  /** Avatar sbloccati dell'utente (da useProfile) */
+  avatars: AvatarItem[];
+  /** Nome file dell'avatar correntemente selezionato */
+  currentAvatarName: string | undefined;
+  onConfirm: (avatarName: string) => Promise<void>;
   onClose: () => void;
 }
 
-export function AvatarCatalog({ currentAvatar, onConfirm, onClose }: AvatarCatalogProps) {
-  const [selected, setSelected] = useState<string>(currentAvatar ?? '');
+export function AvatarCatalog({
+  avatars,
+  currentAvatarName,
+  onConfirm,
+  onClose,
+}: AvatarCatalogProps) {
+  const [selected, setSelected] = useState<AvatarItem | null>(
+    avatars.find((a) => a.avatarName === currentAvatarName) ?? avatars[0] ?? null,
+  );
   const [saving, setSaving] = useState(false);
 
   const handleConfirm = async () => {
-    if (!selected || selected === currentAvatar) {
+    if (!selected || selected.avatarName === currentAvatarName) {
       onClose();
       return;
     }
     setSaving(true);
     try {
-      await onConfirm(selected);
+      await onConfirm(selected.avatarName);
       onClose();
     } finally {
       setSaving(false);
@@ -54,6 +40,7 @@ export function AvatarCatalog({ currentAvatar, onConfirm, onClose }: AvatarCatal
   return (
     <div className="avatar-catalog-overlay" onClick={onClose}>
       <div className="avatar-catalog" onClick={(e) => e.stopPropagation()}>
+        {/* Header */}
         <div className="avatar-catalog__header">
           <h3 className="avatar-catalog__title">Scegli avatar</h3>
           <button className="avatar-catalog__close" onClick={onClose} aria-label="Chiudi">
@@ -61,35 +48,68 @@ export function AvatarCatalog({ currentAvatar, onConfirm, onClose }: AvatarCatal
           </button>
         </div>
 
-        {/* Preview */}
-        <div className="avatar-catalog__preview">
-          <span className="avatar-catalog__preview-emoji">{selected || '?'}</span>
-        </div>
+        {avatars.length === 0 ? (
+          /* Empty state */
+          <div className="avatar-catalog__empty">
+            <span className="avatar-catalog__empty-icon">🔒</span>
+            <p className="avatar-catalog__empty-text">Nessun avatar sbloccato</p>
+            <p className="avatar-catalog__empty-sub">
+              Completa missioni ed eventi per sbloccare nuovi avatar.
+            </p>
+          </div>
+        ) : (
+          <>
+            {/* Preview */}
+            <div className="avatar-catalog__preview">
+              {selected ? (
+                <img
+                  src={selected.url}
+                  alt={selected.avatarName}
+                  className="avatar-catalog__preview-img"
+                />
+              ) : (
+                <div className="avatar-catalog__preview-placeholder">?</div>
+              )}
+            </div>
 
-        {/* Grid */}
-        <div className="avatar-catalog__grid">
-          {AVATAR_OPTIONS.map((opt) => (
-            <button
-              key={opt.id}
-              className={`avatar-catalog__item ${selected === opt.emoji ? 'avatar-catalog__item--active' : ''}`}
-              onClick={() => setSelected(opt.emoji)}
-              aria-label={opt.label}
-              title={opt.label}
-            >
-              <span className="avatar-catalog__item-emoji">{opt.emoji}</span>
-            </button>
-          ))}
-        </div>
+            {/* Grid */}
+            <div className="avatar-catalog__grid">
+              {avatars.map((avatar) => (
+                <button
+                  key={avatar.id}
+                  className={`avatar-catalog__item ${
+                    selected?.avatarName === avatar.avatarName
+                      ? 'avatar-catalog__item--active'
+                      : ''
+                  }`}
+                  onClick={() => setSelected(avatar)}
+                  aria-label={avatar.avatarName}
+                  title={avatar.avatarName}
+                >
+                  <img
+                    src={avatar.url}
+                    alt={avatar.avatarName}
+                    className="avatar-catalog__item-img"
+                  />
+                </button>
+              ))}
+            </div>
 
-        {/* Actions */}
-        <div className="avatar-catalog__actions">
-          <Button variant="ghost" onClick={onClose} disabled={saving}>
-            Annulla
-          </Button>
-          <Button variant="primary" onClick={handleConfirm} disabled={saving || !selected}>
-            {saving ? 'Salvo…' : 'Conferma'}
-          </Button>
-        </div>
+            {/* Actions */}
+            <div className="avatar-catalog__actions">
+              <Button variant="ghost" onClick={onClose} disabled={saving}>
+                Annulla
+              </Button>
+              <Button
+                variant="primary"
+                onClick={handleConfirm}
+                disabled={saving || !selected}
+              >
+                {saving ? 'Salvo…' : 'Conferma'}
+              </Button>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

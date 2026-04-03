@@ -299,6 +299,18 @@ export interface Mission {
   expiresAt?: string;
 }
 
+// --- Avatars ---
+
+export interface AvatarItem {
+  id: string;
+  /** Nome file nel bucket MinIO "avatars" (es. "dragoon.jpg") */
+  avatarName: string;
+  /** URL pubblico MinIO completo */
+  url: string;
+  unlocked: boolean;
+  unlockedAt?: string | null;
+}
+
 // --- Notifications ---
 export type NotificationType = 'challenge' | 'result' | 'badge' | 'mission' | 'info' | 'success' | 'error';
 

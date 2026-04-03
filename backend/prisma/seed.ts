@@ -7,6 +7,10 @@
  */
 
 import { PrismaClient, BladeType } from '@prisma/client';
+import {
+  AVATAR_FILENAMES,
+  STARTER_AVATARS,
+} from '../src/avatars/avatars.service';
 import * as dotenv from 'dotenv';
 import { resolve } from 'path';
 
@@ -98,20 +102,50 @@ const BLADE_NAMES: string[] = [
 ];
 
 async function main() {
+  // ── Blade catalog ────────────────────────────────────────────────────────
   console.log(`Seeding ${BLADE_NAMES.length} blade nel catalogo...`);
 
-  const data = BLADE_NAMES.map((name) => ({
+  const bladeData = BLADE_NAMES.map((name) => ({
     name,
     slug: toSlug(name),
     type: BladeType.BALANCE,
   }));
 
-  const result = await prisma.bladeCatalog.createMany({
-    data,
+  const bladeResult = await prisma.bladeCatalog.createMany({
+    data: bladeData,
     skipDuplicates: true,
   });
 
-  console.log(`✓ ${result.count} blade inserite (duplicate ignorate).`);
+  console.log(`✓ ${bladeResult.count} blade inserite (duplicate ignorate).`);
+
+  // ── Avatar catalog ────────────────────────────────────────────────────────
+  const users = await prisma.user.findMany({ select: { id: true } });
+  console.log(
+    `Seeding avatar catalog per ${users.length} utenti (${AVATAR_FILENAMES.length} avatar ciascuno)...`,
+  );
+
+  const now = new Date();
+  let avatarCount = 0;
+
+  for (const user of users) {
+    const records = AVATAR_FILENAMES.map((avatarName) => {
+      const isStarter = STARTER_AVATARS.includes(avatarName);
+      return {
+        userId: user.id,
+        avatarName,
+        unlocked: isStarter,
+        unlockedAt: isStarter ? now : null,
+      };
+    });
+
+    const result = await prisma.avatarCatalog.createMany({
+      data: records,
+      skipDuplicates: true,
+    });
+    avatarCount += result.count;
+  }
+
+  console.log(`✓ ${avatarCount} record avatar inseriti (duplicate ignorati).`);
 }
 
 main()

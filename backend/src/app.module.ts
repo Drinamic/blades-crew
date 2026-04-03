@@ -18,6 +18,7 @@ import { MatchesModule } from './matches/matches.module';
 import { TournamentsModule } from './tournaments/tournaments.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { CatalogModule } from './catalog/catalog.module';
+import { AvatarsModule } from './avatars/avatars.module';
 
 @Module({
   imports: [
@@ -42,9 +43,10 @@ import { CatalogModule } from './catalog/catalog.module';
     TipsModule,
     CombosModule,
 
-    // Gamification (Badge e Missioni prima di Rounds per evitare dipendenze circolari)
+    // Gamification (Badge, Missioni e Avatar prima di Rounds per evitare dipendenze circolari)
     BadgesModule,
     MissionsModule,
+    AvatarsModule,
 
     // Statistiche avanzate
     StatsModule,
