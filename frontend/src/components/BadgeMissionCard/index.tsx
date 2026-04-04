@@ -1,4 +1,4 @@
-import { AppBadge, Mission } from '../../types';
+import { AppBadge, Mission, MissionType } from '../../types';
 import './BadgeMissionCard.css';
 
 // ─── BadgeCard ─────────────────────────────────────────────────
@@ -35,9 +35,17 @@ interface MissionCardProps {
   mission: Mission;
 }
 
+const TYPE_LABEL: Record<MissionType, string> = {
+  DAILY:      'Giornaliera',
+  WEEKLY:     'Settimanale',
+  TOURNAMENT: 'Permanente',
+};
+
 export function MissionCard({ mission }: MissionCardProps) {
   const isCompleted = mission.status === 'completed';
-  const isExpired = mission.status === 'expired';
+  const isExpired   = mission.status === 'expired';
+  const isActive    = !isCompleted && !isExpired;
+  const hasStarted  = (mission.currentValue ?? 0) > 0;
 
   const progress =
     mission.currentValue != null && mission.targetValue > 0
@@ -46,15 +54,28 @@ export function MissionCard({ mission }: MissionCardProps) {
 
   const progressPct = progress != null ? Math.round(progress * 100) : null;
 
+  let stateClass = '';
+  if (isCompleted) stateClass = 'mission-card--completed';
+  else if (isExpired) stateClass = 'mission-card--expired';
+  else if (!hasStarted) stateClass = 'mission-card--locked';
+
   return (
-    <div className={`mission-card ${isCompleted ? 'mission-card--completed' : ''} ${isExpired ? 'mission-card--expired' : ''}`}>
+    <div className={`mission-card ${stateClass}`}>
       <div className="mission-card__icon-wrap">
         <span className="mission-card__icon">{mission.icon ?? '🎯'}</span>
+        {!hasStarted && isActive && <span className="mission-card__lock-dot" aria-hidden="true" />}
       </div>
       <div className="mission-card__body">
         <div className="mission-card__header">
           <p className="mission-card__title">{mission.title}</p>
-          <MissionStatusBadge status={mission.status} />
+          <div className="mission-card__badges">
+            {mission.type && (
+              <span className={`mission-type mission-type--${mission.type.toLowerCase()}`}>
+                {TYPE_LABEL[mission.type]}
+              </span>
+            )}
+            <MissionStatusBadge status={mission.status} hasStarted={hasStarted} />
+          </div>
         </div>
         <p className="mission-card__desc">{mission.description}</p>
 
@@ -68,7 +89,7 @@ export function MissionCard({ mission }: MissionCardProps) {
               />
             </div>
             <span className="mission-card__progress-label">
-              {mission.currentValue} / {mission.targetValue}
+              {mission.currentValue ?? 0} / {mission.targetValue}
             </span>
           </div>
         )}
@@ -82,11 +103,17 @@ export function MissionCard({ mission }: MissionCardProps) {
   );
 }
 
-function MissionStatusBadge({ status }: { status?: string }) {
+function MissionStatusBadge({ status, hasStarted }: { status?: string; hasStarted?: boolean }) {
   if (!status) return null;
+  if (status === 'active') {
+    return (
+      <span className="mission-status mission-status--active">
+        {hasStarted ? 'In corso' : 'Non iniziata'}
+      </span>
+    );
+  }
   return (
     <span className={`mission-status mission-status--${status}`}>
-      {status === 'active' && 'Attiva'}
       {status === 'completed' && 'Completata'}
       {status === 'expired' && 'Scaduta'}
     </span>

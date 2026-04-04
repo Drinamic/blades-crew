@@ -27,9 +27,10 @@ export class MissionsController {
     return this.missionsService.findAll();
   }
 
-  /** Missioni dell'utente autenticato con progresso */
+  /** Missioni dell'utente autenticato con progresso (assegna se mancanti) */
   @Get('my')
-  findMine(@CurrentUser() user: JwtPayload) {
+  async findMine(@CurrentUser() user: JwtPayload) {
+    await this.missionsService.assignMissionsToUser(user.sub);
     return this.missionsService.findUserMissions(user.sub);
   }
 

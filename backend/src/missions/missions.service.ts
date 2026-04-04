@@ -1,11 +1,30 @@
 import {
   Injectable,
   NotFoundException,
-  BadRequestException,
 } from '@nestjs/common';
 import { MissionType } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateMissionDto } from './dto/create-mission.dto';
+
+const MISSION_ICONS: Record<string, string> = {
+  matchesWon: '🏆',
+  matchesPlayed: '⚔️',
+  roundsPlayed: '🎮',
+  roundsWon: '✅',
+  anyFinish: '💥',
+  allFinishTypes: '🌟',
+  extremeFinish: '⚡',
+  burstFinish: '💥',
+  spinFinish: '🌀',
+  overFinish: '🔓',
+  perfectMatch: '💎',
+  multiBurst: '🔥',
+  tournamentParticipation: '🏟️',
+  tournamentWin: '🥇',
+  firstLogin: '👋',
+  firstMatch: '🆕',
+  dailyStreak: '📅',
+};
 
 @Injectable()
 export class MissionsService {
@@ -50,11 +69,12 @@ export class MissionsService {
 
   /**
    * Missioni attive dell'utente con relativo progresso.
-   * Include sia quelle assegnate che quelle non ancora iniziate.
+   * Ritorna un formato compatibile con il frontend (Mission interface).
    */
   async findUserMissions(userId: string) {
     const allMissions = await this.prisma.mission.findMany({
       where: { isActive: true },
+      include: { rewardBadge: true },
       orderBy: [{ type: 'asc' }, { name: 'asc' }],
     });
 
@@ -70,15 +90,35 @@ export class MissionsService {
     });
 
     const progressMap = new Map(userMissions.map((um) => [um.missionId, um]));
+    const now = new Date();
 
     return allMissions.map((mission) => {
       const um = progressMap.get(mission.id);
+      const condition = mission.condition as { type?: string; target?: number };
+      const target = condition?.target ?? 1;
+      const progress = um?.progress ?? 0;
+      const completed = um?.completed ?? false;
+      const expiresAt = um?.expiresAt ?? null;
+      const expired = !completed && expiresAt !== null && expiresAt < now;
+
+      let status: 'active' | 'completed' | 'expired' = 'active';
+      if (completed) status = 'completed';
+      else if (expired) status = 'expired';
+
+      const rewardBadge = mission.rewardBadge;
+
       return {
-        ...mission,
-        progress: um?.progress ?? 0,
-        completed: um?.completed ?? false,
-        completedAt: um?.completedAt ?? null,
-        expiresAt: um?.expiresAt ?? null,
+        id: mission.id,
+        title: mission.name,
+        description: mission.description,
+        type: mission.type,
+        icon: MISSION_ICONS[condition?.type ?? ''] ?? '🎯',
+        targetValue: target,
+        currentValue: progress,
+        status,
+        reward: rewardBadge?.name ?? null,
+        expiresAt: expiresAt?.toISOString() ?? null,
+        completedAt: um?.completedAt?.toISOString() ?? null,
       };
     });
   }

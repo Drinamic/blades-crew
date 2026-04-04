@@ -169,6 +169,11 @@ model User {
   /// Token per notifiche push Firebase Cloud Messaging (implementazione futura)
   fcmToken String?
 
+  /// Ultima data di login — usata per calcolare il daily streak
+  lastLoginAt DateTime?
+  /// Streak di accesso giornaliero corrente
+  loginStreak Int @default(0)
+
   // ── Statistiche globali (aggiornate a fine match, non per round) ──────────
   totalWins      Int @default(0)
   totalLosses    Int @default(0)
@@ -458,8 +463,9 @@ model Badge {
   /// Condizione JSON (es. { "type": "totalWins", "threshold": 10 })
   condition Json @default("{}")
 
-  users     UserBadge[]
-  createdAt DateTime    @default(now())
+  users    UserBadge[]
+  missions Mission[]
+  createdAt DateTime   @default(now())
 
   @@map("badges")
 }
@@ -498,6 +504,7 @@ model Mission {
 
   /// Badge opzionale come ricompensa al completamento
   rewardBadgeId String?
+  rewardBadge   Badge? @relation(fields: [rewardBadgeId], references: [id])
 
   /// true se la missione è attiva e visibile agli utenti
   isActive Boolean @default(true)

@@ -253,3 +253,42 @@
   color: var(--clr-warning);
   font-weight: var(--fw-medium);
 }
+
+/* Locked state */
+.mission-card--locked {
+  opacity: 0.7;
+}
+
+.mission-card__lock-dot {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  width: 8px;
+  height: 8px;
+  background: var(--clr-text-subtle);
+  border-radius: var(--radius-full);
+}
+
+/* Badges row (type + status) */
+.mission-card__badges {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  flex-shrink: 0;
+}
+
+/* Mission type tag */
+.mission-type {
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-semi);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px var(--sp-2);
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+}
+
+.mission-type--daily      { background: rgba(255,200,80,0.14); color: #ffc850; }
+.mission-type--weekly     { background: rgba(100,180,255,0.14); color: #64b4ff; }
+.mission-type--tournament { background: rgba(180,100,255,0.14); color: #b464ff; }
