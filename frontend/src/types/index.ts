@@ -287,16 +287,20 @@ export interface UserBadge {
 // --- Missions ---
 export type MissionStatus = 'active' | 'completed' | 'expired';
 
+export type MissionType = 'DAILY' | 'WEEKLY' | 'TOURNAMENT';
+
 export interface Mission {
   id: string;
   title: string;
   description: string;
+  type?: MissionType;
   icon?: string;
   targetValue: number;
   currentValue?: number; // user progress
   status?: MissionStatus;
-  reward?: string;
-  expiresAt?: string;
+  reward?: string | null;
+  expiresAt?: string | null;
+  completedAt?: string | null;
 }
 
 // --- Avatars ---
