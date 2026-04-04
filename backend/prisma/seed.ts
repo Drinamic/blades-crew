@@ -156,7 +156,7 @@ async function seedMissions(missions: MissionEntry[]) {
         name:          m.name,
         description:   m.description,
         type:          toMissionType(m.type),
-        condition:     m.condition,
+        condition:     m.condition as object,
         rewardBadgeId: rewardBadgeId ?? null,
         isActive:      true,
       },
