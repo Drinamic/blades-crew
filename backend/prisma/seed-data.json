@@ -1,40 +1,116 @@
 {
-  "bits": [
-    { "name": "accel",         "slug": "accel",         "type": "BALANCE" },
-    { "name": "ball",          "slug": "ball",          "type": "BALANCE" },
-    { "name": "bound-spike",   "slug": "bound-spike",   "type": "BALANCE" },
-    { "name": "cyclone",       "slug": "cyclone",       "type": "BALANCE" },
-    { "name": "disk-ball",     "slug": "disk-ball",     "type": "BALANCE" },
-    { "name": "dot",           "slug": "dot",           "type": "BALANCE" },
-    { "name": "elevate",       "slug": "elevate",       "type": "BALANCE" },
-    { "name": "flat",          "slug": "flat",          "type": "BALANCE" },
-    { "name": "free-ball",     "slug": "free-ball",     "type": "BALANCE" },
-    { "name": "free-flat",     "slug": "free-flat",     "type": "BALANCE" },
-    { "name": "gear-ball",     "slug": "gear-ball",     "type": "BALANCE" },
-    { "name": "gear-flat",     "slug": "gear-flat",     "type": "BALANCE" },
-    { "name": "gear-needle",   "slug": "gear-needle",   "type": "BALANCE" },
-    { "name": "glide",         "slug": "glide",         "type": "BALANCE" },
-    { "name": "hexa",          "slug": "hexa",          "type": "BALANCE" },
-    { "name": "jolt",          "slug": "jolt",          "type": "BALANCE" },
-    { "name": "level",         "slug": "level",         "type": "BALANCE" },
-    { "name": "low-flat",      "slug": "low-flat",      "type": "BALANCE" },
-    { "name": "low-rush",      "slug": "low-rush",      "type": "BALANCE" },
-    { "name": "merge",         "slug": "merge",         "type": "BALANCE" },
-    { "name": "metal-needle",  "slug": "metal-needle",  "type": "BALANCE" },
-    { "name": "needle",        "slug": "needle",        "type": "BALANCE" },
-    { "name": "orb",           "slug": "orb",           "type": "BALANCE" },
-    { "name": "point",         "slug": "point",         "type": "BALANCE" },
-    { "name": "quake",         "slug": "quake",         "type": "BALANCE" },
-    { "name": "rubber-accel",  "slug": "rubber-accel",  "type": "BALANCE" },
-    { "name": "rush",          "slug": "rush",          "type": "BALANCE" },
-    { "name": "spike",         "slug": "spike",         "type": "BALANCE" },
-    { "name": "taper",         "slug": "taper",         "type": "BALANCE" },
-    { "name": "trans-point",   "slug": "trans-point",   "type": "BALANCE" },
-    { "name": "under-flat",    "slug": "under-flat",    "type": "BALANCE" },
-    { "name": "under-needle",  "slug": "under-needle",  "type": "BALANCE" },
-    { "name": "unite",         "slug": "unite",         "type": "BALANCE" },
-    { "name": "zap",           "slug": "zap",           "type": "BALANCE" }
-  ],
+	"blades": [
+		{ "name": "Aero Pegasus",                  "slug": "aero-pegasus",                  "type": "ATTACK" },
+		{ "name": "Bear Scratch",                  "slug": "bear-scratch",                  "type": "DEFENSE" },
+		{ "name": "Bite Croc",                     "slug": "bite-croc",                     "type": "ATTACK" },
+		{ "name": "Black Shell",                   "slug": "black-shell",                   "type": "DEFENSE" },
+		{ "name": "Brace Triceratops",             "slug": "brace-triceratops",             "type": "DEFENSE" },
+		{ "name": "Clock Mirage",                  "slug": "clock-mirage",                  "type": "STAMINA" },
+		{ "name": "Cobalt Drake",                  "slug": "cobalt-drake",                  "type": "ATTACK" },
+		{ "name": "Cobalt Dragoon",                "slug": "cobalt-dragoon",                "type": "ATTACK" },
+		{ "name": "Crimson Garuda",                "slug": "crimson-garuda",                "type": "BALANCE" },
+		{ "name": "Draciel S",                     "slug": "draciel-s",                     "type": "DEFENSE" },
+		{ "name": "Dragoon Storm",                 "slug": "dragoon-storm",                 "type": "ATTACK" },
+		{ "name": "Dran Buster",                   "slug": "dran-buster",                   "type": "ATTACK" },
+		{ "name": "Dran Dagger",                   "slug": "dran-dagger",                   "type": "ATTACK" },
+		{ "name": "Sword Dran",                    "slug": "sword-dran",                    "type": "ATTACK" },
+		{ "name": "Dranzer S",                     "slug": "dranzer-s",                     "type": "STAMINA" },
+		{ "name": "Driger S",                      "slug": "driger-s",                      "type": "BALANCE" },
+		{ "name": "Ghost Circle",                  "slug": "ghost-circle",                  "type": "STAMINA" },
+		{ "name": "Gill Shark",                    "slug": "gill-shark",                    "type": "STAMINA" },
+		{ "name": "Hells Chain",                   "slug": "hells-chain",                   "type": "BALANCE" },
+		{ "name": "Hells Hammer",                  "slug": "hells-hammer",                  "type": "BALANCE" },
+		{ "name": "Hells Reaper",                  "slug": "hells-reaper",                  "type": "BALANCE" },
+		{ "name": "Hells Scythe",                  "slug": "hells-scythe",                  "type": "BALANCE" },
+		{ "name": "Hover Wyvern",                  "slug": "hover-wyvern",                  "type": "DEFENSE" },
+		{ "name": "Impact Drake",                  "slug": "impact-drake",                  "type": "ATTACK" },
+		{ "name": "Knife Shinobi",                 "slug": "knife-shinobi",                 "type": "DEFENSE" },
+		{ "name": "Knight Lance",                  "slug": "knight-lance",                  "type": "DEFENSE" },
+		{ "name": "Knight Mail",                   "slug": "knight-mail",                   "type": "DEFENSE" },
+		{ "name": "Knight Shield",                 "slug": "knight-shield",                 "type": "DEFENSE" },
+		{ "name": "Leon Claw",                     "slug": "leon-claw",                     "type": "BALANCE" },
+		{ "name": "Leon Crest",                    "slug": "leon-crest",                    "type": "BALANCE" },
+		{ "name": "Lightning L-Drago (Rapid-Hit)", "slug": "lightning-l-drago-rapid-hit",   "type": "ATTACK" },
+		{ "name": "Lightning L-Drago (Upper)",     "slug": "lightning-l-drago-upper",       "type": "ATTACK" },
+		{ "name": "Mammoth Tusk",                  "slug": "mammoth-tusk",                  "type": "BALANCE" },
+		{ "name": "Meteor Dragoon",                "slug": "meteor-dragoon",                "type": "ATTACK" },
+		{ "name": "Mummy Curse",                   "slug": "mummy-curse",                   "type": "BALANCE" },
+		{ "name": "Orochi Cluster",               "slug": "orochi-cluster",                "type": "STAMINA" },
+		{ "name": "Pegasus Blast",                 "slug": "pegasus-blast",                 "type": "ATTACK" },
+		{ "name": "Phoenix Feather",               "slug": "phoenix-feather",               "type": "STAMINA" },
+		{ "name": "Phoenix Rudder",                "slug": "phoenix-rudder",                "type": "BALANCE" },
+		{ "name": "Phoenix Wing",                  "slug": "phoenix-wing",                  "type": "ATTACK" },
+		{ "name": "Ptera Swing",                   "slug": "ptera-swing",                   "type": "STAMINA" },
+		{ "name": "Rhino Horn",                    "slug": "rhino-horn",                    "type": "DEFENSE" },
+		{ "name": "Ridge Triceratops",             "slug": "ridge-triceratops",             "type": "DEFENSE" },
+		{ "name": "Rock Golem",                    "slug": "rock-golem",                    "type": "DEFENSE" },
+		{ "name": "Rock Leone",                    "slug": "rock-leone",                    "type": "DEFENSE" },
+		{ "name": "Samurai Calibur",               "slug": "samurai-calibur",               "type": "BALANCE" },
+		{ "name": "Samurai Saber",                 "slug": "samurai-saber",                 "type": "ATTACK" },
+		{ "name": "Savage Bear",                   "slug": "savage-bear",                   "type": "DEFENSE" },
+		{ "name": "Scorpio Spear",                 "slug": "scorpio-spear",                 "type": "ATTACK" },
+		{ "name": "Shark Edge",                    "slug": "shark-edge",                    "type": "ATTACK" },
+		{ "name": "Shark Scale",                   "slug": "shark-scale",                   "type": "ATTACK" },
+		{ "name": "Shelter Drake",                 "slug": "shelter-drake",                 "type": "DEFENSE" },
+		{ "name": "Shinobi Shadow",                "slug": "shinobi-shadow",                "type": "DEFENSE" },
+		{ "name": "Silver Cobalt Drake",           "slug": "silver-cobalt-drake",           "type": "ATTACK" },
+		{ "name": "Sterling Wolf",                 "slug": "sterling-wolf",                 "type": "STAMINA" },
+		{ "name": "Sphinx Cowl",                   "slug": "sphinx-cowl",                   "type": "DEFENSE" },
+		{ "name": "Steel Samurai",                 "slug": "steel-samurai",                 "type": "BALANCE" },
+		{ "name": "Storm Pegasus",                 "slug": "storm-pegasus",                 "type": "ATTACK" },
+		{ "name": "Tackle Goat",                   "slug": "tackle-goat",                   "type": "DEFENSE" },
+		{ "name": "Talon Ptera",                   "slug": "talon-ptera",                   "type": "STAMINA" },
+		{ "name": "Tyranno Roar",                  "slug": "tyranno-roar",                  "type": "ATTACK" },
+		{ "name": "Tyranno Beat",                  "slug": "tyranno-beat",                  "type": "ATTACK" },
+		{ "name": "Unicorn Sting",                 "slug": "unicorn-sting",                 "type": "STAMINA" },
+		{ "name": "Victory Valkyrie",              "slug": "victory-valkyrie",              "type": "ATTACK" },
+		{ "name": "Viper Tail",                    "slug": "viper-tail",                    "type": "STAMINA" },
+		{ "name": "Weiss Tiger",                   "slug": "weiss-tiger",                   "type": "BALANCE" },
+		{ "name": "Whale Wave",                    "slug": "whale-wave",                    "type": "ATTACK" },
+		{ "name": "Wizard Arrow",                  "slug": "wizard-arrow",                  "type": "STAMINA" },
+		{ "name": "Wizard Rod",                    "slug": "wizard-rod",                    "type": "STAMINA" },
+		{ "name": "Wizard Wand",                   "slug": "wizard-wand",                   "type": "STAMINA" },
+		{ "name": "Wyvern Gale",                   "slug": "wyvern-gale",                   "type": "STAMINA" },
+		{ "name": "Xeno Xcalibur",                 "slug": "xeno-xcalibur",                 "type": "ATTACK" },
+		{ "name": "Yell Kong",                     "slug": "yell-kong",                     "type": "STAMINA" }
+	],
+
+	"bits": [
+		{ "name": "accel",        "slug": "accel",        "type": "ATTACK" },
+		{ "name": "ball",         "slug": "ball",         "type": "STAMINA" },
+		{ "name": "bound-spike",  "slug": "bound-spike",  "type": "DEFENSE" },
+		{ "name": "cyclone",      "slug": "cyclone",      "type": "ATTACK" },
+		{ "name": "disk-ball",    "slug": "disk-ball",    "type": "STAMINA" },
+		{ "name": "dot",          "slug": "dot",          "type": "DEFENSE" },
+		{ "name": "elevate",      "slug": "elevate",      "type": "BALANCE" },
+		{ "name": "flat",         "slug": "flat",         "type": "ATTACK" },
+		{ "name": "free-ball",    "slug": "free-ball",    "type": "STAMINA" },
+		{ "name": "free-flat",    "slug": "free-flat",    "type": "ATTACK" },
+		{ "name": "gear-ball",    "slug": "gear-ball",    "type": "STAMINA" },
+		{ "name": "gear-flat",    "slug": "gear-flat",    "type": "ATTACK" },
+		{ "name": "gear-needle",  "slug": "gear-needle",  "type": "DEFENSE" },
+		{ "name": "glide",        "slug": "glide",        "type": "BALANCE" },
+		{ "name": "hexa",         "slug": "hexa",         "type": "BALANCE" },
+		{ "name": "jolt",         "slug": "jolt",         "type": "ATTACK" },
+		{ "name": "level",        "slug": "level",        "type": "BALANCE" },
+		{ "name": "low-flat",     "slug": "low-flat",     "type": "ATTACK" },
+		{ "name": "low-rush",     "slug": "low-rush",     "type": "ATTACK" },
+		{ "name": "merge",        "slug": "merge",        "type": "BALANCE" },
+		{ "name": "metal-needle", "slug": "metal-needle", "type": "DEFENSE" },
+		{ "name": "needle",       "slug": "needle",       "type": "DEFENSE" },
+		{ "name": "orb",          "slug": "orb",          "type": "STAMINA" },
+		{ "name": "point",        "slug": "point",        "type": "BALANCE" },
+		{ "name": "quake",        "slug": "quake",        "type": "BALANCE" },
+		{ "name": "rubber-accel", "slug": "rubber-accel", "type": "ATTACK" },
+		{ "name": "rush",         "slug": "rush",         "type": "ATTACK" },
+		{ "name": "spike",        "slug": "spike",        "type": "DEFENSE" },
+		{ "name": "taper",        "slug": "taper",        "type": "BALANCE" },
+		{ "name": "trans-point",  "slug": "trans-point",  "type": "BALANCE" },
+		{ "name": "under-flat",   "slug": "under-flat",   "type": "ATTACK" },
+		{ "name": "under-needle", "slug": "under-needle", "type": "DEFENSE" },
+		{ "name": "unite",        "slug": "unite",        "type": "BALANCE" },
+		{ "name": "zap",          "slug": "zap",          "type": "BALANCE" }
+	],
 
   "ratchets": [
     { "name": "m-85", "slug": "m-85", "type": "BALANCE" },
@@ -66,128 +142,6 @@
     { "name": "1-60", "slug": "1-60", "type": "BALANCE" },
     { "name": "0-80", "slug": "0-80", "type": "BALANCE" },
     { "name": "0-70", "slug": "0-70", "type": "BALANCE" }
-  ],
-
-  "missions": [
-    {
-      "name": "Primo Accesso",
-      "description": "Accedi all'app per la prima volta.",
-      "type": "TOURNAMENT",
-      "condition": { "type": "firstLogin", "target": 1 },
-      "reward": null
-    },
-    {
-      "name": "Prima Sfida",
-      "description": "Gioca il tuo primo match.",
-      "type": "TOURNAMENT",
-      "condition": { "type": "firstMatch", "target": 1 },
-      "reward": null
-    },
-    {
-      "name": "Guerriero",
-      "description": "Gioca 5 match (vinti o persi).",
-      "type": "WEEKLY",
-      "condition": { "type": "matchesPlayed", "target": 5 },
-      "reward": null
-    },
-    {
-      "name": "Campione",
-      "description": "Vinci 3 match.",
-      "type": "WEEKLY",
-      "condition": { "type": "matchesWon", "target": 3 },
-      "reward": null
-    },
-    {
-      "name": "Maestro del Ring",
-      "description": "Vinci 10 match in totale.",
-      "type": "TOURNAMENT",
-      "condition": { "type": "matchesWon", "target": 10 },
-      "reward": null
-    },
-    {
-      "name": "Resistente",
-      "description": "Gioca 20 round.",
-      "type": "WEEKLY",
-      "condition": { "type": "roundsPlayed", "target": 20 },
-      "reward": null
-    },
-    {
-      "name": "Preciso",
-      "description": "Vinci 10 round.",
-      "type": "WEEKLY",
-      "condition": { "type": "roundsWon", "target": 10 },
-      "reward": null
-    },
-    {
-      "name": "Dominio Totale",
-      "description": "Ottieni 3 finish di qualsiasi tipo come vincitore.",
-      "type": "DAILY",
-      "condition": { "type": "anyFinish", "target": 3 },
-      "reward": null
-    },
-    {
-      "name": "Collezionista",
-      "description": "Ottieni almeno un finish di tutti e 4 i tipi (Spin, Over, Burst, Extreme).",
-      "type": "TOURNAMENT",
-      "condition": { "type": "allFinishTypes", "target": 4 },
-      "reward": null
-    },
-    {
-      "name": "Schiacciante",
-      "description": "Ottieni 2 Burst Finish in un singolo match.",
-      "type": "WEEKLY",
-      "condition": { "type": "multiBurst", "target": 2 },
-      "reward": null
-    },
-    {
-      "name": "Limite Estremo",
-      "description": "Ottieni 3 Extreme Finish.",
-      "type": "WEEKLY",
-      "condition": { "type": "extremeFinish", "target": 3 },
-      "reward": null
-    },
-    {
-      "name": "Esplosivo",
-      "description": "Ottieni 5 Burst Finish.",
-      "type": "TOURNAMENT",
-      "condition": { "type": "burstFinish", "target": 5 },
-      "reward": null
-    },
-    {
-      "name": "Match Perfetto",
-      "description": "Vinci un match senza che l'avversario conquisti nessun round.",
-      "type": "TOURNAMENT",
-      "condition": { "type": "perfectMatch", "target": 1 },
-      "reward": null
-    },
-    {
-      "name": "Fedele",
-      "description": "Accedi per 3 giorni consecutivi.",
-      "type": "WEEKLY",
-      "condition": { "type": "dailyStreak", "target": 3 },
-      "reward": null
-    },
-    {
-      "name": "Devoto",
-      "description": "Accedi per 7 giorni consecutivi.",
-      "type": "WEEKLY",
-      "condition": { "type": "dailyStreak", "target": 7 },
-      "reward": null
-    },
-    {
-      "name": "Partecipante",
-      "description": "Partecipa a un torneo.",
-      "type": "TOURNAMENT",
-      "condition": { "type": "tournamentParticipation", "target": 1 },
-      "reward": null
-    },
-    {
-      "name": "Campione del Torneo",
-      "description": "Vinci un torneo.",
-      "type": "TOURNAMENT",
-      "condition": { "type": "tournamentWin", "target": 1 },
-      "reward": null
-    }
   ],
 
 	"avatars": [
@@ -226,5 +180,127 @@
 		{ "name": "Lain Valhalla",        "imageKey": "lain-valhalla-1.jpg",   "isStarter": false, "rarity": "legendary" },
 		{ "name": "Lain Valhalla Alt",    "imageKey": "lain-valhalla-2.jpg",   "isStarter": false, "rarity": "legendary" },
 		{ "name": "Lain Valhalla Alt 2",  "imageKey": "lain-valhalla-3.jpg",   "isStarter": false, "rarity": "legendary" }
+	],
+
+	"missions": [
+		{
+			"name": "Primo Accesso",
+			"description": "Accedi all'app per la prima volta.",
+			"type": "TOURNAMENT",
+			"condition": { "type": "firstLogin", "target": 1 },
+			"reward": null
+		},
+		{
+			"name": "Prima Sfida",
+			"description": "Gioca il tuo primo match.",
+			"type": "TOURNAMENT",
+			"condition": { "type": "firstMatch", "target": 1 },
+			"reward": null
+		},
+		{
+			"name": "Guerriero",
+			"description": "Gioca 5 match (vinti o persi).",
+			"type": "WEEKLY",
+			"condition": { "type": "matchesPlayed", "target": 5 },
+			"reward": null
+		},
+		{
+			"name": "Campione",
+			"description": "Vinci 3 match.",
+			"type": "WEEKLY",
+			"condition": { "type": "matchesWon", "target": 3 },
+			"reward": null
+		},
+		{
+			"name": "Maestro del Ring",
+			"description": "Vinci 10 match in totale.",
+			"type": "TOURNAMENT",
+			"condition": { "type": "matchesWon", "target": 10 },
+			"reward": null
+		},
+		{
+			"name": "Resistente",
+			"description": "Gioca 20 round.",
+			"type": "WEEKLY",
+			"condition": { "type": "roundsPlayed", "target": 20 },
+			"reward": null
+		},
+		{
+			"name": "Preciso",
+			"description": "Vinci 10 round.",
+			"type": "WEEKLY",
+			"condition": { "type": "roundsWon", "target": 10 },
+			"reward": null
+		},
+		{
+			"name": "Dominio Totale",
+			"description": "Ottieni 3 finish di qualsiasi tipo come vincitore.",
+			"type": "DAILY",
+			"condition": { "type": "anyFinish", "target": 3 },
+			"reward": null
+		},
+		{
+			"name": "Collezionista",
+			"description": "Ottieni almeno un finish di tutti e 4 i tipi (Spin, Over, Burst, Extreme).",
+			"type": "TOURNAMENT",
+			"condition": { "type": "allFinishTypes", "target": 4 },
+			"reward": null
+		},
+		{
+			"name": "Schiacciante",
+			"description": "Ottieni 2 Burst Finish in un singolo match.",
+			"type": "WEEKLY",
+			"condition": { "type": "multiBurst", "target": 2 },
+			"reward": null
+		},
+		{
+			"name": "Limite Estremo",
+			"description": "Ottieni 3 Extreme Finish.",
+			"type": "WEEKLY",
+			"condition": { "type": "extremeFinish", "target": 3 },
+			"reward": null
+		},
+		{
+			"name": "Esplosivo",
+			"description": "Ottieni 5 Burst Finish.",
+			"type": "TOURNAMENT",
+			"condition": { "type": "burstFinish", "target": 5 },
+			"reward": null
+		},
+		{
+			"name": "Match Perfetto",
+			"description": "Vinci un match senza che l'avversario conquisti nessun round.",
+			"type": "TOURNAMENT",
+			"condition": { "type": "perfectMatch", "target": 1 },
+			"reward": null
+		},
+		{
+			"name": "Fedele",
+			"description": "Accedi per 3 giorni consecutivi.",
+			"type": "WEEKLY",
+			"condition": { "type": "dailyStreak", "target": 3 },
+			"reward": null
+		},
+		{
+			"name": "Devoto",
+			"description": "Accedi per 7 giorni consecutivi.",
+			"type": "WEEKLY",
+			"condition": { "type": "dailyStreak", "target": 7 },
+			"reward": null
+		},
+		{
+			"name": "Partecipante",
+			"description": "Partecipa a un torneo.",
+			"type": "TOURNAMENT",
+			"condition": { "type": "tournamentParticipation", "target": 1 },
+			"reward": null
+		},
+		{
+			"name": "Campione del Torneo",
+			"description": "Vinci un torneo.",
+			"type": "TOURNAMENT",
+			"condition": { "type": "tournamentWin", "target": 1 },
+			"reward": null
+		}
 	]
 }

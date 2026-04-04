@@ -2,6 +2,7 @@
  * seed.ts — Seed unificato da seed-data.json
  *
  * Popola:
+ *   - BladeCatalog   (blade ufficiali)
  *   - BitCatalog     (tip/bit ufficiali)
  *   - RacketCatalog  (ratchet ufficiali)
  *   - Mission        (missioni di gioco)
@@ -12,7 +13,7 @@
  *   npx tsx prisma/seed.ts
  */
 
-import { PrismaClient, EquipmentType, MissionType } from '@prisma/client';
+import { PrismaClient, BladeType, EquipmentType, MissionType } from '@prisma/client';
 import * as dotenv from 'dotenv';
 import { resolve } from 'path';
 import seedData from './seed-data.json';
@@ -55,6 +56,12 @@ interface MissionEntry {
   reward: MissionReward | null;
 }
 
+interface BladeEntry {
+  name: string;
+  slug: string;
+  type: string;
+}
+
 interface AvatarEntry {
   name: string;
   imageKey: string;
@@ -89,6 +96,21 @@ function toMissionType(value: string): MissionType {
 }
 
 // ── Seeder functions ──────────────────────────────────────────────────────────
+
+async function seedBlades(blades: BladeEntry[]) {
+  console.log(`\n⏳ Seeding ${blades.length} blade nel catalogo...`);
+
+  const result = await prisma.bladeCatalog.createMany({
+    data: blades.map((b) => ({
+      name: b.name,
+      slug: b.slug,
+      type: b.type as BladeType,
+    })),
+    skipDuplicates: true,
+  });
+
+  console.log(`✓ ${result.count} blade inserite (duplicate ignorati).`);
+}
 
 async function seedBits(bits: BitEntry[]) {
   console.log(`\n⏳ Seeding ${bits.length} bit nel catalogo...`);
@@ -221,6 +243,7 @@ async function seedAvatars(avatars: AvatarEntry[]) {
 async function main() {
   console.log('🚀 Avvio seed unificato da seed-data.json...');
 
+  await seedBlades(seedData.blades as BladeEntry[]);
   await seedBits(seedData.bits as BitEntry[]);
   await seedRatchets(seedData.ratchets as RatchetEntry[]);
   await seedMissions(seedData.missions as MissionEntry[]);
