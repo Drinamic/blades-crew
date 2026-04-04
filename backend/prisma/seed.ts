@@ -1,156 +1,237 @@
 /**
- * seed.ts — Popola BladeCatalog con le blade ufficiali.
+ * seed.ts — Seed unificato da seed-data.json
+ *
+ * Popola:
+ *   - BitCatalog     (tip/bit ufficiali)
+ *   - RacketCatalog  (ratchet ufficiali)
+ *   - Mission        (missioni di gioco)
+ *   - Avatar         (catalogo avatar globale)
+ *   - AvatarCatalog  (assegnazione avatar agli utenti esistenti)
  *
  * Utilizzo:
- *   npm run db:seed
- *   oppure: npx tsx prisma/seed.ts
+ *   npx tsx prisma/seed.ts
  */
 
-import { PrismaClient, BladeType } from '@prisma/client';
+import { PrismaClient, EquipmentType, MissionType } from '@prisma/client';
 import * as dotenv from 'dotenv';
 import { resolve } from 'path';
+import seedData from './seed-data.json';
 
 dotenv.config({ path: resolve(__dirname, '../.env') });
 
 const prisma = new PrismaClient();
 
-function toSlug(name: string): string {
-  return name
-    .toLowerCase()
-    .replace(/\s+/g, '-')
-    .replace(/[^a-z0-9-]/g, '');
+// ── Tipi locali derivati dal JSON ─────────────────────────────────────────────
+
+interface BitEntry {
+  name: string;
+  slug: string;
+  type: string;
 }
 
-const BLADE_NAMES: string[] = [
-  'Aero Pegasus',
-  'Bear Scratch',
-  'Bite Croc',
-  'Black Shell',
-  'Brace Triceratops',
-  'Clock Mirage',
-  'Cobalt Drake',
-  'Cobalt Dragoon',
-  'Crimson Garuda',
-  'Draciel S',
-  'Dragoon Storm',
-  'Dran Buster',
-  'Dran Dagger',
-  'Sword Dran',
-  'Dranzer S',
-  'Driger S',
-  'Ghost Circle',
-  'Gill Shark',
-  'Hells Chain',
-  'Hells Hammer',
-  'Hells Reaper',
-  'Hells Scythe',
-  'Hover Wyvern',
-  'Impact Drake',
-  'Knife Shinobi',
-  'Knight Lance',
-  'Knight Mail',
-  'Knight Shield',
-  'Leon Claw',
-  'Leon Crest',
-  'Lightning L-Drago (Rapid-Hit)',
-  'Lightning L-Drago (Upper)',
-  'Mammoth Tusk',
-  'Meteor Dragoon',
-  'Mummy Curse',
-  'Orochi Cluster',
-  'Pegasus Blast',
-  'Phoenix Feather',
-  'Phoenix Rudder',
-  'Phoenix Wing',
-  'Ptera Swing',
-  'Rhino Horn',
-  'Ridge Triceratops',
-  'Rock Golem',
-  'Rock Leone',
-  'Samurai Calibur',
-  'Samurai Saber',
-  'Savage Bear',
-  'Scorpio Spear',
-  'Shark Edge',
-  'Shark Scale',
-  'Shelter Drake',
-  'Shinobi Shadow',
-  'Silver Cobalt Drake',
-  'Sterling Wolf',
-  'Sphinx Cowl',
-  'Steel Samurai',
-  'Storm Pegasus',
-  'Tackle Goat',
-  'Talon Ptera',
-  'Tyranno Roar',
-  'Tyranno Beat',
-  'Unicorn Sting',
-  'Victory Valkyrie',
-  'Viper Tail',
-  'Weiss Tiger',
-  'Whale Wave',
-  'Wizard Arrow',
-  'Wizard Rod',
-  'Wizard Wand',
-  'Wyvern Gale',
-  'Xeno Xcalibur',
-  'Yell Kong',
-];
+interface RatchetEntry {
+  name: string;
+  slug: string;
+  type: string;
+}
 
-async function main() {
-  // ── Blade catalog ────────────────────────────────────────────────────────
-  console.log(`Seeding ${BLADE_NAMES.length} blade nel catalogo...`);
+interface MissionCondition {
+  type: string;
+  target: number;
+}
 
-  const bladeData = BLADE_NAMES.map((name) => ({
-    name,
-    slug: toSlug(name),
-    type: BladeType.BALANCE,
-  }));
+interface MissionReward {
+  type: 'avatar' | 'badge' | 'points';
+  avatarId?: string | null;
+  badgeId?: string | null;
+  points?: number;
+}
 
-  const bladeResult = await prisma.bladeCatalog.createMany({
-    data: bladeData,
+interface MissionEntry {
+  name: string;
+  description: string;
+  type: string;
+  condition: MissionCondition;
+  reward: MissionReward | null;
+}
+
+interface AvatarEntry {
+  name: string;
+  imageKey: string;
+  isStarter: boolean;
+  rarity: string;
+}
+
+// ── Helper: mappa string → enum ───────────────────────────────────────────────
+
+function toEquipmentType(value: string): EquipmentType {
+  const map: Record<string, EquipmentType> = {
+    ATTACK:   EquipmentType.ATTACK,
+    DEFENSE:  EquipmentType.DEFENSE,
+    STAMINA:  EquipmentType.STAMINA,
+    BALANCE:  EquipmentType.BALANCE,
+    EXTREME:  EquipmentType.EXTREME,
+  };
+  const result = map[value.toUpperCase()];
+  if (!result) throw new Error(`EquipmentType non valido: "${value}"`);
+  return result;
+}
+
+function toMissionType(value: string): MissionType {
+  const map: Record<string, MissionType> = {
+    DAILY:      MissionType.DAILY,
+    WEEKLY:     MissionType.WEEKLY,
+    TOURNAMENT: MissionType.TOURNAMENT,
+  };
+  const result = map[value.toUpperCase()];
+  if (!result) throw new Error(`MissionType non valido: "${value}"`);
+  return result;
+}
+
+// ── Seeder functions ──────────────────────────────────────────────────────────
+
+async function seedBits(bits: BitEntry[]) {
+  console.log(`\n⏳ Seeding ${bits.length} bit nel catalogo...`);
+
+  const result = await prisma.bitCatalog.createMany({
+    data: bits.map((b) => ({
+      name: b.name,
+      slug: b.slug,
+      type: toEquipmentType(b.type),
+    })),
     skipDuplicates: true,
   });
 
-  console.log(`✓ ${bladeResult.count} blade inserite (duplicate ignorate).`);
+  console.log(`✓ ${result.count} bit inseriti (duplicate ignorati).`);
+}
 
-  // ── Avatar catalog (per-utente) ───────────────────────────────────────────
+async function seedRatchets(ratchets: RatchetEntry[]) {
+  console.log(`\n⏳ Seeding ${ratchets.length} ratchet nel catalogo...`);
+
+  const result = await prisma.racketCatalog.createMany({
+    data: ratchets.map((r) => ({
+      name: r.name,
+      slug: r.slug,
+      type: toEquipmentType(r.type),
+    })),
+    skipDuplicates: true,
+  });
+
+  console.log(`✓ ${result.count} ratchet inseriti (duplicate ignorati).`);
+}
+
+async function seedMissions(missions: MissionEntry[]) {
+  console.log(`\n⏳ Seeding ${missions.length} missioni...`);
+
+  let created = 0;
+  let skipped = 0;
+
+  for (const m of missions) {
+    const existing = await prisma.mission.findFirst({ where: { name: m.name } });
+
+    if (existing) {
+      skipped++;
+      continue;
+    }
+
+    let rewardBadgeId: string | undefined = undefined;
+
+    if (m.reward?.type === 'badge' && m.reward.badgeId) {
+      const badge = await prisma.badge.findFirst({
+        where: { name: m.reward.badgeId },
+        select: { id: true },
+      });
+
+      if (badge) {
+        rewardBadgeId = badge.id;
+      } else {
+        console.warn(
+          `  ⚠ Badge "${m.reward.badgeId}" non trovato per la missione "${m.name}" — reward ignorato.`,
+        );
+      }
+    }
+
+    await prisma.mission.create({
+      data: {
+        name:          m.name,
+        description:   m.description,
+        type:          toMissionType(m.type),
+        condition:     m.condition,
+        rewardBadgeId: rewardBadgeId ?? null,
+        isActive:      true,
+      },
+    });
+
+    created++;
+  }
+
+  console.log(`✓ ${created} missioni create, ${skipped} già esistenti.`);
+}
+
+async function seedAvatars(avatars: AvatarEntry[]) {
+  console.log(`\n⏳ Seeding ${avatars.length} avatar nel catalogo globale...`);
+
+  const result = await prisma.avatar.createMany({
+    data: avatars.map((a) => ({
+      name:      a.name,
+      imageKey:  a.imageKey,
+      isStarter: a.isStarter,
+      rarity:    a.rarity,
+    })),
+    skipDuplicates: true,
+  });
+
+  console.log(`✓ ${result.count} avatar inseriti (duplicate ignorati).`);
+
+  // ── Assegna avatar catalog a tutti gli utenti esistenti ───────────────────
   const users = await prisma.user.findMany({ select: { id: true } });
   const allAvatars = await prisma.avatar.findMany();
 
-  if (allAvatars.length > 0) {
-    console.log(
-      `Seeding avatar catalog per ${users.length} utenti (${allAvatars.length} avatar ciascuno)...`,
-    );
-
-    const now = new Date();
-    let avatarCount = 0;
-
-    for (const user of users) {
-      const records = allAvatars.map((avatar) => ({
-        userId: user.id,
-        avatarId: avatar.id,
-        unlocked: avatar.isStarter,
-        unlockedAt: avatar.isStarter ? now : null,
-        equipped: false,
-      }));
-
-      const result = await prisma.avatarCatalog.createMany({
-        data: records,
-        skipDuplicates: true,
-      });
-      avatarCount += result.count;
-    }
-
-    console.log(`✓ ${avatarCount} record avatar inseriti (duplicate ignorati).`);
-  } else {
-    console.log('ℹ Avatar globali non trovati — esegui prima seed-avatars.ts');
+  if (users.length === 0) {
+    console.log('ℹ Nessun utente trovato — AvatarCatalog verrà popolato alla registrazione.');
+    return;
   }
+
+  console.log(`\n⏳ Assegnazione AvatarCatalog a ${users.length} utenti...`);
+
+  const now = new Date();
+  let count = 0;
+
+  for (const user of users) {
+    const records = allAvatars.map((avatar) => ({
+      userId:     user.id,
+      avatarId:   avatar.id,
+      unlocked:   avatar.isStarter,
+      unlockedAt: avatar.isStarter ? now : null,
+      equipped:   false,
+    }));
+
+    const res = await prisma.avatarCatalog.createMany({
+      data: records,
+      skipDuplicates: true,
+    });
+    count += res.count;
+  }
+
+  console.log(`✓ ${count} record AvatarCatalog inseriti.`);
+}
+
+// ── Main ──────────────────────────────────────────────────────────────────────
+
+async function main() {
+  console.log('🚀 Avvio seed unificato da seed-data.json...');
+
+  await seedBits(seedData.bits as BitEntry[]);
+  await seedRatchets(seedData.ratchets as RatchetEntry[]);
+  await seedMissions(seedData.missions as MissionEntry[]);
+  await seedAvatars(seedData.avatars as AvatarEntry[]);
+
+  console.log('\n✅ Seed completato.');
 }
 
 main()
   .catch((err) => {
-    console.error('Seed fallito:', err);
+    console.error('❌ Seed fallito:', err);
     process.exit(1);
   })
   .finally(() => prisma.$disconnect());

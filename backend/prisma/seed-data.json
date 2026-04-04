@@ -1,0 +1,230 @@
+{
+  "bits": [
+    { "name": "accel",         "slug": "accel",         "type": "BALANCE" },
+    { "name": "ball",          "slug": "ball",          "type": "BALANCE" },
+    { "name": "bound-spike",   "slug": "bound-spike",   "type": "BALANCE" },
+    { "name": "cyclone",       "slug": "cyclone",       "type": "BALANCE" },
+    { "name": "disk-ball",     "slug": "disk-ball",     "type": "BALANCE" },
+    { "name": "dot",           "slug": "dot",           "type": "BALANCE" },
+    { "name": "elevate",       "slug": "elevate",       "type": "BALANCE" },
+    { "name": "flat",          "slug": "flat",          "type": "BALANCE" },
+    { "name": "free-ball",     "slug": "free-ball",     "type": "BALANCE" },
+    { "name": "free-flat",     "slug": "free-flat",     "type": "BALANCE" },
+    { "name": "gear-ball",     "slug": "gear-ball",     "type": "BALANCE" },
+    { "name": "gear-flat",     "slug": "gear-flat",     "type": "BALANCE" },
+    { "name": "gear-needle",   "slug": "gear-needle",   "type": "BALANCE" },
+    { "name": "glide",         "slug": "glide",         "type": "BALANCE" },
+    { "name": "hexa",          "slug": "hexa",          "type": "BALANCE" },
+    { "name": "jolt",          "slug": "jolt",          "type": "BALANCE" },
+    { "name": "level",         "slug": "level",         "type": "BALANCE" },
+    { "name": "low-flat",      "slug": "low-flat",      "type": "BALANCE" },
+    { "name": "low-rush",      "slug": "low-rush",      "type": "BALANCE" },
+    { "name": "merge",         "slug": "merge",         "type": "BALANCE" },
+    { "name": "metal-needle",  "slug": "metal-needle",  "type": "BALANCE" },
+    { "name": "needle",        "slug": "needle",        "type": "BALANCE" },
+    { "name": "orb",           "slug": "orb",           "type": "BALANCE" },
+    { "name": "point",         "slug": "point",         "type": "BALANCE" },
+    { "name": "quake",         "slug": "quake",         "type": "BALANCE" },
+    { "name": "rubber-accel",  "slug": "rubber-accel",  "type": "BALANCE" },
+    { "name": "rush",          "slug": "rush",          "type": "BALANCE" },
+    { "name": "spike",         "slug": "spike",         "type": "BALANCE" },
+    { "name": "taper",         "slug": "taper",         "type": "BALANCE" },
+    { "name": "trans-point",   "slug": "trans-point",   "type": "BALANCE" },
+    { "name": "under-flat",    "slug": "under-flat",    "type": "BALANCE" },
+    { "name": "under-needle",  "slug": "under-needle",  "type": "BALANCE" },
+    { "name": "unite",         "slug": "unite",         "type": "BALANCE" },
+    { "name": "zap",           "slug": "zap",           "type": "BALANCE" }
+  ],
+
+  "ratchets": [
+    { "name": "m-85", "slug": "m-85", "type": "BALANCE" },
+    { "name": "9-80", "slug": "9-80", "type": "BALANCE" },
+    { "name": "9-70", "slug": "9-70", "type": "BALANCE" },
+    { "name": "9-65", "slug": "9-65", "type": "BALANCE" },
+    { "name": "9-60", "slug": "9-60", "type": "BALANCE" },
+    { "name": "7-80", "slug": "7-80", "type": "BALANCE" },
+    { "name": "7-70", "slug": "7-70", "type": "BALANCE" },
+    { "name": "7-60", "slug": "7-60", "type": "BALANCE" },
+    { "name": "7-55", "slug": "7-55", "type": "BALANCE" },
+    { "name": "6-70", "slug": "6-70", "type": "BALANCE" },
+    { "name": "5-80", "slug": "5-80", "type": "BALANCE" },
+    { "name": "5-70", "slug": "5-70", "type": "BALANCE" },
+    { "name": "5-60", "slug": "5-60", "type": "BALANCE" },
+    { "name": "4-80", "slug": "4-80", "type": "BALANCE" },
+    { "name": "4-70", "slug": "4-70", "type": "BALANCE" },
+    { "name": "4-60", "slug": "4-60", "type": "BALANCE" },
+    { "name": "4-50", "slug": "4-50", "type": "BALANCE" },
+    { "name": "3-85", "slug": "3-85", "type": "BALANCE" },
+    { "name": "3-80", "slug": "3-80", "type": "BALANCE" },
+    { "name": "3-70", "slug": "3-70", "type": "BALANCE" },
+    { "name": "3-60", "slug": "3-60", "type": "BALANCE" },
+    { "name": "2-80", "slug": "2-80", "type": "BALANCE" },
+    { "name": "2-70", "slug": "2-70", "type": "BALANCE" },
+    { "name": "2-60", "slug": "2-60", "type": "BALANCE" },
+    { "name": "1-80", "slug": "1-80", "type": "BALANCE" },
+    { "name": "1-70", "slug": "1-70", "type": "BALANCE" },
+    { "name": "1-60", "slug": "1-60", "type": "BALANCE" },
+    { "name": "0-80", "slug": "0-80", "type": "BALANCE" },
+    { "name": "0-70", "slug": "0-70", "type": "BALANCE" }
+  ],
+
+  "missions": [
+    {
+      "name": "Primo Accesso",
+      "description": "Accedi all'app per la prima volta.",
+      "type": "TOURNAMENT",
+      "condition": { "type": "firstLogin", "target": 1 },
+      "reward": null
+    },
+    {
+      "name": "Prima Sfida",
+      "description": "Gioca il tuo primo match.",
+      "type": "TOURNAMENT",
+      "condition": { "type": "firstMatch", "target": 1 },
+      "reward": null
+    },
+    {
+      "name": "Guerriero",
+      "description": "Gioca 5 match (vinti o persi).",
+      "type": "WEEKLY",
+      "condition": { "type": "matchesPlayed", "target": 5 },
+      "reward": null
+    },
+    {
+      "name": "Campione",
+      "description": "Vinci 3 match.",
+      "type": "WEEKLY",
+      "condition": { "type": "matchesWon", "target": 3 },
+      "reward": null
+    },
+    {
+      "name": "Maestro del Ring",
+      "description": "Vinci 10 match in totale.",
+      "type": "TOURNAMENT",
+      "condition": { "type": "matchesWon", "target": 10 },
+      "reward": null
+    },
+    {
+      "name": "Resistente",
+      "description": "Gioca 20 round.",
+      "type": "WEEKLY",
+      "condition": { "type": "roundsPlayed", "target": 20 },
+      "reward": null
+    },
+    {
+      "name": "Preciso",
+      "description": "Vinci 10 round.",
+      "type": "WEEKLY",
+      "condition": { "type": "roundsWon", "target": 10 },
+      "reward": null
+    },
+    {
+      "name": "Dominio Totale",
+      "description": "Ottieni 3 finish di qualsiasi tipo come vincitore.",
+      "type": "DAILY",
+      "condition": { "type": "anyFinish", "target": 3 },
+      "reward": null
+    },
+    {
+      "name": "Collezionista",
+      "description": "Ottieni almeno un finish di tutti e 4 i tipi (Spin, Over, Burst, Extreme).",
+      "type": "TOURNAMENT",
+      "condition": { "type": "allFinishTypes", "target": 4 },
+      "reward": null
+    },
+    {
+      "name": "Schiacciante",
+      "description": "Ottieni 2 Burst Finish in un singolo match.",
+      "type": "WEEKLY",
+      "condition": { "type": "multiBurst", "target": 2 },
+      "reward": null
+    },
+    {
+      "name": "Limite Estremo",
+      "description": "Ottieni 3 Extreme Finish.",
+      "type": "WEEKLY",
+      "condition": { "type": "extremeFinish", "target": 3 },
+      "reward": null
+    },
+    {
+      "name": "Esplosivo",
+      "description": "Ottieni 5 Burst Finish.",
+      "type": "TOURNAMENT",
+      "condition": { "type": "burstFinish", "target": 5 },
+      "reward": null
+    },
+    {
+      "name": "Match Perfetto",
+      "description": "Vinci un match senza che l'avversario conquisti nessun round.",
+      "type": "TOURNAMENT",
+      "condition": { "type": "perfectMatch", "target": 1 },
+      "reward": null
+    },
+    {
+      "name": "Fedele",
+      "description": "Accedi per 3 giorni consecutivi.",
+      "type": "WEEKLY",
+      "condition": { "type": "dailyStreak", "target": 3 },
+      "reward": null
+    },
+    {
+      "name": "Devoto",
+      "description": "Accedi per 7 giorni consecutivi.",
+      "type": "WEEKLY",
+      "condition": { "type": "dailyStreak", "target": 7 },
+      "reward": null
+    },
+    {
+      "name": "Partecipante",
+      "description": "Partecipa a un torneo.",
+      "type": "TOURNAMENT",
+      "condition": { "type": "tournamentParticipation", "target": 1 },
+      "reward": null
+    },
+    {
+      "name": "Campione del Torneo",
+      "description": "Vinci un torneo.",
+      "type": "TOURNAMENT",
+      "condition": { "type": "tournamentWin", "target": 1 },
+      "reward": null
+    }
+  ],
+
+	"avatars": [
+		{ "name": "Dragoon",              "imageKey": "dragoon.jpg",           "isStarter": true,  "rarity": "common" },
+		{ "name": "Dranzer",              "imageKey": "dranzer.jpg",           "isStarter": true,  "rarity": "common" },
+		{ "name": "Driger",               "imageKey": "driger-1.jpg",          "isStarter": true,  "rarity": "common" },
+		{ "name": "Driger Alt",           "imageKey": "driger-2.jpg",          "isStarter": false, "rarity": "uncommon" },
+		{ "name": "Manab Saien",          "imageKey": "manab-saien-1.jpg",     "isStarter": false, "rarity": "uncommon" },
+		{ "name": "Manab Saien Alt",      "imageKey": "manab-saien-2.jpg",     "isStarter": false, "rarity": "uncommon" },
+		{ "name": "Manab Saien Alt 2",    "imageKey": "manab-saien-3.jpg",     "isStarter": false, "rarity": "uncommon" },
+		{ "name": "Max Tate",             "imageKey": "max-tate-1.jpg",        "isStarter": false, "rarity": "uncommon" },
+		{ "name": "Max Tate Alt",         "imageKey": "max-tate-2.jpg",        "isStarter": false, "rarity": "uncommon" },
+		{ "name": "Max Tate Alt 2",       "imageKey": "max-tate-3.jpg",        "isStarter": false, "rarity": "uncommon" },
+		{ "name": "Kai Hiwatari",         "imageKey": "kai-hiwatari-1.jpg",    "isStarter": false, "rarity": "rare" },
+		{ "name": "Kai Hiwatari Alt",     "imageKey": "kai-hiwatari-2.jpg",    "isStarter": false, "rarity": "rare" },
+		{ "name": "Kai Hiwatari Alt 2",   "imageKey": "kai-hiwatari-3.jpg",    "isStarter": false, "rarity": "rare" },
+		{ "name": "Kai Hiwatari Alt 3",   "imageKey": "kai-hiwatari-4.jpg",    "isStarter": false, "rarity": "rare" },
+		{ "name": "Ray Kon",              "imageKey": "ray-kon-1.jpg",         "isStarter": false, "rarity": "rare" },
+		{ "name": "Ray Kon Alt",          "imageKey": "ray-kon-2.jpg",         "isStarter": false, "rarity": "rare" },
+		{ "name": "Ray Kon Alt 2",        "imageKey": "ray-kon-3.jpg",         "isStarter": false, "rarity": "rare" },
+		{ "name": "Ray Kon Alt 3",        "imageKey": "ray-kon-4.jpg",         "isStarter": false, "rarity": "rare" },
+		{ "name": "Ray Kon Alt 4",        "imageKey": "ray-kon-5.jpg",         "isStarter": false, "rarity": "rare" },
+		{ "name": "Daigo Kurogami",       "imageKey": "daigo-kurogami-1.jpg",  "isStarter": false, "rarity": "rare" },
+		{ "name": "Daigo Kurogami Alt",   "imageKey": "daigo-kurogami-2.jpg",  "isStarter": false, "rarity": "rare" },
+		{ "name": "Daigo Kurogami Alt 2", "imageKey": "daigo-kurogami-3.jpg",  "isStarter": false, "rarity": "rare" },
+		{ "name": "Takao Aoki",           "imageKey": "takao-aoki-1.jpg",      "isStarter": false, "rarity": "rare" },
+		{ "name": "Takao Aoki Alt",       "imageKey": "takao-aoki-2.jpg",      "isStarter": false, "rarity": "rare" },
+		{ "name": "Takao Aoki Alt 2",     "imageKey": "takao-aoki-3.jpg",      "isStarter": false, "rarity": "rare" },
+		{ "name": "Takao Aoki Alt 3",     "imageKey": "takao-aoki-4.jpg",      "isStarter": false, "rarity": "rare" },
+		{ "name": "Takao Aoki Alt 4",     "imageKey": "takao-aoki-5.jpg",      "isStarter": false, "rarity": "rare" },
+		{ "name": "Tsubasa Otori",        "imageKey": "tsubasa-otori-1.jpg",   "isStarter": false, "rarity": "epic" },
+		{ "name": "Tsubasa Otori Alt",    "imageKey": "tsubasa-otori-2.jpg",   "isStarter": false, "rarity": "epic" },
+		{ "name": "Tsubasa Otori Alt 2",  "imageKey": "tsubasa-otori-3.jpg",   "isStarter": false, "rarity": "epic" },
+		{ "name": "Tsubasa Otori Alt 3",  "imageKey": "tsubasa-otori-4.jpg",   "isStarter": false, "rarity": "epic" },
+		{ "name": "Shu Kurenai",          "imageKey": "shu-kurenai-1.jpg",     "isStarter": false, "rarity": "epic" },
+		{ "name": "Lain Valhalla",        "imageKey": "lain-valhalla-1.jpg",   "isStarter": false, "rarity": "legendary" },
+		{ "name": "Lain Valhalla Alt",    "imageKey": "lain-valhalla-2.jpg",   "isStarter": false, "rarity": "legendary" },
+		{ "name": "Lain Valhalla Alt 2",  "imageKey": "lain-valhalla-3.jpg",   "isStarter": false, "rarity": "legendary" }
+	]
+}
