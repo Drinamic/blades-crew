@@ -1186,16 +1186,16 @@ export class RoundsService {
   ): Promise<void> {
     const users = await this.prisma.user.findMany({
       where: { id: { in: [player1Id, player2Id] } },
-      select: { fcmToken: true },
+      select: { id: true, fcmToken: true },
     });
     await Promise.all(
-      users
-        .filter((u) => u.fcmToken)
-        .map((u) => this.notificationsService.sendRoundAdded(u.fcmToken!, roundNumber, matchId)),
+      users.map((u) =>
+        this.notificationsService.notifyRoundAdded(u.id, u.fcmToken ?? null, roundNumber, matchId),
+      ),
     );
   }
 
-  /** Carica i fcmToken di due utenti e invia push "match completato" */
+  /** Carica i dati di due utenti e invia notifica in-app + push "match completato" */
   private async sendMatchCompletedPush(
     player1Id: string,
     player2Id: string,
@@ -1206,7 +1206,7 @@ export class RoundsService {
     const [users, winner] = await Promise.all([
       this.prisma.user.findMany({
         where: { id: { in: [player1Id, player2Id] } },
-        select: { fcmToken: true },
+        select: { id: true, fcmToken: true },
       }),
       this.prisma.user.findUnique({
         where: { id: winnerId },
@@ -1215,13 +1215,11 @@ export class RoundsService {
     ]);
     if (!winner) return;
     await Promise.all(
-      users
-        .filter((u) => u.fcmToken)
-        .map((u) =>
-          this.notificationsService.sendMatchCompleted(
-            u.fcmToken!, winner.username, tournamentId, matchId,
-          ),
+      users.map((u) =>
+        this.notificationsService.notifyMatchCompleted(
+          u.id, u.fcmToken ?? null, winner.username, tournamentId, matchId,
         ),
+      ),
     );
   }
 }

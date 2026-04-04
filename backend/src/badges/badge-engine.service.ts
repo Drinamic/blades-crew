@@ -124,20 +124,18 @@ export class BadgeEngineService {
       `Utente ${userId}: sbloccati ${toUnlock.length} badge(s).`,
     );
 
-    // Push FCM badge sbloccati (best-effort)
+    // In-app + Push FCM badge sbloccati (best-effort)
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       select: { fcmToken: true },
     });
-    if (user?.fcmToken) {
-      const unlockedNames = pendingBadges
-        .filter((b) => toUnlock.includes(b.id))
-        .map((b) => b.name);
-      for (const name of unlockedNames) {
-        this.notificationsService
-          .sendBadgeUnlocked(user.fcmToken, name)
-          .catch((err) => this.logger.warn(`FCM badge push fallito: ${err}`));
-      }
+    const unlockedNames = pendingBadges
+      .filter((b) => toUnlock.includes(b.id))
+      .map((b) => b.name);
+    for (const name of unlockedNames) {
+      this.notificationsService
+        .notifyBadgeUnlocked(userId, user?.fcmToken ?? null, name)
+        .catch((err) => this.logger.warn(`Badge notification fallita: ${err}`));
     }
   }
 
