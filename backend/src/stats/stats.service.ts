@@ -153,7 +153,7 @@ export class StatsService {
       include: {
         blade: { include: { bladeCatalog: { select: { name: true, type: true } } } },
         racket: { include: { racketCatalog: { select: { name: true, type: true } } } },
-        tip: { include: { tipCatalog: { select: { name: true, type: true } } } },
+        bit: { include: { bitCatalog: { select: { name: true, type: true } } } },
       },
       orderBy: { totalWins: 'desc' },
     });
@@ -164,7 +164,7 @@ export class StatsService {
         id: combo.id,
         blade: combo.blade?.bladeCatalog,
         racket: combo.racket?.racketCatalog,
-        tip: combo.tip?.tipCatalog,
+        bit: combo.bit?.bitCatalog,
         totalWins: combo.totalWins,
         totalLosses: combo.totalLosses,
         totalUsage: combo.totalUsage,

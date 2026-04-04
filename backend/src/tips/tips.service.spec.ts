@@ -1,9 +1,4 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { NotFoundException, ForbiddenException } from '@nestjs/common';
-import { TipsService } from './tips.service';
-import { PrismaService } from '../prisma/prisma.service';
-import { createPrismaMock } from '../test/prisma-mock.factory';
-import { tipFixture, tipCatalogFixture, IDS } from '../test/fixtures';
+// DEPRECATED: Tests for TipsService have been moved to bits/bits.service.spec.ts
 
 describe('TipsService', () => {
   let service: TipsService;

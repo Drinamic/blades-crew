@@ -200,7 +200,7 @@ describe('StatsService', () => {
           totalUsage: 3,
           blade: { bladeCatalog: { name: 'Dran Sword', type: 'ATTACK' } },
           racket: { racketCatalog: { name: 'Wizard Rod', type: 'BALANCE' } },
-          tip: { tipCatalog: { name: 'Flat', type: 'STAMINA' } },
+          bit: { bitCatalog: { name: 'Flat', type: 'STAMINA' } },
         },
         {
           id: IDS.COMBO_2,
@@ -209,7 +209,7 @@ describe('StatsService', () => {
           totalUsage: 1,
           blade: { bladeCatalog: { name: 'Dran Buster', type: 'ATTACK' } },
           racket: { racketCatalog: { name: 'Dran Rod', type: 'BALANCE' } },
-          tip: { tipCatalog: { name: 'Ball', type: 'STAMINA' } },
+          bit: { bitCatalog: { name: 'Ball', type: 'STAMINA' } },
         },
       ]);
 

@@ -35,7 +35,7 @@ export function ComboCard({ combo, isSelectedForTournament, onDelete }: ComboCar
 
   const bladeCatalog  = combo.blade.bladeCatalog;
   const racketCatalog = combo.racket.racketCatalog;
-  const tipCatalog    = combo.tip.tipCatalog;
+  const bitCatalog    = combo.bit.bitCatalog;
 
   const dominantType = bladeCatalog.type.toLowerCase();
   const accentColor  = TYPE_ACCENT[dominantType] ?? TYPE_ACCENT.balance;
@@ -125,7 +125,7 @@ export function ComboCard({ combo, isSelectedForTournament, onDelete }: ComboCar
             <div className="combo-card__back-parts">
               <BackPartRow icon="⚔️" label="Blade"  name={bladeCatalog.name}  />
               <BackPartRow icon="🛡️" label="Racket" name={racketCatalog.name} />
-              <BackPartRow icon="🔩" label="Bit"    name={tipCatalog.name}    />
+              <BackPartRow icon="🔩" label="Bit"    name={bitCatalog.name}    />
             </div>
 
             <div className="combo-card__back-divider" />

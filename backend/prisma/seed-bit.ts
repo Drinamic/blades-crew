@@ -35,7 +35,7 @@ async function main() {
     type: EquipmentType.BALANCE, // fallback generico
   }));
 
-  const result = await prisma.tipCatalog.createMany({
+  const result = await prisma.bitCatalog.createMany({
     data,
     skipDuplicates: true,
   });

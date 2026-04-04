@@ -10,7 +10,7 @@ import { CreateComboDto } from './dto/create-combo.dto';
 const COMBO_INCLUDE = {
   blade:  { include: { bladeCatalog:  true } },
   racket: { include: { racketCatalog: true } },
-  tip:    { include: { tipCatalog:    true } },
+  bit:    { include: { bitCatalog:    true } },
 } as const;
 
 @Injectable()
@@ -18,15 +18,15 @@ export class CombosService {
   constructor(private readonly prisma: PrismaService) {}
 
   /**
-   * Crea una combo verificando che blade, racket e tip appartengano all'utente.
+   * Crea una combo verificando che blade, racket e bit appartengano all'utente.
    * Le combo sono IMMUTABILI dopo la creazione.
    */
   async create(userId: string, dto: CreateComboDto) {
-    // Verifica proprietà di blade, racket e tip
-    const [blade, racket, tip] = await Promise.all([
+    // Verifica proprietà di blade, racket e bit
+    const [blade, racket, bit] = await Promise.all([
       this.prisma.blade.findUnique({ where: { id: dto.bladeId } }),
       this.prisma.racket.findUnique({ where: { id: dto.racketId } }),
-      this.prisma.tip.findUnique({ where: { id: dto.tipId } }),
+      this.prisma.bit.findUnique({ where: { id: dto.bitId } }),
     ]);
 
     if (!blade || blade.ownerId !== userId) {
@@ -35,15 +35,15 @@ export class CombosService {
     if (!racket || racket.ownerId !== userId) {
       throw new BadRequestException('Racket non trovato o non di tua proprietà.');
     }
-    if (!tip || tip.ownerId !== userId) {
-      throw new BadRequestException('Tip non trovato o non di tua proprietà.');
+    if (!bit || bit.ownerId !== userId) {
+      throw new BadRequestException('Bit non trovato o non di tua proprietà.');
     }
 
     return this.prisma.combo.create({
       data: {
         bladeId: dto.bladeId,
         racketId: dto.racketId,
-        tipId: dto.tipId,
+        bitId: dto.bitId,
         userId,
       },
       include: COMBO_INCLUDE,
@@ -66,7 +66,7 @@ export class CombosService {
       include: {
         blade: true,
         racket: true,
-        tip: true,
+        bit: true,
         user: { select: { id: true, username: true } },
       },
     });

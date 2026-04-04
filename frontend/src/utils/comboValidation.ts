@@ -33,7 +33,7 @@ export function validateCombos(combos: Combo[]): boolean {
       (c) =>
         !c.blade?.bladeCatalogId ||
         !c.racket?.racketCatalogId ||
-        !c.tip?.tipCatalogId,
+        !c.bit?.bitCatalogId,
     )
   ) {
     return false;
@@ -42,7 +42,7 @@ export function validateCombos(combos: Combo[]): boolean {
   return (
     allUnique(combos.map((c) => c.blade.bladeCatalogId)) &&
     allUnique(combos.map((c) => c.racket.racketCatalogId)) &&
-    allUnique(combos.map((c) => c.tip.tipCatalogId))
+    allUnique(combos.map((c) => c.bit.bitCatalogId))
   );
 }
 
@@ -63,7 +63,7 @@ export function getComboValidationErrors(combos: Combo[]): string[] {
       (c) =>
         !c.blade?.bladeCatalogId ||
         !c.racket?.racketCatalogId ||
-        !c.tip?.tipCatalogId,
+        !c.bit?.bitCatalogId,
     )
   ) {
     errors.push('Alcune combo hanno componenti mancanti');
@@ -76,7 +76,7 @@ export function getComboValidationErrors(combos: Combo[]): string[] {
   if (!allUnique(combos.map((c) => c.racket.racketCatalogId))) {
     errors.push('Non puoi usare lo stesso Ratchet in più combo');
   }
-  if (!allUnique(combos.map((c) => c.tip.tipCatalogId))) {
+  if (!allUnique(combos.map((c) => c.bit.bitCatalogId))) {
     errors.push('Non puoi usare lo stesso Bit in più combo');
   }
 

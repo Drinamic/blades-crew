@@ -34,7 +34,7 @@ export function createPrismaMock() {
     racketCatalog: mockModel(
       'findUnique', 'findMany', 'create', 'update', 'delete',
     ),
-    tipCatalog: mockModel(
+    bitCatalog: mockModel(
       'findUnique', 'findMany', 'create', 'update', 'delete',
     ),
     blade: mockModel(
@@ -43,7 +43,7 @@ export function createPrismaMock() {
     racket: mockModel(
       'findUnique', 'findMany', 'create', 'update', 'delete',
     ),
-    tip: mockModel(
+    bit: mockModel(
       'findUnique', 'findMany', 'create', 'update', 'delete',
     ),
     combo: mockModel(
@@ -82,7 +82,7 @@ export function createPrismaMock() {
       user: mockModel('findUnique', 'update', 'create'),
       blade: mockModel('update'),
       racket: mockModel('update'),
-      tip: mockModel('update'),
+      bit: mockModel('update'),
       combo: mockModel('update', 'findMany'),
       round: mockModel('create', 'findMany'),
       match: mockModel('update'),

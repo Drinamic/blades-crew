@@ -34,7 +34,7 @@ import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
  * POST /api/upload/avatar                  → avatar utente autenticato
  * POST /api/upload/blades/:id/image        → immagine blade (solo owner)
  * POST /api/upload/rackets/:id/image       → immagine racket (solo owner)
- * POST /api/upload/tips/:id/image          → immagine tip (solo owner)
+ * POST /api/upload/bits/:id/image          → immagine bit (solo owner)
  * POST /api/upload/badges/:id/image        → immagine badge (solo admin)
  *
  * DELETE /api/upload/avatar                → elimina avatar
@@ -124,11 +124,11 @@ export class UploadController {
     );
   }
 
-  @Post('catalog/tips/:id/image')
+  @Post('catalog/bits/:id/image')
   @UseGuards(RolesGuard)
   @Roles(Role.ADMIN, Role.SUPER_ADMIN)
   @UseInterceptors(FileInterceptor('file', { storage: memoryStorage() }))
-  uploadTipCatalogImage(
+  uploadBitCatalogImage(
     @Param('id') catalogId: string,
     @UploadedFile() file: Express.Multer.File,
   ) {

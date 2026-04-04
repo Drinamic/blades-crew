@@ -218,7 +218,7 @@ export function BitCard({
   onClick?: (b: Bit) => void;
   onDelete?: (id: string) => Promise<void>;
 }) {
-  const catalog = bit.tipCatalog!; // inventory API always joins catalog
+  const catalog = bit.bitCatalog!; // inventory API always joins catalog
   const adapted: GenericPart = {
     id:       bit.id,
     name:     catalog.name,

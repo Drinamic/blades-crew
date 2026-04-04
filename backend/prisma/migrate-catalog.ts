@@ -209,7 +209,7 @@ async function main() {
     console.log(`💠  Trovati ${oldTips.length} tip da migrare...`);
 
     const tipSlugSet = new Set<string>();
-    const existingTipSlugs = await prisma.tipCatalog.findMany({ select: { slug: true } });
+    const existingTipSlugs = await prisma.bitCatalog.findMany({ select: { slug: true } });
     existingTipSlugs.forEach((t) => tipSlugSet.add(t.slug));
 
     const tipByName = new Map<string, OldTip>();
@@ -220,11 +220,11 @@ async function main() {
     const tipCatalogMap = new Map<string, string>();
 
     for (const [name, tip] of tipByName) {
-      let catalog = await prisma.tipCatalog.findFirst({ where: { name } });
+      let catalog = await prisma.bitCatalog.findFirst({ where: { name } });
 
       if (!catalog) {
         const slug = uniqueSlug(toSlug(name), tipSlugSet);
-        catalog = await prisma.tipCatalog.create({
+        catalog = await prisma.bitCatalog.create({
           data: { name, slug, type: tip.type as never },
         });
         console.log(`  ✅ TipCatalog creato: "${name}" (slug: ${slug})`);

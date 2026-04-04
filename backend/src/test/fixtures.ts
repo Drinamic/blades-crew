@@ -113,8 +113,8 @@ export const racketFixture = {
 
 export const tipFixture = {
   id: IDS.TIP_1,
-  tipCatalogId: IDS.TIP_CAT_1,
-  tipCatalog: tipCatalogFixture,
+  bitCatalogId: IDS.TIP_CAT_1,
+  bitCatalog: tipCatalogFixture,
   ownerId: IDS.USER_1,
   createdAt: new Date('2026-01-01'),
   updatedAt: new Date('2026-01-01'),
@@ -125,7 +125,7 @@ export const comboFixture = {
   userId: IDS.USER_1,
   bladeId: IDS.BLADE_1,
   racketId: IDS.RACKET_1,
-  tipId: IDS.TIP_1,
+  bitId: IDS.TIP_1,
   totalWins: 2,
   totalLosses: 1,
   totalUsage: 3,
@@ -133,7 +133,7 @@ export const comboFixture = {
   updatedAt: new Date('2026-01-01'),
   blade: bladeFixture,
   racket: racketFixture,
-  tip: tipFixture,
+  bit: tipFixture,
   registrationCombos: [],
 };
 

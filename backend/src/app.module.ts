@@ -6,7 +6,7 @@ import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 import { BladesModule } from './blades/blades.module';
 import { RacketsModule } from './rackets/rackets.module';
-import { TipsModule } from './tips/tips.module';
+import { BitsModule } from './bits/bits.module';
 import { CombosModule } from './combos/combos.module';
 import { BadgesModule } from './badges/badges.module';
 import { MissionsModule } from './missions/missions.module';
@@ -40,7 +40,7 @@ import { AvatarsModule } from './avatars/avatars.module';
     // Inventario
     BladesModule,
     RacketsModule,
-    TipsModule,
+    BitsModule,
     CombosModule,
 
     // Gamification (Badge, Missioni e Avatar prima di Rounds per evitare dipendenze circolari)

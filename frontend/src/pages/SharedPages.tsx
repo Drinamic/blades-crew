@@ -10,9 +10,9 @@ import { tournamentService } from '../services/tournamentService';
 import { statsService } from '../services/statsService';
 import { useBlades } from '../hooks/useBlades';
 import { useRackets } from '../hooks/useRackets';
-import { useTips } from '../hooks/useTips';
+import { useBits } from '../hooks/useBits';
 import { useRacketCatalog } from '../hooks/useRacketCatalog';
-import { useTipCatalog } from '../hooks/useTipCatalog';
+import { useBitCatalog } from '../hooks/useBitCatalog';
 import { useToast } from '../context/ToastContext';
 import { useCombos } from '../hooks/useCombos';
 import { ComboBuilderModal } from '../components/ComboBuilderModal';
@@ -21,7 +21,7 @@ import './SharedPages.css';
 
 // ─── INVENTARIO ────────────────────────────────────────────────
 
-type InvTab = 'blade' | 'racket' | 'tip';
+type InvTab = 'blade' | 'racket' | 'bit';
 
 interface InventoryTabsProps {
   activeTab: InvTab;
@@ -44,10 +44,10 @@ function InventoryTabs({ activeTab, onChange }: InventoryTabsProps) {
         🛡️ Racket
       </button>
       <button
-        className={`inv-tab ${activeTab === 'tip' ? 'inv-tab--active' : ''}`}
-        onClick={() => onChange('tip')}
+        className={`inv-tab ${activeTab === 'bit' ? 'inv-tab--active' : ''}`}
+        onClick={() => onChange('bit')}
       >
-        💠 Tip
+        💠 Bit
       </button>
     </div>
   );
@@ -58,14 +58,14 @@ export function InventarioPage() {
   const [activeTab, setActiveTab] = useState<InvTab>('blade');
   const [showAddBlade, setShowAddBlade]   = useState(false);
   const [showAddRacket, setShowAddRacket] = useState(false);
-  const [showAddTip, setShowAddTip]       = useState(false);
+  const [showAddBit, setShowAddBit]       = useState(false);
 
   const { blades, loading: bladesLoading, error: bladesError, refresh: refreshBlades, addBlade, deleteBlade }    = useBlades();
   const { rackets, loading: racketsLoading, error: racketsError, refresh: refreshRackets, addRacket, deleteRacket } = useRackets();
-  const { tips, loading: tipsLoading, error: tipsError, refresh: refreshTips, addTip, deleteTip }                  = useTips();
+  const { bits, loading: bitsLoading, error: bitsError, refresh: refreshBits, addBit, deleteBit }                  = useBits();
 
   const { catalog: racketCatalog, loading: racketCatalogLoading, fetch: fetchRacketCatalog } = useRacketCatalog();
-  const { catalog: tipCatalog, loading: tipCatalogLoading, fetch: fetchTipCatalog }          = useTipCatalog();
+  const { catalog: bitCatalog, loading: bitCatalogLoading, fetch: fetchBitCatalog }          = useBitCatalog();
 
   const handleAddBlade = async (bladeCatalogId: string) => {
     await addBlade(bladeCatalogId);
@@ -77,9 +77,9 @@ export function InventarioPage() {
     addToast('success', 'Inventario', 'Racket aggiunto con successo!');
   };
 
-  const handleAddTip = async (tipCatalogId: string) => {
-    await addTip(tipCatalogId);
-    addToast('success', 'Inventario', 'Tip aggiunto con successo!');
+  const handleAddBit = async (bitCatalogId: string) => {
+    await addBit(bitCatalogId);
+    addToast('success', 'Inventario', 'Bit aggiunto con successo!');
   };
 
   const handleDeleteBlade = async (id: string) => {
@@ -92,8 +92,8 @@ export function InventarioPage() {
     addToast('success', 'Inventario', 'Elemento rimosso.');
   };
 
-  const handleDeleteTip = async (id: string) => {
-    await deleteTip(id);
+  const handleDeleteBit = async (id: string) => {
+    await deleteBit(id);
     addToast('success', 'Inventario', 'Elemento rimosso.');
   };
 
@@ -117,15 +117,15 @@ export function InventarioPage() {
           onAdd={handleAddRacket}
         />
         <AddCatalogModal
-          isOpen={showAddTip}
-          onClose={() => setShowAddTip(false)}
-          title="Aggiungi Tip"
-          catalog={tipCatalog}
-          catalogLoading={tipCatalogLoading}
+          isOpen={showAddBit}
+          onClose={() => setShowAddBit(false)}
+          title="Aggiungi Bit"
+          catalog={bitCatalog}
+          catalogLoading={bitCatalogLoading}
           bucket="tips"
           imageFallback="💠"
-          onFetchCatalog={fetchTipCatalog}
-          onAdd={handleAddTip}
+          onFetchCatalog={fetchBitCatalog}
+          onAdd={handleAddBit}
         />
 
         <InventoryTabs activeTab={activeTab} onChange={setActiveTab} />
@@ -212,41 +212,41 @@ export function InventarioPage() {
           </section>
         )}
 
-        {/* ── Tip tab ── */}
-        {activeTab === 'tip' && (
+        {/* ── Bit tab ── */}
+        {activeTab === 'bit' && (
           <section>
-            <SectionHeader title={`Tip (${tips.length})`} />
-            {tipsLoading ? (
+            <SectionHeader title={`Bit (${bits.length})`} />
+            {bitsLoading ? (
               <div className="shared-page__loading"><Spinner size="lg" /></div>
-            ) : tipsError ? (
+            ) : bitsError ? (
               <EmptyState
                 icon="⚠️"
                 title="Errore nel caricamento"
-                description="Impossibile caricare i tip."
+                description="Impossibile caricare i bit."
                 action={
-                  <Button variant="secondary" size="sm" onClick={refreshTips}>
+                  <Button variant="secondary" size="sm" onClick={refreshBits}>
                     Riprova
                   </Button>
                 }
               />
-            ) : tips.length === 0 ? (
+            ) : bits.length === 0 ? (
               <EmptyState
                 icon="💠"
-                title="Nessun Tip nel tuo inventario"
-                description="Seleziona un tip dal catalogo per aggiungerlo."
+                title="Nessun Bit nel tuo inventario"
+                description="Seleziona un bit dal catalogo per aggiungerlo."
                 action={
-                  <Button variant="primary" size="sm" onClick={() => setShowAddTip(true)}>
-                    + Aggiungi Tip
+                  <Button variant="primary" size="sm" onClick={() => setShowAddBit(true)}>
+                    + Aggiungi Bit
                   </Button>
                 }
               />
             ) : (
               <>
-                <Button variant="secondary" fullWidth onClick={() => setShowAddTip(true)}>
-                  + Aggiungi Tip
+                <Button variant="secondary" fullWidth onClick={() => setShowAddBit(true)}>
+                  + Aggiungi Bit
                 </Button>
                 <div className="part-grid">
-                  {tips.map((t) => <BitCard key={t.id} bit={t} onDelete={handleDeleteTip} />)}
+                  {bits.map((b) => <BitCard key={b.id} bit={b} onDelete={handleDeleteBit} />)}
                 </div>
               </>
             )}
@@ -311,7 +311,7 @@ export function ComboPage() {
           <EmptyState
             icon="🔗"
             title="Non hai ancora combo"
-            description="Costruisci la tua prima combo scegliendo blade, racket e tip."
+            description="Costruisci la tua prima combo scegliendo blade, racket e bit."
             action={
               <Button variant="primary" size="sm" onClick={() => setShowBuilder(true)}>
                 Crea la prima combo

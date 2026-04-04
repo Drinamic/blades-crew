@@ -66,7 +66,7 @@ export class BladesService {
         combos: {
           include: {
             racket: { include: { racketCatalog: true } },
-            tip:    { include: { tipCatalog: true } },
+            bit:    { include: { bitCatalog: true } },
           },
         },
       },

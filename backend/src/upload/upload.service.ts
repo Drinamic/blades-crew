@@ -121,7 +121,7 @@ export class UploadService {
     return { imageUrl: result.url };
   }
 
-  // ─── Immagine TipCatalog (admin) ──────────────────────────────────────────
+  // ─── Immagine BitCatalog (admin) ──────────────────────────────────────────
 
   async uploadTipCatalogImage(
     catalogId: string,
@@ -129,10 +129,10 @@ export class UploadService {
     mimetype: string,
     filename: string,
   ): Promise<{ imageUrl: string }> {
-    const entry = await this.prisma.tipCatalog.findUnique({
+    const entry = await this.prisma.bitCatalog.findUnique({
       where: { id: catalogId },
     });
-    if (!entry) throw new NotFoundException(`TipCatalog ${catalogId} non trovato.`);
+    if (!entry) throw new NotFoundException(`BitCatalog ${catalogId} non trovato.`);
 
     const result = await this.storage.uploadBuffer(
       MINIO_BUCKETS.TIPS,

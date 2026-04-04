@@ -1,5 +1,5 @@
 import apiClient from './apiClient';
-import { Blade, BladeCatalog, RacketCatalog, TipCatalog, Racket, Bit } from '../types';
+import { Blade, BladeCatalog, RacketCatalog, BitCatalog, Racket, Bit } from '../types';
 
 interface ListResponse<T> {
   success: boolean;
@@ -51,11 +51,11 @@ export const racketCatalogService = {
   },
 };
 
-// --- TipCatalog ---
-export const tipCatalogService = {
-  async getAll(): Promise<TipCatalog[]> {
+// --- BitCatalog ---
+export const bitCatalogService = {
+  async getAll(): Promise<BitCatalog[]> {
     try {
-      const { data } = await apiClient.get<ListResponse<TipCatalog>>('/catalog/tips');
+      const { data } = await apiClient.get<ListResponse<BitCatalog>>('/catalog/bits');
       return data.data ?? [];
     } catch { return []; }
   },
@@ -83,19 +83,19 @@ export const racketService = {
   },
 };
 
-// --- Bits / Tips ---
+// --- Bits ---
 export const bitService = {
-  async create(tipCatalogId: string): Promise<Bit> {
-    const { data } = await apiClient.post<Bit>('/tips', { tipCatalogId });
+  async create(bitCatalogId: string): Promise<Bit> {
+    const { data } = await apiClient.post<Bit>('/bits', { bitCatalogId });
     return data;
   },
 
   async getMy(): Promise<Bit[]> {
-    const { data } = await apiClient.get<ListResponse<Bit>>('/tips/my');
+    const { data } = await apiClient.get<ListResponse<Bit>>('/bits/my');
     return data.data ?? [];
   },
 
   async delete(id: string): Promise<void> {
-    await apiClient.delete(`/tips/${id}`);
+    await apiClient.delete(`/bits/${id}`);
   },
 };

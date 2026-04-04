@@ -1,6 +1,6 @@
 import { useBlades } from './useBlades';
 import { useRackets } from './useRackets';
-import { useTips } from './useTips';
+import { useBits } from './useBits';
 
 /**
  * Thin wrapper that loads all three inventory lists in parallel.
@@ -10,12 +10,12 @@ import { useTips } from './useTips';
 export function useInventory() {
   const { blades, loading: bladesLoading } = useBlades();
   const { rackets, loading: racketsLoading } = useRackets();
-  const { tips, loading: tipsLoading } = useTips();
+  const { bits, loading: bitsLoading } = useBits();
 
   return {
     blades,
     rackets,
-    tips,
-    loading: bladesLoading || racketsLoading || tipsLoading,
+    bits,
+    loading: bladesLoading || racketsLoading || bitsLoading,
   };
 }

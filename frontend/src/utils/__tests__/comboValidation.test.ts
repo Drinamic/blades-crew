@@ -48,10 +48,10 @@ function makeCombo(bladeId: string, racketId: string, bitId: string): Combo {
       createdAt: '',
       updatedAt: '',
     },
-    tip: {
+    bit: {
       id: `owned-bit-${bitId}`,
-      tipCatalogId: bitId,
-      tipCatalog: { id: bitId, name: bitId, slug: bitId, type: 'ATTACK' },
+      bitCatalogId: bitId,
+      bitCatalog: { id: bitId, name: bitId, slug: bitId, type: 'ATTACK' },
       ownerId: 'u1',
       createdAt: '',
       updatedAt: '',

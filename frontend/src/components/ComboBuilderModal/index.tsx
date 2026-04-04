@@ -23,11 +23,11 @@ interface PickerItem {
 }
 
 export function ComboBuilderModal({ isOpen, onClose, onCreated }: ComboBuilderModalProps) {
-  const { blades, rackets, tips, loading: inventoryLoading } = useInventory();
+  const { blades, rackets, bits, loading: inventoryLoading } = useInventory();
 
   const [selectedBladeId, setSelectedBladeId]   = useState<string | null>(null);
   const [selectedRacketId, setSelectedRacketId] = useState<string | null>(null);
-  const [selectedTipId, setSelectedTipId]       = useState<string | null>(null);
+  const [selectedBitId, setSelectedBitId]       = useState<string | null>(null);
   const [creating, setCreating]                 = useState(false);
 
   // Reset selections when modal closes
@@ -35,7 +35,7 @@ export function ComboBuilderModal({ isOpen, onClose, onCreated }: ComboBuilderMo
     if (!isOpen) {
       setSelectedBladeId(null);
       setSelectedRacketId(null);
-      setSelectedTipId(null);
+      setSelectedBitId(null);
     }
   }, [isOpen]);
 
@@ -52,16 +52,16 @@ export function ComboBuilderModal({ isOpen, onClose, onCreated }: ComboBuilderMo
   // Resolve full objects for preview
   const selectedBlade  = blades.find(b => b.id === selectedBladeId)  ?? null;
   const selectedRacket = rackets.find(r => r.id === selectedRacketId) ?? null;
-  const selectedTip    = tips.find(t => t.id === selectedTipId)       ?? null;
+  const selectedBit    = bits.find(b => b.id === selectedBitId)       ?? null;
 
   const nameParts = [
     selectedBlade?.bladeCatalog?.name,
     selectedRacket?.racketCatalog?.name,
-    selectedTip?.tipCatalog?.name,
+    selectedBit?.bitCatalog?.name,
   ].filter(Boolean);
 
   const generatedName = nameParts.join(' ');
-  const selectedCount = [selectedBladeId, selectedRacketId, selectedTipId].filter(Boolean).length;
+  const selectedCount = [selectedBladeId, selectedRacketId, selectedBitId].filter(Boolean).length;
   const canCreate = selectedCount === 3;
 
   const handleSubmit = async () => {
@@ -71,7 +71,7 @@ export function ComboBuilderModal({ isOpen, onClose, onCreated }: ComboBuilderMo
       await onCreated({
         bladeId:  selectedBladeId!,
         racketId: selectedRacketId!,
-        tipId:    selectedTipId!,
+        bitId:    selectedBitId!,
       });
       onClose();
     } catch {
@@ -99,11 +99,11 @@ export function ComboBuilderModal({ isOpen, onClose, onCreated }: ComboBuilderMo
     fallbackEmoji: '🛡️',
   }));
 
-  const tipItems: PickerItem[] = tips.map(t => ({
-    id:            t.id,
-    name:          t.tipCatalog!.name,
-    type:          t.tipCatalog!.type.toLowerCase(),
-    imageUrl:      getAssetUrl('tips', t.tipCatalog!.slug),
+  const bitItems: PickerItem[] = bits.map(b => ({
+    id:            b.id,
+    name:          b.bitCatalog!.name,
+    type:          b.bitCatalog!.type.toLowerCase(),
+    imageUrl:      getAssetUrl('tips', b.bitCatalog!.slug),
     fallbackEmoji: '💠',
   }));
 
@@ -143,7 +143,7 @@ export function ComboBuilderModal({ isOpen, onClose, onCreated }: ComboBuilderMo
           </div>
           <div className="builder-preview__info">
             <p className={`builder-preview__name ${!generatedName ? 'builder-preview__name--placeholder' : ''}`}>
-              {generatedName || 'Seleziona blade, racket e tip'}
+              {generatedName || 'Seleziona blade, racket e bit'}
             </p>
             <span className={`builder-preview__progress ${canCreate ? 'builder-preview__progress--ready' : ''}`}>
               {canCreate ? '✓ Pronto' : `${selectedCount} / 3 selezionati`}
@@ -172,11 +172,11 @@ export function ComboBuilderModal({ isOpen, onClose, onCreated }: ComboBuilderMo
                 emptyText="Nessun racket nel tuo inventario"
               />
               <BuilderSection
-                label="💠 Tip"
-                items={tipItems}
-                selectedId={selectedTipId}
-                onSelect={setSelectedTipId}
-                emptyText="Nessun tip nel tuo inventario"
+                label="💠 Bit"
+                items={bitItems}
+                selectedId={selectedBitId}
+                onSelect={setSelectedBitId}
+                emptyText="Nessun bit nel tuo inventario"
               />
             </div>
           )}

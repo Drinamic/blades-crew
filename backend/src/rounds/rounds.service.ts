@@ -73,8 +73,8 @@ export class RoundsService {
     return this.prisma.round.findMany({
       where: { matchId },
       include: {
-        combo1: { include: { blade: true, racket: true, tip: true } },
-        combo2: { include: { blade: true, racket: true, tip: true } },
+        combo1: { include: { blade: true, racket: true, bit: true } },
+        combo2: { include: { blade: true, racket: true, bit: true } },
         winner: { select: { id: true, username: true } },
       },
       orderBy: { roundNumber: 'asc' },
@@ -1050,8 +1050,8 @@ export class RoundsService {
         winner: { select: { id: true, username: true } },
         rounds: {
           include: {
-            combo1: { include: { blade: true, racket: true, tip: true } },
-            combo2: { include: { blade: true, racket: true, tip: true } },
+            combo1: { include: { blade: true, racket: true, bit: true } },
+            combo2: { include: { blade: true, racket: true, bit: true } },
             winner: { select: { id: true, username: true } },
           },
           orderBy: { roundNumber: 'asc' },

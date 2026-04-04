@@ -28,7 +28,7 @@ enum BladeType {
   BALANCE
 }
 
-/// Tipologia racket e tip (disc e bit)
+/// Tipologia racket e bit (disc e bit)
 enum EquipmentType {
   ATTACK
   DEFENSE
@@ -128,15 +128,15 @@ model RacketCatalog {
 }
 
 /// Catalogo ufficiale dei tip/bit (gestito dagli admin).
-model TipCatalog {
+model BitCatalog {
   id          String        @id @default(uuid())
   name        String        @unique
   slug        String        @unique
   type        EquipmentType
   description String?
 
-  /// Tip posseduti dagli utenti che referenziano questa voce
-  tips Tip[]
+  /// Bit posseduti dagli utenti che referenziano questa voce
+  bits Bit[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -171,7 +171,7 @@ model User {
   // ── Inventario ────────────────────────────────────────────────────────────
   blades  Blade[]
   rackets Racket[]
-  tips    Tip[]
+  bits    Bit[]
   combos  Combo[]
 
   // ── Tornei ────────────────────────────────────────────────────────────────
@@ -241,11 +241,11 @@ model Racket {
 }
 
 /// Istanza di tip/bit posseduta da un utente.
-/// I metadati (nome, tipo) sono centralizzati in TipCatalog.
-model Tip {
+/// I metadati (nome, tipo) sono centralizzati in BitCatalog.
+model Bit {
   id           String     @id @default(uuid())
-  tipCatalogId String
-  tipCatalog   TipCatalog @relation(fields: [tipCatalogId], references: [id])
+  bitCatalogId String     @map("tipCatalogId")
+  bitCatalog   BitCatalog @relation(fields: [bitCatalogId], references: [id])
 
   ownerId String
   owner   User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
@@ -267,8 +267,8 @@ model Combo {
   blade    Blade  @relation(fields: [bladeId], references: [id])
   racketId String
   racket   Racket @relation(fields: [racketId], references: [id])
-  tipId    String
-  tip      Tip    @relation(fields: [tipId], references: [id])
+  bitId    String @map("tipId")
+  bit      Bit    @relation(fields: [bitId], references: [id])
 
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)

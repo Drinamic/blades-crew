@@ -2,7 +2,7 @@ import { ConflictException, Injectable, Logger, NotFoundException } from '@nestj
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateBladeCatalogDto } from './dto/create-blade-catalog.dto';
 import { CreateRacketCatalogDto } from './dto/create-racket-catalog.dto';
-import { CreateTipCatalogDto } from './dto/create-tip-catalog.dto';
+import { CreateBitCatalogDto } from './dto/create-bit-catalog.dto';
 
 function toSlug(name: string): string {
   return name.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
@@ -76,34 +76,34 @@ export class CatalogService {
     return this.prisma.racketCatalog.delete({ where: { id } });
   }
 
-  // ── TipCatalog ──────────────────────────────────────────────────────────────
+  // ── BitCatalog ──────────────────────────────────────────────────────────────
 
-  async createTip(dto: CreateTipCatalogDto) {
+  async createBit(dto: CreateBitCatalogDto) {
     const slug = toSlug(dto.name);
-    const existing = await this.prisma.tipCatalog.findFirst({
+    const existing = await this.prisma.bitCatalog.findFirst({
       where: { OR: [{ name: dto.name }, { slug }] },
     });
-    if (existing) throw new ConflictException(`TipCatalog "${dto.name}" già esistente.`);
-    return this.prisma.tipCatalog.create({ data: { ...dto, slug } });
+    if (existing) throw new ConflictException(`BitCatalog "${dto.name}" già esistente.`);
+    return this.prisma.bitCatalog.create({ data: { ...dto, slug } });
   }
 
-  async findAllTips() {
+  async findAllBits() {
     try {
-      return await this.prisma.tipCatalog.findMany({ orderBy: { name: 'asc' } });
+      return await this.prisma.bitCatalog.findMany({ orderBy: { name: 'asc' } });
     } catch (err) {
-      this.logger.error(`findAllTips error: ${err}`);
+      this.logger.error(`findAllBits error: ${err}`);
       return [];
     }
   }
 
-  async findOneTip(id: string) {
-    const entry = await this.prisma.tipCatalog.findUnique({ where: { id } });
-    if (!entry) throw new NotFoundException(`TipCatalog ${id} non trovato.`);
+  async findOneBit(id: string) {
+    const entry = await this.prisma.bitCatalog.findUnique({ where: { id } });
+    if (!entry) throw new NotFoundException(`BitCatalog ${id} non trovato.`);
     return entry;
   }
 
-  async removeTip(id: string) {
-    await this.findOneTip(id);
-    return this.prisma.tipCatalog.delete({ where: { id } });
+  async removeBit(id: string) {
+    await this.findOneBit(id);
+    return this.prisma.bitCatalog.delete({ where: { id } });
   }
 }

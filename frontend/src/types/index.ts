@@ -34,7 +34,7 @@ export type PartType = 'attack' | 'defense' | 'stamina' | 'balance' | 'extreme';
 // BladeType mirrors the Prisma BladeType enum (uppercase)
 export type BladeType = 'ATTACK' | 'DEFENSE' | 'STAMINA' | 'BALANCE';
 
-// EquipmentType mirrors the Prisma EquipmentType enum (uppercase) — used by Racket and Tip
+// EquipmentType mirrors the Prisma EquipmentType enum (uppercase) — used by Racket and Bit
 export type EquipmentType = 'ATTACK' | 'DEFENSE' | 'STAMINA' | 'BALANCE' | 'EXTREME';
 
 // Voce del catalogo globale — fonte di verità per nome, tipo e attributi
@@ -74,7 +74,7 @@ export interface RacketCatalog {
   description?: string;
 }
 
-export interface TipCatalog {
+export interface BitCatalog {
   id: string;
   name: string;
   slug: string;
@@ -93,12 +93,12 @@ export interface Racket {
   updatedAt: string;
 }
 
-// Bit/Tip posseduto dall'utente — referenzia il catalogo
+// Bit posseduto dall'utente — referenzia il catalogo
 export interface Bit {
   id: string;
-  tipCatalogId: string;
+  bitCatalogId: string;
   /** Presente quando l'endpoint fa il join col catalogo. */
-  tipCatalog?: TipCatalog;
+  bitCatalog?: BitCatalog;
   ownerId: string;
   createdAt: string;
   updatedAt: string;
@@ -110,7 +110,7 @@ export interface Combo {
   name?: string;
   blade: Blade;
   racket: Racket;
-  tip: Bit;
+  bit: Bit;
   userId: string;
   createdAt: string;
   // Stats
@@ -121,7 +121,7 @@ export interface Combo {
 export interface CreateComboPayload {
   bladeId: string;
   racketId: string;
-  tipId: string;
+  bitId: string;
   name?: string;
 }
 

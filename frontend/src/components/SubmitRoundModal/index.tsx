@@ -15,13 +15,13 @@ const RESULT_OPTIONS: { value: RoundResult; label: string; points: number }[] = 
   { value: 'EXTREME', label: 'Extreme', points: 3 },
 ];
 
-/** Label breve per una combo: "BladeName / RacketName / TipName" o "Combo N" come fallback */
+/** Label breve per una combo: "BladeName / RacketName / BitName" o "Combo N" come fallback */
 function comboLabel(combo: Combo, index: number): string {
   const blade = combo.blade?.bladeCatalog?.name;
   if (blade) {
     const racket = combo.racket?.racketCatalog?.name ?? '?';
-    const tip    = combo.tip?.tipCatalog?.name ?? '?';
-    return `${blade} / ${racket} / ${tip}`;
+    const bit    = combo.bit?.bitCatalog?.name ?? '?';
+    return `${blade} / ${racket} / ${bit}`;
   }
   return `Combo ${index + 1}`;
 }

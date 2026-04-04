@@ -1,12 +1,6 @@
+// DEPRECATED: Use BitsModule from '../bits/bits.module' instead.
+// TipsModule is no longer registered in AppModule.
 import { Module } from '@nestjs/common';
-import { TipsService } from './tips.service';
-import { TipsController } from './tips.controller';
-import { AuthModule } from '../auth/auth.module';
 
-@Module({
-  imports: [AuthModule],
-  controllers: [TipsController],
-  providers: [TipsService],
-  exports: [TipsService],
-})
+@Module({})
 export class TipsModule {}

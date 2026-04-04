@@ -6,7 +6,7 @@ import { Roles } from '../auth/decorators/roles.decorator';
 import { CatalogService } from './catalog.service';
 import { CreateBladeCatalogDto } from './dto/create-blade-catalog.dto';
 import { CreateRacketCatalogDto } from './dto/create-racket-catalog.dto';
-import { CreateTipCatalogDto } from './dto/create-tip-catalog.dto';
+import { CreateBitCatalogDto } from './dto/create-bit-catalog.dto';
 
 @Controller('catalog')
 export class CatalogController {
@@ -66,30 +66,30 @@ export class CatalogController {
     return this.catalogService.removeRacket(id);
   }
 
-  // ── TipCatalog ──────────────────────────────────────────────────────────────
+  // ── BitCatalog ──────────────────────────────────────────────────────────────
 
-  @Post('tips')
+  @Post('bits')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN, Role.SUPER_ADMIN)
-  createTip(@Body() dto: CreateTipCatalogDto) {
-    return this.catalogService.createTip(dto);
+  createBit(@Body() dto: CreateBitCatalogDto) {
+    return this.catalogService.createBit(dto);
   }
 
-  @Get('tips')
-  async findAllTips() {
-    const data = await this.catalogService.findAllTips();
+  @Get('bits')
+  async findAllBits() {
+    const data = await this.catalogService.findAllBits();
     return { success: true, data, count: data.length };
   }
 
-  @Get('tips/:id')
-  findOneTip(@Param('id') id: string) {
-    return this.catalogService.findOneTip(id);
+  @Get('bits/:id')
+  findOneBit(@Param('id') id: string) {
+    return this.catalogService.findOneBit(id);
   }
 
-  @Delete('tips/:id')
+  @Delete('bits/:id')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN, Role.SUPER_ADMIN)
-  removeTip(@Param('id') id: string) {
-    return this.catalogService.removeTip(id);
+  removeBit(@Param('id') id: string) {
+    return this.catalogService.removeBit(id);
   }
 }

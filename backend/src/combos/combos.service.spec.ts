@@ -28,13 +28,13 @@ describe('CombosService', () => {
     const dto = {
       bladeId: IDS.BLADE_1,
       racketId: IDS.RACKET_1,
-      tipId: IDS.TIP_1,
+      bitId: IDS.TIP_1,
     };
 
-    it('crea combo se blade, racket e tip appartengono all\'utente', async () => {
+    it('crea combo se blade, racket e bit appartengono all\'utente', async () => {
       prisma.blade.findUnique.mockResolvedValue(bladeFixture);    // ownerId = USER_1
       prisma.racket.findUnique.mockResolvedValue(racketFixture);  // ownerId = USER_1
-      prisma.tip.findUnique.mockResolvedValue(tipFixture);        // ownerId = USER_1
+      prisma.bit.findUnique.mockResolvedValue(tipFixture);        // ownerId = USER_1
       prisma.combo.create.mockResolvedValue(comboFixture);
 
       const result = await service.create(IDS.USER_1, dto);
@@ -51,7 +51,7 @@ describe('CombosService', () => {
       // blade.ownerId = USER_2 ≠ USER_1
       prisma.blade.findUnique.mockResolvedValue({ ...bladeFixture, ownerId: IDS.USER_2 });
       prisma.racket.findUnique.mockResolvedValue(racketFixture);
-      prisma.tip.findUnique.mockResolvedValue(tipFixture);
+      prisma.bit.findUnique.mockResolvedValue(tipFixture);
 
       await expect(service.create(IDS.USER_1, dto)).rejects.toThrow(BadRequestException);
       expect(prisma.combo.create).not.toHaveBeenCalled();
@@ -60,15 +60,15 @@ describe('CombosService', () => {
     it('lancia BadRequestException se il racket non esiste', async () => {
       prisma.blade.findUnique.mockResolvedValue(bladeFixture);
       prisma.racket.findUnique.mockResolvedValue(null);
-      prisma.tip.findUnique.mockResolvedValue(tipFixture);
+      prisma.bit.findUnique.mockResolvedValue(tipFixture);
 
       await expect(service.create(IDS.USER_1, dto)).rejects.toThrow(BadRequestException);
     });
 
-    it('lancia BadRequestException se il tip appartiene ad altro utente', async () => {
+    it('lancia BadRequestException se il bit appartiene ad altro utente', async () => {
       prisma.blade.findUnique.mockResolvedValue(bladeFixture);
       prisma.racket.findUnique.mockResolvedValue(racketFixture);
-      prisma.tip.findUnique.mockResolvedValue({ ...tipFixture, ownerId: IDS.USER_2 });
+      prisma.bit.findUnique.mockResolvedValue({ ...tipFixture, ownerId: IDS.USER_2 });
 
       await expect(service.create(IDS.USER_1, dto)).rejects.toThrow(BadRequestException);
     });
@@ -77,7 +77,7 @@ describe('CombosService', () => {
   // ─── findByOwner ──────────────────────────────────────────────────────────
 
   describe('findByOwner', () => {
-    it('restituisce le combo dell\'utente con blade/racket/tip', async () => {
+    it('restituisce le combo dell\'utente con blade/racket/bit', async () => {
       prisma.combo.findMany.mockResolvedValue([comboFixture]);
       const result = await service.findByOwner(IDS.USER_1);
       expect(result).toHaveLength(1);
@@ -93,7 +93,7 @@ describe('CombosService', () => {
       const result = await service.findById(IDS.COMBO_1);
       expect(result.blade).toBeDefined();
       expect(result.racket).toBeDefined();
-      expect(result.tip).toBeDefined();
+      expect(result.bit).toBeDefined();
     });
 
     it('lancia NotFoundException se combo non trovata', async () => {
