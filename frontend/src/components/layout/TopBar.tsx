@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faSun, faMoon, faBell } from '@fortawesome/free-solid-svg-icons';
 import { useTheme } from '../../hooks/useTheme';
@@ -8,6 +9,8 @@ interface TopBarProps {
   subtitle?: string;
   showThemeToggle?: boolean;
   showNotifications?: boolean;
+  /** Red dot on the bell when there are unread notifications */
+  unreadCount?: number;
   right?: React.ReactNode;
 }
 
@@ -16,9 +19,11 @@ export function TopBar({
   subtitle,
   showThemeToggle = true,
   showNotifications = false,
+  unreadCount = 0,
   right,
 }: TopBarProps) {
   const { isDark, toggle } = useTheme();
+  const navigate = useNavigate();
 
   return (
     <header className="topbar">
@@ -31,8 +36,17 @@ export function TopBar({
         <div className="topbar__actions">
           {right}
           {showNotifications && (
-            <button className="topbar__btn" aria-label="Notifiche">
+            <button
+              className="topbar__btn topbar__btn--bell"
+              aria-label={`Notifiche${unreadCount > 0 ? ` (${unreadCount} non lette)` : ''}`}
+              onClick={() => navigate('/notifiche')}
+            >
               <FontAwesomeIcon icon={faBell} />
+              {unreadCount > 0 && (
+                <span className="topbar__bell-badge" aria-hidden="true">
+                  {unreadCount > 9 ? '9+' : unreadCount}
+                </span>
+              )}
             </button>
           )}
           {showThemeToggle && (

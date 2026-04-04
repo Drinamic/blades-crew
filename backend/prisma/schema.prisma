@@ -81,6 +81,17 @@ enum MissionType {
   TOURNAMENT
 }
 
+/// Tipo notifica in-app
+enum NotificationType {
+  CHALLENGE
+  RESULT
+  BADGE
+  MISSION
+  INFO
+  SUCCESS
+  ERROR
+}
+
 // ─── CATALOG GLOBALE ─────────────────────────────────────────────────────────
 
 /// Catalogo ufficiale delle blade (gestito dagli admin).
@@ -191,6 +202,9 @@ model User {
 
   // ── Avatar catalog ────────────────────────────────────────────────────────
   avatarCatalog AvatarCatalog[]
+
+  // ── Notifiche in-app ──────────────────────────────────────────────────────
+  notifications Notification[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -521,6 +535,26 @@ model AvatarCatalog {
 
   @@unique([userId, avatarName])
   @@map("avatar_catalog")
+}
+
+// ─── NOTIFICHE IN-APP ────────────────────────────────────────────────────────
+
+/// Notifica in-app per un utente. Creata dal backend in risposta ad eventi
+/// (round inserito, match completato, badge sbloccato, missione completata).
+model Notification {
+  id      String           @id @default(uuid())
+  userId  String
+  user    User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  type    NotificationType
+  title   String
+  message String
+
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("notifications")
 }
 
 /// Progresso di un utente su una specifica missione.

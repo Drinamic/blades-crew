@@ -12,6 +12,7 @@ import { HomePage }            from './pages/Home';
 import { TorneiPage }          from './pages/Tornei';
 import { TournamentsDetailPage } from './pages/TournamentsDetailPage';
 import { ProfiloPage }         from './pages/Profilo';
+import { NotifichePage }       from './pages/Notifiche';
 import {
   InventarioPage,
   ComboPage,
@@ -52,6 +53,10 @@ export default function App() {
 
           <Route path="/profilo" element={
             <ProtectedRoute><ProfiloPage /></ProtectedRoute>
+          } />
+
+          <Route path="/notifiche" element={
+            <ProtectedRoute><NotifichePage /></ProtectedRoute>
           } />
 
           <Route path="/inventario" element={

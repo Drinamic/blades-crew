@@ -1,19 +1,35 @@
-import { Controller, Get, UseGuards } from '@nestjs/common';
+import { Controller, Get, Param, Patch, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import type { JwtPayload } from '../auth/interfaces/jwt-payload.interface';
+import { NotificationsService } from './notifications.service';
 
-/**
- * NotificationsController — REST endpoint per le notifiche in-app.
- *
- * Attualmente il sistema usa solo Firebase Cloud Messaging (push).
- * Questo endpoint restituisce sempre una lista vuota sicura in attesa
- * dell'implementazione dello storage DB delle notifiche.
- */
 @Controller('notifications')
 @UseGuards(JwtAuthGuard)
 export class NotificationsController {
-  /** GET /notifications — lista notifiche utente */
+  constructor(private readonly notificationsService: NotificationsService) {}
+
+  /** GET /notifications — lista notifiche utente (più recenti prima) */
   @Get()
-  findMy() {
-    return { success: true, data: [], count: 0 };
+  async findMy(@CurrentUser() user: JwtPayload) {
+    const data = await this.notificationsService.findMy(user.sub);
+    return { success: true, data, count: data.length };
+  }
+
+  /** PATCH /notifications/read-all — segna tutte come lette */
+  @Patch('read-all')
+  async markAllRead(@CurrentUser() user: JwtPayload) {
+    await this.notificationsService.markAllRead(user.sub);
+    return { success: true };
+  }
+
+  /** PATCH /notifications/:id/read — segna una notifica come letta */
+  @Patch(':id/read')
+  async markRead(
+    @CurrentUser() user: JwtPayload,
+    @Param('id') id: string,
+  ) {
+    await this.notificationsService.markRead(user.sub, id);
+    return { success: true };
   }
 }

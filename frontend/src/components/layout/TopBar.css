@@ -66,3 +66,26 @@
 .topbar__btn:active {
   opacity: 0.7;
 }
+
+/* Bell button: relative positioning for badge */
+.topbar__btn--bell {
+  position: relative;
+}
+
+.topbar__bell-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  border-radius: var(--radius-full);
+  background: var(--clr-danger);
+  color: #fff;
+  font-size: 9px;
+  font-weight: var(--fw-bold);
+  font-family: var(--font-display);
+  line-height: 16px;
+  text-align: center;
+  pointer-events: none;
+}
