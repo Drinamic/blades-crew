@@ -272,7 +272,8 @@
 /* Badges row (type + status) */
 .mission-card__badges {
   display: flex;
-  align-items: center;
+  align-items: end;
+	flex-direction: column;
   gap: var(--sp-1);
   flex-shrink: 0;
 }
