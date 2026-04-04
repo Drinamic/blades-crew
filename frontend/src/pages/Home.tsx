@@ -51,6 +51,7 @@ export function HomePage() {
             : undefined
         }
         showNotifications
+        unreadCount={recentNotifs.filter((n) => !n.read).length}
       />
     }>
       <div className="home-page animate-fade-in">
