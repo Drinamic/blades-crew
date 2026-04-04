@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Combo } from '../../types';
 import { getAssetUrl } from '../../lib/storage';
 import './ComboCard.css';
@@ -9,43 +9,55 @@ interface ComboCardProps {
   onDelete?: (id: string) => Promise<void>;
 }
 
-// Colore accent per tipo blade (banner fronte, highlight retro)
 const TYPE_ACCENT: Record<string, string> = {
   attack:  'var(--clr-danger)',
   defense: 'var(--clr-accent)',
   stamina: 'var(--clr-success)',
   balance: 'var(--clr-warning)',
-  extreme: '#a855f7',
+  extreme: '#b660ff',
 };
 
-// Sfondo solido scuro per il retro, tinta per tipo
-const TYPE_BG: Record<string, string> = {
-  attack:  '#1c080f',
-  defense: '#061219',
-  stamina: '#071a0e',
-  balance: '#19120a',
-  extreme: '#0e0619',
+const TYPE_CLASS: Record<string, string> = {
+  attack:  't-attack',
+  defense: 't-defense',
+  stamina: 't-stamina',
+  balance: 't-balance',
+  extreme: 't-extreme',
 };
 
 export function ComboCard({ combo, isSelectedForTournament, onDelete }: ComboCardProps) {
-  const [flipped, setFlipped]       = useState(false);
+  const [expanded, setExpanded]     = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting]     = useState(false);
   const [imgError, setImgError]     = useState(false);
+  const bodyRef = useRef<HTMLDivElement>(null);
 
   const bladeCatalog  = combo.blade.bladeCatalog;
   const racketCatalog = combo.racket.racketCatalog;
   const bitCatalog    = combo.bit.bitCatalog;
 
-  const dominantType = bladeCatalog.type.toLowerCase();
-  const accentColor  = TYPE_ACCENT[dominantType] ?? TYPE_ACCENT.balance;
-  const bgColor      = TYPE_BG[dominantType]     ?? TYPE_BG.balance;
+  const dominantType  = bladeCatalog.type.toLowerCase();
+  const accentColor   = TYPE_ACCENT[dominantType] ?? TYPE_ACCENT.balance;
+  const typeClass     = TYPE_CLASS[dominantType]  ?? TYPE_CLASS.balance;
 
-  const winPct      = combo.winRate    != null ? Math.round(combo.winRate * 100) : null;
+  const winPct      = combo.winRate != null ? Math.round(combo.winRate * 100) : null;
+  const wins        = combo.winRate != null && combo.usageCount != null
+    ? Math.round(combo.winRate * combo.usageCount) : null;
   const usageCount  = combo.usageCount ?? 0;
   const displayName = combo.name ?? bladeCatalog.name;
 
-  /* ── delete handlers ──────────────────────────────────────────────────── */
+  /* ── expand: animate height ── */
+  useEffect(() => {
+    const el = bodyRef.current;
+    if (!el) return;
+    if (expanded) {
+      el.style.maxHeight = `${el.scrollHeight}px`;
+    } else {
+      el.style.maxHeight = '0px';
+    }
+  }, [expanded]);
+
+  /* ── delete handlers ── */
   const handleDeleteClick = (e: React.MouseEvent) => { e.stopPropagation(); setConfirming(true); };
   const handleCancel      = (e: React.MouseEvent) => { e.stopPropagation(); setConfirming(false); };
   const handleConfirm     = async (e: React.MouseEvent) => {
@@ -61,105 +73,108 @@ export function ComboCard({ combo, isSelectedForTournament, onDelete }: ComboCar
 
   return (
     <div
-      className="combo-card-scene"
-      onClick={() => !confirming && setFlipped((f) => !f)}
-      role="button"
-      tabIndex={0}
-      aria-label={`Combo ${displayName}. Clicca per ${flipped ? 'tornare al fronte' : 'vedere dettagli'}`}
-      onKeyDown={(e) => e.key === 'Enter' && !confirming && setFlipped((f) => !f)}
+      className={[
+        'combo-card',
+        typeClass,
+        expanded && 'combo-card--expanded',
+        isSelectedForTournament && 'combo-card--tournament',
+      ].filter(Boolean).join(' ')}
+      style={{ '--combo-accent': accentColor } as React.CSSProperties}
     >
+
+      {/* ── HEADER (always visible, click to expand) ── */}
       <div
-        className={[
-          'combo-card__inner',
-          isSelectedForTournament && 'combo-card__inner--selected',
-          flipped && 'combo-card__inner--flipped',
-        ].filter(Boolean).join(' ')}
-        style={{
-          '--combo-accent': accentColor,
-          '--combo-bg':     bgColor,
-        } as React.CSSProperties}
+        className="combo-card__header"
+        onClick={() => setExpanded(v => !v)}
+        role="button"
+        tabIndex={0}
+        aria-expanded={expanded}
+        aria-label={`Combo ${displayName}`}
+        onKeyDown={(e) => e.key === 'Enter' && setExpanded(v => !v)}
       >
+        {/* Blade image / fallback */}
+        <div className="combo-card__icon">
+          {!imgError ? (
+            <img
+              src={getAssetUrl('blades', bladeCatalog.slug)}
+              alt={bladeCatalog.name}
+              onError={() => setImgError(true)}
+              className="combo-card__icon-img"
+            />
+          ) : (
+            <span className="combo-card__icon-fallback">⚔️</span>
+          )}
+        </div>
 
-        {/* ══ FRONTE — immagine blade dominante ════════════════════════════ */}
-        <div className="combo-card__face combo-card__front">
-          <div className="combo-card__banner" />
-
-          {/* Immagine blade centrale */}
-          <div className="combo-card__front-img-wrap">
-            {!imgError ? (
-              <img
-                className="combo-card__front-img"
-                src={getAssetUrl('blades', bladeCatalog.slug)}
-                alt={bladeCatalog.name}
-                onError={() => setImgError(true)}
-              />
-            ) : (
-              <span className="combo-card__front-img-fallback">⚔️</span>
+        {/* Name + type pill */}
+        <div className="combo-card__name-block">
+          <span className="combo-card__name">{displayName}</span>
+          <div className="combo-card__meta-row">
+            <span className={`combo-card__type-pill combo-card__type-pill--${dominantType}`}>
+              {dominantType}
+            </span>
+            {isSelectedForTournament && (
+              <span className="combo-card__tournament-label">In torneo</span>
             )}
           </div>
-
-          {/* Footer: nome + badges */}
-          <div className="combo-card__front-footer">
-            <span className="combo-card__front-name">{displayName}</span>
-            <div className="combo-card__front-badges">
-              {isSelectedForTournament && (
-                <span className="combo-card__badge combo-card__badge--active">In torneo</span>
-              )}
-              <span className={`combo-card__type-pill combo-card__type-pill--${dominantType}`}>
-                {dominantType}
-              </span>
-            </div>
-          </div>
         </div>
 
-        {/* ══ RETRO — componenti + statistiche su sfondo solido ════════════ */}
-        <div className="combo-card__face combo-card__back">
-          <div className="combo-card__back-body">
-
-            {/* Nome combo */}
-            <p className="combo-card__back-name">{displayName}</p>
-
-            <div className="combo-card__back-divider" />
-
-            {/* Lista 3 componenti */}
-            <div className="combo-card__back-parts">
-              <BackPartRow icon="⚔️" label="Blade"  name={bladeCatalog.name}  />
-              <BackPartRow icon="🛡️" label="Racket" name={racketCatalog.name} />
-              <BackPartRow icon="🔩" label="Bit"    name={bitCatalog.name}    />
-            </div>
-
-            <div className="combo-card__back-divider" />
-
-            {/* Statistiche */}
-            <div className="combo-card__back-stats">
-              <div className="combo-card__back-stat combo-card__back-stat--wide">
-                <div className="combo-card__back-stat-row">
-                  <span className="combo-card__back-stat-value">
-                    {winPct != null ? `${winPct}%` : '—'}
-                  </span>
-                  <span className="combo-card__back-stat-label">Win rate</span>
-                </div>
-                <div className="combo-card__back-winbar">
-                  <div
-                    className="combo-card__back-winbar-fill"
-                    style={{ width: winPct != null ? `${winPct}%` : '0%' }}
-                  />
-                </div>
-              </div>
-
-              <div className="combo-card__back-stat">
-                <span className="combo-card__back-stat-value">{usageCount}</span>
-                <span className="combo-card__back-stat-label">Partite</span>
-              </div>
-            </div>
-
-            <span className="combo-card__flip-hint">Tocca per tornare</span>
-          </div>
+        {/* Quick stats (always visible) */}
+        <div className="combo-card__quick-stats">
+          <QuickStat value={winPct != null ? `${winPct}%` : '—'} label="Win" />
+          <QuickStat value={String(usageCount)} label="Partite" />
         </div>
 
+        {/* Chevron */}
+        <div className="combo-card__chevron" aria-hidden>
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <polyline points="2,4 7,10 12,4" />
+          </svg>
+        </div>
       </div>
 
-      {/* Delete — livello scene, sopra la card 3D */}
+      {/* ── EXPANDABLE BODY ── */}
+      <div ref={bodyRef} className="combo-card__body" aria-hidden={!expanded}>
+        <div className="combo-card__body-inner">
+
+          {/* Left: parts list */}
+          <div className="combo-card__parts">
+            <p className="combo-card__section-label">Componenti</p>
+            <PartRow icon="⚔️" label="Blade"  name={bladeCatalog.name}  />
+            <PartRow icon="🛡️" label="Racket" name={racketCatalog.name} />
+            <PartRow icon="🔩" label="Bit"    name={bitCatalog.name}    />
+          </div>
+
+          <div className="combo-card__divider-v" />
+
+          {/* Right: stats */}
+          <div className="combo-card__stats">
+            <p className="combo-card__section-label">Statistiche</p>
+
+            <div className="combo-card__winbar-wrap">
+              <div className="combo-card__winbar-header">
+                <span className="combo-card__winbar-pct">
+                  {winPct != null ? `${winPct}%` : '—'}
+                </span>
+                <span className="combo-card__winbar-sub">Win rate</span>
+              </div>
+              <div className="combo-card__winbar-track">
+                <div
+                  className="combo-card__winbar-fill"
+                  style={{ width: expanded && winPct != null ? `${winPct}%` : '0%' }}
+                />
+              </div>
+            </div>
+
+            <div className="combo-card__stat-grid">
+              <MiniStat value={String(usageCount)} label="Partite" />
+              <MiniStat value={wins != null ? String(wins) : '—'} label="Vittorie" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ── Delete button ── */}
       {onDelete && !confirming && (
         <button
           className="combo-card__delete"
@@ -168,15 +183,15 @@ export function ComboCard({ combo, isSelectedForTournament, onDelete }: ComboCar
         >✕</button>
       )}
 
-      {/* Confirm overlay */}
+      {/* ── Confirm overlay ── */}
       {confirming && (
         <div className="combo-card__confirm" onClick={(e) => e.stopPropagation()}>
           <p className="combo-card__confirm-text">Eliminare questa combo?</p>
           <div className="combo-card__confirm-actions">
-            <button className="combo-card__confirm-cancel" onClick={handleCancel} disabled={deleting}>
+            <button className="combo-card__btn-cancel" onClick={handleCancel} disabled={deleting}>
               Annulla
             </button>
-            <button className="combo-card__confirm-remove" onClick={handleConfirm} disabled={deleting}>
+            <button className="combo-card__btn-delete" onClick={handleConfirm} disabled={deleting}>
               {deleting ? '…' : 'Elimina'}
             </button>
           </div>
@@ -186,12 +201,32 @@ export function ComboCard({ combo, isSelectedForTournament, onDelete }: ComboCar
   );
 }
 
-function BackPartRow({ icon, label, name }: { icon: string; label: string; name: string }) {
+/* ── Sub-components ── */
+
+function QuickStat({ value, label }: { value: string; label: string }) {
   return (
-    <div className="combo-back-row">
-      <span className="combo-back-row__icon">{icon}</span>
-      <span className="combo-back-row__label">{label}</span>
-      <span className="combo-back-row__name">{name}</span>
+    <div className="combo-card__q-stat">
+      <span className="combo-card__q-stat-val">{value}</span>
+      <span className="combo-card__q-stat-lbl">{label}</span>
+    </div>
+  );
+}
+
+function PartRow({ icon, label, name }: { icon: string; label: string; name: string }) {
+  return (
+    <div className="combo-card__part-row">
+      <span className="combo-card__part-icon">{icon}</span>
+      <span className="combo-card__part-label">{label}</span>
+      <span className="combo-card__part-name">{name}</span>
+    </div>
+  );
+}
+
+function MiniStat({ value, label }: { value: string; label: string }) {
+  return (
+    <div className="combo-card__mini-stat">
+      <span className="combo-card__mini-stat-val">{value}</span>
+      <span className="combo-card__mini-stat-lbl">{label}</span>
     </div>
   );
 }
