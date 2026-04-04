@@ -519,28 +519,48 @@ model Mission {
 
 // ─── AVATAR CATALOG ──────────────────────────────────────────────────────────
 
+/// Catalogo globale degli avatar disponibili nel bucket MinIO "avatars".
+model Avatar {
+  id          String  @id @default(uuid())
+  /// Nome leggibile (es. "Dragoon")
+  name        String  @unique
+  /// Nome file nel bucket MinIO "avatars" (es. "dragoon.jpg")
+  imageKey    String  @unique
+  description String?
+  rarity      String?
+  /// true per gli avatar inclusi nello starter pack (sbloccati alla registrazione)
+  isStarter   Boolean @default(false)
+
+  userAvatars AvatarCatalog[]
+
+  createdAt DateTime @default(now())
+
+  @@map("avatars")
+}
+
 /**
- * Tiene traccia degli avatar disponibili per ciascun utente.
- * Ogni riga rappresenta un avatar del bucket MinIO "avatars" con il relativo
- * stato di sblocco per l'utente.
- * Gli avatar vengono sbloccati tramite missioni o eventi di gioco.
+ * Tiene traccia degli avatar sbloccati/equipaggiati per ciascun utente.
+ * Ogni riga lega un utente a una voce del catalogo Avatar globale.
  */
 model AvatarCatalog {
-  id         String    @id @default(uuid())
-  userId     String
-  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id     String @id @default(uuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  /// Nome file immagine nel bucket MinIO "avatars" (es. "dragoon.jpg")
-  avatarName String
+  avatarId String
+  avatar   Avatar @relation(fields: [avatarId], references: [id])
 
   /// true se l'utente ha sbloccato questo avatar
   unlocked   Boolean   @default(false)
   unlockedAt DateTime?
 
-  createdAt  DateTime  @default(now())
-  updatedAt  DateTime  @updatedAt
+  /// true se questo è l'avatar attualmente equipaggiato
+  equipped Boolean @default(false)
 
-  @@unique([userId, avatarName])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, avatarId])
   @@map("avatar_catalog")
 }
 

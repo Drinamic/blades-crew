@@ -7,10 +7,6 @@
  */
 
 import { PrismaClient, BladeType } from '@prisma/client';
-import {
-  AVATAR_FILENAMES,
-  STARTER_AVATARS,
-} from '../src/avatars/avatars.service';
 import * as dotenv from 'dotenv';
 import { resolve } from 'path';
 
@@ -118,34 +114,38 @@ async function main() {
 
   console.log(`✓ ${bladeResult.count} blade inserite (duplicate ignorate).`);
 
-  // ── Avatar catalog ────────────────────────────────────────────────────────
+  // ── Avatar catalog (per-utente) ───────────────────────────────────────────
   const users = await prisma.user.findMany({ select: { id: true } });
-  console.log(
-    `Seeding avatar catalog per ${users.length} utenti (${AVATAR_FILENAMES.length} avatar ciascuno)...`,
-  );
+  const allAvatars = await prisma.avatar.findMany();
 
-  const now = new Date();
-  let avatarCount = 0;
+  if (allAvatars.length > 0) {
+    console.log(
+      `Seeding avatar catalog per ${users.length} utenti (${allAvatars.length} avatar ciascuno)...`,
+    );
 
-  for (const user of users) {
-    const records = AVATAR_FILENAMES.map((avatarName) => {
-      const isStarter = STARTER_AVATARS.includes(avatarName);
-      return {
+    const now = new Date();
+    let avatarCount = 0;
+
+    for (const user of users) {
+      const records = allAvatars.map((avatar) => ({
         userId: user.id,
-        avatarName,
-        unlocked: isStarter,
-        unlockedAt: isStarter ? now : null,
-      };
-    });
+        avatarId: avatar.id,
+        unlocked: avatar.isStarter,
+        unlockedAt: avatar.isStarter ? now : null,
+        equipped: false,
+      }));
 
-    const result = await prisma.avatarCatalog.createMany({
-      data: records,
-      skipDuplicates: true,
-    });
-    avatarCount += result.count;
+      const result = await prisma.avatarCatalog.createMany({
+        data: records,
+        skipDuplicates: true,
+      });
+      avatarCount += result.count;
+    }
+
+    console.log(`✓ ${avatarCount} record avatar inseriti (duplicate ignorati).`);
+  } else {
+    console.log('ℹ Avatar globali non trovati — esegui prima seed-avatars.ts');
   }
-
-  console.log(`✓ ${avatarCount} record avatar inseriti (duplicate ignorati).`);
 }
 
 main()

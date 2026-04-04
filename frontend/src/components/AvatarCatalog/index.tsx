@@ -5,20 +5,19 @@ import './AvatarCatalog.css';
 
 interface AvatarCatalogProps {
   avatars: AvatarItem[];
-  currentAvatarName: string | undefined;
-  onConfirm: (avatarName: string) => Promise<void>;
+  onConfirm: (avatarId: string) => Promise<void>;
   onClose: () => void;
 }
 
 export function AvatarCatalog({
   avatars,
-  currentAvatarName,
   onConfirm,
   onClose,
 }: AvatarCatalogProps) {
+  const currentEquipped = avatars.find((a) => a.equipped) ?? null;
   const firstUnlocked = avatars.find((a) => a.unlocked) ?? null;
   const [selected, setSelected] = useState<AvatarItem | null>(
-    avatars.find((a) => a.avatarName === currentAvatarName) ?? firstUnlocked,
+    currentEquipped ?? firstUnlocked,
   );
   const [saving, setSaving] = useState(false);
 
@@ -30,13 +29,13 @@ export function AvatarCatalog({
   };
 
   const handleConfirm = async () => {
-    if (!selected || !selected.unlocked || selected.avatarName === currentAvatarName) {
+    if (!selected || !selected.unlocked || selected.equipped) {
       onClose();
       return;
     }
     setSaving(true);
     try {
-      await onConfirm(selected.avatarName);
+      await onConfirm(selected.avatarId);
       onClose();
     } finally {
       setSaving(false);
@@ -67,7 +66,7 @@ export function AvatarCatalog({
           {selected && selected.unlocked ? (
             <img
               src={selected.url}
-              alt={selected.avatarName}
+              alt={selected.name}
               className="avatar-catalog__preview-img"
             />
           ) : (
@@ -77,9 +76,7 @@ export function AvatarCatalog({
           )}
           {selected && (
             <p className="avatar-catalog__preview-name">
-              {selected.unlocked
-                ? selected.avatarName.replace(/\.[^.]+$/, '').replace(/-/g, ' ')
-                : 'Bloccato'}
+              {selected.unlocked ? selected.name : 'Bloccato'}
             </p>
           )}
         </div>
@@ -87,8 +84,7 @@ export function AvatarCatalog({
         {/* Grid */}
         <div className="avatar-catalog__grid">
           {avatars.map((avatar) => {
-            const isActive = selected?.avatarName === avatar.avatarName;
-            const isCurrent = avatar.avatarName === currentAvatarName;
+            const isActive = selected?.avatarId === avatar.avatarId;
             return (
               <button
                 key={avatar.id}
@@ -96,7 +92,7 @@ export function AvatarCatalog({
                   'avatar-catalog__item',
                   isActive && 'avatar-catalog__item--active',
                   !avatar.unlocked && 'avatar-catalog__item--locked',
-                  isCurrent && 'avatar-catalog__item--current',
+                  avatar.equipped && 'avatar-catalog__item--current',
                 ]
                   .filter(Boolean)
                   .join(' ')}
@@ -104,18 +100,14 @@ export function AvatarCatalog({
                 disabled={!avatar.unlocked}
                 aria-label={
                   avatar.unlocked
-                    ? avatar.avatarName
-                    : `${avatar.avatarName} (bloccato)`
+                    ? avatar.name
+                    : `${avatar.name} (bloccato)`
                 }
-                title={
-                  avatar.unlocked
-                    ? avatar.avatarName.replace(/\.[^.]+$/, '').replace(/-/g, ' ')
-                    : 'Avatar bloccato'
-                }
+                title={avatar.unlocked ? avatar.name : 'Avatar bloccato'}
               >
                 <img
                   src={avatar.url}
-                  alt={avatar.avatarName}
+                  alt={avatar.name}
                   className="avatar-catalog__item-img"
                 />
                 {!avatar.unlocked && (
@@ -123,7 +115,7 @@ export function AvatarCatalog({
                     🔒
                   </div>
                 )}
-                {isCurrent && avatar.unlocked && (
+                {avatar.equipped && avatar.unlocked && (
                   <div className="avatar-catalog__item-current-badge" aria-hidden>
                     ✓
                   </div>

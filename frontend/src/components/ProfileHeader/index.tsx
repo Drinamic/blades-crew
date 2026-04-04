@@ -6,7 +6,7 @@ import './ProfileHeader.css';
 interface ProfileHeaderProps {
   user: AuthUser;
   avatars: AvatarItem[];
-  onAvatarChange: (avatarName: string) => Promise<void>;
+  onAvatarChange: (avatarId: string) => Promise<void>;
 }
 
 export function ProfileHeader({ user, avatars, onAvatarChange }: ProfileHeaderProps) {
@@ -15,11 +15,6 @@ export function ProfileHeader({ user, avatars, onAvatarChange }: ProfileHeaderPr
 
   const roleLabel =
     user.role === 'SUPER_ADMIN' ? 'Super Admin' : user.role === 'ADMIN' ? 'Admin' : null;
-
-  /** Nome file dell'avatar corrente (estratto dall'URL MinIO) */
-  const currentAvatarName = user.avatarUrl
-    ? user.avatarUrl.split('/').pop()
-    : undefined;
 
   return (
     <>
@@ -60,7 +55,6 @@ export function ProfileHeader({ user, avatars, onAvatarChange }: ProfileHeaderPr
       {catalogOpen && (
         <AvatarCatalog
           avatars={avatars}
-          currentAvatarName={currentAvatarName}
           onConfirm={onAvatarChange}
           onClose={() => setCatalogOpen(false)}
         />

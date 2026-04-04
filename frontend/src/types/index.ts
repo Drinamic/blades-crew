@@ -306,12 +306,19 @@ export interface Mission {
 // --- Avatars ---
 
 export interface AvatarItem {
+  /** ID del record avatar_catalog (per-utente) */
   id: string;
+  /** ID della voce nel catalogo globale Avatar */
+  avatarId: string;
+  /** Nome leggibile (es. "Dragoon") */
+  name: string;
   /** Nome file nel bucket MinIO "avatars" (es. "dragoon.jpg") */
-  avatarName: string;
+  imageKey: string;
   /** URL pubblico MinIO completo */
   url: string;
   unlocked: boolean;
+  /** true se questo è l'avatar attualmente equipaggiato */
+  equipped: boolean;
   unlockedAt?: string | null;
 }
 

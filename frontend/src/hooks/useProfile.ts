@@ -12,7 +12,7 @@ interface UseProfileReturn {
   badges: AppBadge[];
   avatars: AvatarItem[];
   loading: boolean;
-  updateAvatar: (avatarName: string) => Promise<void>;
+  updateAvatar: (avatarId: string) => Promise<void>;
 }
 
 export function useProfile(): UseProfileReturn {
@@ -53,9 +53,9 @@ export function useProfile(): UseProfileReturn {
    * poi aggiorna lo stato globale del profilo.
    */
   const updateAvatar = useCallback(
-    async (avatarName: string) => {
+    async (avatarId: string) => {
       try {
-        const { avatarUrl } = await avatarsService.select(avatarName);
+        const { avatarUrl } = await avatarsService.select(avatarId);
         if (user) {
           updateUser({ ...user, avatarUrl });
         }

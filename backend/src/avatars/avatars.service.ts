@@ -8,38 +8,17 @@ import { PrismaService } from '../prisma/prisma.service';
 import { StorageService, MINIO_BUCKETS } from '../storage/storage.service';
 import { SelectAvatarDto } from './dto/select-avatar.dto';
 
-// ─── Catalogo avatar disponibili nel bucket MinIO ────────────────────────────
-
-/** Nomi file caricati nel bucket MinIO "avatars". */
-export const AVATAR_FILENAMES: string[] = [
-  'tsubasa-otori.jpg',
-  'takao-aoki-1.jpg',
-  'shu-Kurenai.jpg',
-  'ray-kon-2.jpg',
-  'ray-kon-1.jpg',
-  'max-tate-1.jpg',
-  'manab-saien-2.jpg',
-  'manab-saien-1.jpg',
-  'lain-valhalla.jpg',
-  'kai-hiwatari-2.jpg',
-  'kai-hiwatari-1.jpg',
-  'driger-2.jpg',
-  'driger-1.jpg',
-  'dranzer.jpg',
-  'dragoon.jpg',
-  'daigo-kKurogami-1.jpg',
-];
-
-/** Avatar sbloccati di default per ogni nuovo utente (starter pack). */
-export const STARTER_AVATARS: string[] = ['dragoon.jpg', 'dranzer.jpg', 'driger-1.jpg'];
-
 // ─── Tipo risposta ────────────────────────────────────────────────────────────
 
 export interface AvatarItem {
   id: string;
-  avatarName: string;
+  avatarId: string;
+  name: string;
+  imageKey: string;
+  /** URL pubblico MinIO completo */
   url: string;
   unlocked: boolean;
+  equipped: boolean;
   unlockedAt: Date | null;
 }
 
@@ -58,33 +37,29 @@ export class AvatarsService {
 
   /**
    * Lazy-init: crea i record avatar_catalog per un utente se mancanti.
-   * Gli avatar nello STARTER_AVATARS vengono sbloccati automaticamente.
-   * Idempotente: usa upsert, sicuro da chiamare più volte.
+   * Gli avatar con isStarter=true vengono sbloccati automaticamente.
+   * Idempotente: usa createMany con skipDuplicates.
    */
   async ensureUserAvatars(userId: string): Promise<void> {
+    const allAvatars = await this.prisma.avatar.findMany();
     const now = new Date();
 
-    await Promise.all(
-      AVATAR_FILENAMES.map((avatarName) => {
-        const isStarter = STARTER_AVATARS.includes(avatarName);
-        return this.prisma.avatarCatalog.upsert({
-          where: { userId_avatarName: { userId, avatarName } },
-          create: {
-            userId,
-            avatarName,
-            unlocked: isStarter,
-            unlockedAt: isStarter ? now : null,
-          },
-          update: {},
-        });
-      }),
-    );
+    await this.prisma.avatarCatalog.createMany({
+      data: allAvatars.map((avatar) => ({
+        userId,
+        avatarId: avatar.id,
+        unlocked: avatar.isStarter,
+        unlockedAt: avatar.isStarter ? now : null,
+        equipped: false,
+      })),
+      skipDuplicates: true,
+    });
   }
 
-  // ─── GET: avatar sbloccati dell'utente ────────────────────────────────────
+  // ─── GET: tutti gli avatar del catalogo per l'utente ─────────────────────
 
   /**
-   * Restituisce tutti gli avatar sbloccati dell'utente con URL MinIO.
+   * Restituisce tutti gli avatar (sbloccati e bloccati) con URL MinIO.
    * Se l'utente non ha ancora record, li crea (lazy-init).
    */
   async getMyAvatars(userId: string): Promise<AvatarItem[]> {
@@ -92,15 +67,18 @@ export class AvatarsService {
 
     const records = await this.prisma.avatarCatalog.findMany({
       where: { userId },
-      // Sbloccati per primi (per unlockedAt asc), poi i bloccati
-      orderBy: [{ unlocked: 'desc' }, { unlockedAt: 'asc' }, { avatarName: 'asc' }],
+      include: { avatar: true },
+      orderBy: [{ unlocked: 'desc' }, { unlockedAt: 'asc' }, { avatar: { name: 'asc' } }],
     });
 
     return records.map((r) => ({
       id: r.id,
-      avatarName: r.avatarName,
-      url: this.storage.buildPublicUrl(MINIO_BUCKETS.AVATARS, r.avatarName),
+      avatarId: r.avatarId,
+      name: r.avatar.name,
+      imageKey: r.avatar.imageKey,
+      url: this.storage.buildPublicUrl(MINIO_BUCKETS.AVATARS, r.avatar.imageKey),
       unlocked: r.unlocked,
+      equipped: r.equipped,
       unlockedAt: r.unlockedAt,
     }));
   }
@@ -108,35 +86,46 @@ export class AvatarsService {
   // ─── PATCH: seleziona avatar ──────────────────────────────────────────────
 
   /**
-   * Imposta l'avatar dell'utente.
-   * Valida che l'avatar sia sbloccato prima di aggiornare User.avatarUrl.
-   * Ritorna il nuovo avatarUrl (URL MinIO completo).
+   * Imposta l'avatar equipaggiato dell'utente.
+   * Valida che l'avatar sia sbloccato, poi imposta equipped=true su questo
+   * e equipped=false su tutti gli altri. Aggiorna anche User.avatarUrl.
    */
   async selectAvatar(
     userId: string,
     dto: SelectAvatarDto,
   ): Promise<{ avatarUrl: string }> {
-    // Verifica che l'avatar esista nel catalogo e sia sbloccato
     const record = await this.prisma.avatarCatalog.findUnique({
-      where: { userId_avatarName: { userId, avatarName: dto.avatarName } },
+      where: { userId_avatarId: { userId, avatarId: dto.avatarId } },
+      include: { avatar: true },
     });
 
     if (!record) {
       throw new NotFoundException(
-        `Avatar "${dto.avatarName}" non trovato nel catalogo.`,
+        `Avatar "${dto.avatarId}" non trovato nel catalogo.`,
       );
     }
 
     if (!record.unlocked) {
       throw new ForbiddenException(
-        `Avatar "${dto.avatarName}" non ancora sbloccato.`,
+        `Avatar "${record.avatar.name}" non ancora sbloccato.`,
       );
     }
 
     const avatarUrl = this.storage.buildPublicUrl(
       MINIO_BUCKETS.AVATARS,
-      dto.avatarName,
+      record.avatar.imageKey,
     );
+
+    // Deseleziona tutti, poi seleziona il nuovo
+    await this.prisma.avatarCatalog.updateMany({
+      where: { userId, equipped: true },
+      data: { equipped: false },
+    });
+
+    await this.prisma.avatarCatalog.update({
+      where: { userId_avatarId: { userId, avatarId: dto.avatarId } },
+      data: { equipped: true },
+    });
 
     await this.prisma.user.update({
       where: { id: userId },
@@ -149,29 +138,36 @@ export class AvatarsService {
   // ─── Sblocca avatar (chiamato da missioni/eventi) ─────────────────────────
 
   /**
-   * Sblocca un avatar specifico per un utente.
-   * Usato dal sistema missioni o da eventi di gioco.
+   * Sblocca un avatar specifico per un utente tramite avatarId.
    * Crea il record se non esiste ancora.
    */
-  async unlockAvatar(userId: string, avatarName: string): Promise<AvatarItem> {
-    if (!AVATAR_FILENAMES.includes(avatarName)) {
+  async unlockAvatar(userId: string, avatarId: string): Promise<AvatarItem> {
+    const avatar = await this.prisma.avatar.findUnique({
+      where: { id: avatarId },
+    });
+
+    if (!avatar) {
       throw new NotFoundException(
-        `Avatar "${avatarName}" non presente nel catalogo globale.`,
+        `Avatar "${avatarId}" non presente nel catalogo globale.`,
       );
     }
 
     const now = new Date();
     const record = await this.prisma.avatarCatalog.upsert({
-      where: { userId_avatarName: { userId, avatarName } },
-      create: { userId, avatarName, unlocked: true, unlockedAt: now },
+      where: { userId_avatarId: { userId, avatarId } },
+      create: { userId, avatarId, unlocked: true, unlockedAt: now, equipped: false },
       update: { unlocked: true, unlockedAt: now },
+      include: { avatar: true },
     });
 
     return {
       id: record.id,
-      avatarName: record.avatarName,
-      url: this.storage.buildPublicUrl(MINIO_BUCKETS.AVATARS, avatarName),
+      avatarId: record.avatarId,
+      name: record.avatar.name,
+      imageKey: record.avatar.imageKey,
+      url: this.storage.buildPublicUrl(MINIO_BUCKETS.AVATARS, record.avatar.imageKey),
       unlocked: record.unlocked,
+      equipped: record.equipped,
       unlockedAt: record.unlockedAt,
     };
   }

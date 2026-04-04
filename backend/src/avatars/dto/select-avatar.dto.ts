@@ -1,8 +1,8 @@
 import { IsString, IsNotEmpty } from 'class-validator';
 
 export class SelectAvatarDto {
-  /** Nome file avatar nel bucket MinIO "avatars" (es. "dragoon.jpg") */
+  /** ID dell'avatar nel catalogo globale */
   @IsString()
   @IsNotEmpty()
-  avatarName: string;
+  avatarId: string;
 }
