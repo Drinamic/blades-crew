@@ -91,6 +91,11 @@ export class AuthService {
       throw new UnauthorizedException('Credenziali non valide.');
     }
 
+    // Rinnova missioni scadute (best-effort, non blocca il login)
+    this.missionsService
+      .renewExpiredMissions(user.id)
+      .catch(() => {/* best-effort */});
+
     // Aggiorna login streak e traccia l'evento
     const { loginStreak, isFirstLogin } = await this.updateLoginStreak(user.id, user.lastLoginAt);
 
@@ -119,12 +124,24 @@ export class AuthService {
   }
 
   /**
-   * Aggiorna lastLoginAt e loginStreak dell'utente.
-   * - Stesso giorno → nessun cambio streak
-   * - Giorno precedente → streak++
-   * - Più di un giorno fa → streak = 1
+   * Ritorna la data nel formato "YYYY-MM-DD" nel fuso orario specificato.
+   * Usando 'sv-SE' si ottiene il formato ISO senza dipendenze esterne.
+   *
+   * FIX timezone: il confronto avviene in ora locale (Europe/Rome), non UTC.
+   * Senza questo fix, un utente che accede alle 23:00 CET e poi alle 00:30
+   * del giorno successivo risulterebbe nello stesso giorno UTC, azzerando lo streak.
    */
-  private async updateLoginStreak(
+  static localDay(date: Date, timezone = 'Europe/Rome'): string {
+    return date.toLocaleDateString('sv-SE', { timeZone: timezone });
+  }
+
+  /**
+   * Aggiorna lastLoginAt e loginStreak dell'utente.
+   * - Stesso giorno locale → nessun cambio streak (idempotente)
+   * - Giorno precedente locale → streak++
+   * - Più di un giorno fa → streak = 1 (reset)
+   */
+  async updateLoginStreak(
     userId: string,
     lastLoginAt: Date | null,
   ): Promise<{ loginStreak: number; isFirstLogin: boolean }> {
@@ -132,31 +149,25 @@ export class AuthService {
     const now = new Date();
 
     let newStreak = 1;
+
     if (lastLoginAt) {
-      const lastDay = new Date(lastLoginAt);
-      lastDay.setUTCHours(0, 0, 0, 0);
-
-      const today = new Date(now);
-      today.setUTCHours(0, 0, 0, 0);
-
-      const yesterday = new Date(today);
-      yesterday.setUTCDate(yesterday.getUTCDate() - 1);
-
       const user = await this.prisma.user.findUnique({
         where: { id: userId },
         select: { loginStreak: true },
       });
       const currentStreak = user?.loginStreak ?? 0;
 
-      if (lastDay.getTime() === today.getTime()) {
-        // Stesso giorno: non cambia lo streak
-        newStreak = currentStreak;
-      } else if (lastDay.getTime() === yesterday.getTime()) {
-        // Giorno consecutivo
-        newStreak = currentStreak + 1;
+      const lastDay = AuthService.localDay(lastLoginAt);
+      const today = AuthService.localDay(now);
+      // "ieri" = 24 ore fa in tempo assoluto, poi convertito in giorno locale
+      const yesterday = AuthService.localDay(new Date(now.getTime() - 86_400_000));
+
+      if (lastDay === today) {
+        newStreak = currentStreak; // stesso giorno, nessun cambio
+      } else if (lastDay === yesterday) {
+        newStreak = currentStreak + 1; // giorno consecutivo
       } else {
-        // Streak spezzata
-        newStreak = 1;
+        newStreak = 1; // streak spezzata
       }
     }
 

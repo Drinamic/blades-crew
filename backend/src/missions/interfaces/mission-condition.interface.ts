@@ -22,7 +22,8 @@ export type MissionConditionType =
   // ── Login-based ─────────────────────────────────────────────────────────
   | 'firstLogin'             // Accedi per la prima volta
   | 'firstMatch'             // Gioca il tuo primo match
-  | 'dailyStreak';           // Accedi per N giorni consecutivi
+  | 'dailyStreak'            // Accedi per N giorni consecutivi
+  | 'totalLogins';           // Raggiungi N login totali (lifetime)
 
 export interface MissionCondition {
   type: MissionConditionType;

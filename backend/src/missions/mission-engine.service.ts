@@ -8,6 +8,11 @@ import {
   TournamentMissionContext,
   LoginMissionContext,
 } from './interfaces/mission-condition.interface';
+import {
+  MATCH_HANDLERS,
+  TOURNAMENT_HANDLERS,
+  LOGIN_HANDLERS,
+} from './handlers/condition-handlers';
 
 /**
  * MissionEngineService aggiorna il progresso delle missioni in modo deterministico.
@@ -17,8 +22,10 @@ import {
  * - updateAfterTournament() → chiamato da RoundsService a fine torneo
  * - updateAfterLogin()      → chiamato da AuthService al login
  *
- * Le missioni DAILY/WEEKLY devono avere expiresAt impostato al momento della
- * creazione del record UserMission (gestito da MissionsService.assignToAll).
+ * Estensibilità:
+ *   Per aggiungere una nuova condizione, aggiungila in handlers/condition-handlers.ts
+ *   nel registro appropriato (MATCH_HANDLERS / TOURNAMENT_HANDLERS / LOGIN_HANDLERS).
+ *   Nessuna modifica a questo file è necessaria.
  */
 @Injectable()
 export class MissionEngineService {
@@ -45,34 +52,21 @@ export class MissionEngineService {
     );
   }
 
-  /** Aggiorna le missioni legate al login (firstLogin, dailyStreak). */
+  /** Aggiorna le missioni legate al login (firstLogin, dailyStreak, totalLogins). */
   async updateAfterLogin(ctx: LoginMissionContext): Promise<void> {
     const { userId } = ctx;
 
     const userMissions = await this.loadActiveMissions(userId, [
       'firstLogin',
       'dailyStreak',
+      'totalLogins',
     ]);
 
     for (const um of userMissions) {
       const condition = um.mission.condition as unknown as MissionCondition;
 
       if (condition.type === 'dailyStreak') {
-        // Per dailyStreak impostiamo il progresso al valore corrente dello streak
-        const newProgress = ctx.loginStreak;
-        const completed = newProgress >= condition.target;
-        await this.prisma.userMission.update({
-          where: { id: um.id },
-          data: {
-            progress: newProgress,
-            completed,
-            completedAt: completed ? new Date() : null,
-          },
-        });
-        if (completed) {
-          this.logger.log(`Missione "${um.mission.name}" completata (dailyStreak).`);
-          await this.awardMissionReward(userId, um.mission);
-        }
+        await this.applyStreak(um, userId, ctx.loginStreak);
         continue;
       }
 
@@ -105,7 +99,6 @@ export class MissionEngineService {
     for (const um of userMissions) {
       const condition = um.mission.condition as unknown as MissionCondition;
 
-      // allFinishTypes è speciale: richiede una query DB per il conteggio
       if (condition.type === 'allFinishTypes') {
         await this.updateAllFinishTypes(um, userId);
         continue;
@@ -113,7 +106,6 @@ export class MissionEngineService {
 
       const delta = this.calcDeltaForMatch(condition, ctx, userId, isWinner);
       if (delta === 0) continue;
-
       await this.applyDelta(um, userId, delta);
     }
   }
@@ -139,7 +131,7 @@ export class MissionEngineService {
     }
   }
 
-  // ─── Calcolo delta progresso ───────────────────────────────────────────────
+  // ─── Calcolo delta (delegato ai handler registry) ─────────────────────────
 
   private calcDeltaForMatch(
     condition: MissionCondition,
@@ -147,113 +139,65 @@ export class MissionEngineService {
     userId: string,
     isWinner: boolean,
   ): number {
-    switch (condition.type as MissionConditionType) {
-      // ── Vittorie ────────────────────────────────────────────────────────────
-      case 'matchesWon':
-        return isWinner ? 1 : 0;
-
-      // ── Match giocati ───────────────────────────────────────────────────────
-      case 'matchesPlayed':
-      case 'firstMatch':
-        return 1; // qualunque partecipante, vinto o perso
-
-      // ── Round totali ────────────────────────────────────────────────────────
-      case 'roundsPlayed':
-        return ctx.rounds.length;
-
-      // ── Round vinti ─────────────────────────────────────────────────────────
-      case 'roundsWon':
-        return ctx.rounds.filter((r) => r.winnerId === userId).length;
-
-      // ── Finish generici ─────────────────────────────────────────────────────
-      case 'anyFinish':
-        return ctx.rounds.filter((r) => r.winnerId === userId).length;
-
-      // ── Finish specifici ────────────────────────────────────────────────────
-      case 'extremeFinish':
-        return this.countWonRoundsByResult(ctx.rounds, userId, 'EXTREME');
-
-      case 'burstFinish':
-        return this.countWonRoundsByResult(ctx.rounds, userId, 'BURST');
-
-      case 'spinFinish':
-        return this.countWonRoundsByResult(ctx.rounds, userId, 'SPIN');
-
-      case 'overFinish':
-        return this.countWonRoundsByResult(ctx.rounds, userId, 'OVER');
-
-      // ── Match perfetto: l'avversario non vince nessun round ─────────────────
-      case 'perfectMatch': {
-        if (!isWinner) return 0;
-        const loserId = userId === ctx.winnerId ? ctx.loserId : ctx.winnerId;
-        const loserWonRounds = ctx.rounds.filter((r) => r.winnerId === loserId).length;
-        return loserWonRounds === 0 ? 1 : 0;
-      }
-
-      // ── Multi-Burst: N burst nello stesso match ──────────────────────────────
-      case 'multiBurst': {
-        const bursts = this.countWonRoundsByResult(ctx.rounds, userId, 'BURST');
-        return bursts >= condition.target ? 1 : 0;
-      }
-
-      // ── Tipo condizione torneo/login non valutato qui ────────────────────────
-      case 'tournamentParticipation':
-      case 'tournamentWin':
-      case 'firstLogin':
-      case 'dailyStreak':
-      case 'allFinishTypes': // gestito separatamente
-        return 0;
-
-      default:
-        return 0;
-    }
+    const handler = MATCH_HANDLERS[condition.type as MissionConditionType];
+    return handler ? handler(ctx, userId, isWinner, condition) : 0;
   }
 
   private calcDeltaForTournament(
     condition: MissionCondition,
     isWinner: boolean,
   ): number {
-    switch (condition.type as MissionConditionType) {
-      case 'tournamentParticipation':
-        return 1;
-      case 'tournamentWin':
-        return isWinner ? 1 : 0;
-      default:
-        return 0;
-    }
+    const handler = TOURNAMENT_HANDLERS[condition.type as MissionConditionType];
+    return handler ? handler(isWinner) : 0;
   }
 
   private calcDeltaForLogin(
     condition: MissionCondition,
     ctx: LoginMissionContext,
   ): number {
-    switch (condition.type as MissionConditionType) {
-      case 'firstLogin':
-        return ctx.isFirstLogin ? 1 : 0;
-
-      case 'dailyStreak':
-        // Progress = streak corrente; settiamo direttamente tramite override
-        return 0; // gestito separatamente sotto
-
-      case 'firstMatch':
-        // Non completata ancora e l'utente non ha mai giocato → non fa nulla al login
-        return 0;
-
-      default:
-        return 0;
-    }
+    const handler = LOGIN_HANDLERS[condition.type as MissionConditionType];
+    return handler ? handler(ctx, condition) : 0;
   }
 
   // ─── Handler speciali ─────────────────────────────────────────────────────
 
   /**
-   * allFinishTypes: conta i tipi di finish distinti vinti dall'utente.
+   * dailyStreak: imposta il progresso direttamente al valore corrente dello streak
+   * (logica set-based, non delta).
+   */
+  private async applyStreak(
+    um: { id: string; progress: number; mission: { name: string; rewardBadgeId: string | null; condition: unknown } },
+    userId: string,
+    loginStreak: number,
+  ): Promise<void> {
+    const condition = um.mission.condition as unknown as MissionCondition;
+    // Idempotenza: non retrocedere il progresso (streak può aumentare ma mai diminuire
+    // nella stessa sessione; il reset avviene tramite renewExpiredMissions).
+    const newProgress = Math.max(um.progress, loginStreak);
+    if (newProgress === um.progress) return;
+
+    const completed = newProgress >= condition.target;
+    await this.prisma.userMission.update({
+      where: { id: um.id },
+      data: { progress: newProgress, completed, completedAt: completed ? new Date() : null },
+    });
+
+    if (completed) {
+      this.logger.log(`Missione "${um.mission.name}" completata (dailyStreak).`);
+      await this.awardMissionReward(userId, um.mission);
+    }
+  }
+
+  /**
+   * allFinishTypes: conta i tipi distinti di finish vinti dall'utente.
    * Il progresso viene impostato come valore assoluto (non delta).
+   * Il target viene letto dalla condition (non hardcoded).
    */
   private async updateAllFinishTypes(
-    um: { id: string; progress: number; mission: { name: string; rewardBadgeId: string | null } },
+    um: { id: string; progress: number; mission: { name: string; rewardBadgeId: string | null; condition: unknown } },
     userId: string,
   ): Promise<void> {
+    const condition = um.mission.condition as unknown as MissionCondition;
     const distinctTypes = await this.prisma.round.findMany({
       where: { winnerId: userId },
       select: { result: true },
@@ -261,31 +205,22 @@ export class MissionEngineService {
     });
 
     const newProgress = distinctTypes.length;
-    if (newProgress <= um.progress) return; // nessun cambiamento
+    if (newProgress <= um.progress) return;
 
-    const target = 4; // tutti e 4 i tipi: SPIN, OVER, BURST, EXTREME
-    const completed = newProgress >= target;
-
+    const completed = newProgress >= condition.target;
     await this.prisma.userMission.update({
       where: { id: um.id },
-      data: {
-        progress: newProgress,
-        completed,
-        completedAt: completed ? new Date() : null,
-      },
+      data: { progress: newProgress, completed, completedAt: completed ? new Date() : null },
     });
 
     if (completed) {
-      this.logger.log(`Utente: missione "${um.mission.name}" completata (allFinishTypes).`);
+      this.logger.log(`Missione "${um.mission.name}" completata (allFinishTypes).`);
       await this.awardMissionReward(userId, um.mission);
     }
   }
 
   // ─── Helpers ──────────────────────────────────────────────────────────────
 
-  /**
-   * Carica le missioni attive dell'utente non completate per i tipi di condizione indicati.
-   */
   private async loadActiveMissions(
     userId: string,
     conditionTypes: MissionConditionType[],
@@ -306,9 +241,6 @@ export class MissionEngineService {
     });
   }
 
-  /**
-   * Applica un delta di progresso a una UserMission e premia se completata.
-   */
   private async applyDelta(
     um: {
       id: string;
@@ -324,11 +256,7 @@ export class MissionEngineService {
 
     await this.prisma.userMission.update({
       where: { id: um.id },
-      data: {
-        progress: newProgress,
-        completed,
-        completedAt: completed ? new Date() : null,
-      },
+      data: { progress: newProgress, completed, completedAt: completed ? new Date() : null },
     });
 
     if (completed) {
@@ -337,34 +265,18 @@ export class MissionEngineService {
     }
   }
 
-  /**
-   * Assegna il badge reward di una missione completata (se presente).
-   * Idempotente: skipDuplicates previene doppio sblocco.
-   */
   private async awardMissionReward(
     userId: string,
     mission: { name: string; rewardBadgeId: string | null },
   ): Promise<void> {
     if (!mission.rewardBadgeId) return;
 
-    await this.prisma.userBadge.create({
-      data: { userId, badgeId: mission.rewardBadgeId },
-    }).catch(() => {
-      // Badge già sbloccato → silenzioso
-    });
+    await this.prisma.userBadge
+      .create({ data: { userId, badgeId: mission.rewardBadgeId } })
+      .catch(() => {
+        // Badge già sbloccato → silenzioso (idempotente)
+      });
 
-    this.logger.log(
-      `Badge reward assegnato: missione "${mission.name}", utente ${userId}.`,
-    );
-  }
-
-  private countWonRoundsByResult(
-    rounds: Array<{ result: string; winnerId: string | null }>,
-    userId: string,
-    result: string,
-  ): number {
-    return rounds.filter(
-      (r) => r.winnerId === userId && r.result === result,
-    ).length;
+    this.logger.log(`Badge assegnato: missione "${mission.name}", utente ${userId}.`);
   }
 }
