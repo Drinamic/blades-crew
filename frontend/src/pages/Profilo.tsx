@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faRightFromBracket } from '@fortawesome/free-solid-svg-icons';
 import { PageLayout } from '../components/layout/PageLayout';
 import { TopBar } from '../components/layout/TopBar';
-import { Button, SectionHeader, Spinner, Divider } from '../components/ui';
-import { MissionCard } from '../components/BadgeMissionCard';
+import { SectionHeader, Spinner, Divider } from '../components/ui';
 import { ProfileHeader } from '../components/ProfileHeader';
 import { StatsSection } from '../components/StatsSection';
 import { BadgeGrid } from '../components/BadgeGrid';
+import { MissionTabs } from '../components/MissionTabs';
 import { useProfile } from '../hooks/useProfile';
 import { useAuthContext } from '../context/AuthContext';
 import { missionsService } from '../services/missionsService';
@@ -16,7 +18,7 @@ export function ProfiloPage() {
   const { logout } = useAuthContext();
   const { user, stats, badges, avatars, loading, updateAvatar } = useProfile();
 
-  const [missions, setMissions] = useState<Mission[]>([]);
+  const [missions, setMissions]         = useState<Mission[]>([]);
   const [missionsLoading, setMissionsLoading] = useState(true);
 
   useEffect(() => {
@@ -28,10 +30,22 @@ export function ProfiloPage() {
       .finally(() => setMissionsLoading(false));
   }, [user]);
 
+  const logoutButton = (
+    <button
+      className="topbar__btn topbar__btn--logout"
+      onClick={logout}
+      aria-label="Logout"
+      title="Logout"
+    >
+      <FontAwesomeIcon icon={faRightFromBracket} />
+    </button>
+  );
+
   return (
-    <PageLayout header={<TopBar title="Profilo" />}>
+    <PageLayout header={<TopBar title="Profilo" right={logoutButton} />}>
       <div className="profilo-page animate-fade-in">
-        {/* Header: avatar + identity */}
+
+        {/* Avatar + identity */}
         {user && (
           <ProfileHeader user={user} avatars={avatars} onAvatarChange={updateAvatar} />
         )}
@@ -55,31 +69,21 @@ export function ProfiloPage() {
           </section>
         )}
 
-        {/* Missioni attive */}
-        {!missionsLoading && missions.length > 0 && (
+        {/* Missioni — tabs per tipo */}
+        {!missionsLoading && (
           <section>
-            <SectionHeader
-              title="🎯 Missioni"
-              action={
-                <span className="profilo-page__mission-count">
-                  {missions.filter((m) => m.status === 'completed').length}/{missions.length}
-                </span>
-              }
-            />
-            <div className="profilo-page__mission-list">
-              {missions.map((m) => (
-                <MissionCard key={m.id} mission={m} />
-              ))}
-            </div>
+            <SectionHeader title="🎯 Missioni" />
+            <MissionTabs missions={missions} />
           </section>
         )}
 
-        <Divider />
+        {missionsLoading && (
+          <div className="profilo-page__loading">
+            <Spinner size="sm" />
+          </div>
+        )}
 
-        {/* Logout */}
-        <Button variant="danger" fullWidth onClick={logout}>
-          Logout
-        </Button>
+        <Divider />
       </div>
     </PageLayout>
   );

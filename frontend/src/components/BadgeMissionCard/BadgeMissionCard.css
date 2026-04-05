@@ -133,7 +133,17 @@
   border: 1.5px solid var(--clr-border);
   border-radius: var(--radius-lg);
   padding: var(--sp-4);
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+/* Hover: lift leggero solo su missioni attive */
+.mission-card:not(.mission-card--completed):not(.mission-card--expired):hover {
+  transform: translateY(-2px);
+  border-color: var(--clr-border-hover);
+  box-shadow: var(--shadow-md);
 }
 
 .mission-card--completed {
@@ -143,6 +153,17 @@
 
 .mission-card--expired {
   opacity: 0.5;
+}
+
+/* Quasi completata: ≥75% progress */
+.mission-card--near {
+  border-color: rgba(255,179,71,0.45);
+  box-shadow: 0 0 14px rgba(255,179,71,0.10);
+}
+
+.mission-card--near:hover {
+  border-color: var(--clr-warning);
+  box-shadow: 0 0 18px rgba(255,179,71,0.18);
 }
 
 .mission-card__icon-wrap {
@@ -207,9 +228,10 @@
   flex-shrink: 0;
 }
 
-.mission-status--active    { background: rgba(58,240,255,0.12); color: var(--clr-accent);  }
-.mission-status--completed { background: rgba(58,255,158,0.14); color: var(--clr-success); }
-.mission-status--expired   { background: var(--clr-surface-3);  color: var(--clr-text-subtle); }
+.mission-status--active    { background: rgba(58,240,255,0.12);  color: var(--clr-accent);   }
+.mission-status--near      { background: rgba(255,179,71,0.14);  color: var(--clr-warning);  font-weight: var(--fw-bold); }
+.mission-status--completed { background: rgba(58,255,158,0.14);  color: var(--clr-success);  }
+.mission-status--expired   { background: var(--clr-surface-3);   color: var(--clr-text-subtle); }
 
 /* Progress */
 .mission-card__progress-wrap {
@@ -237,6 +259,11 @@
 .mission-card--completed .mission-card__progress-fill {
   background: linear-gradient(90deg, var(--clr-success), var(--clr-primary));
   box-shadow: 0 0 6px rgba(58,255,158,0.25);
+}
+
+.mission-card--near .mission-card__progress-fill {
+  background: linear-gradient(90deg, var(--clr-accent), var(--clr-warning));
+  box-shadow: 0 0 8px rgba(255,179,71,0.30);
 }
 
 .mission-card__progress-label {

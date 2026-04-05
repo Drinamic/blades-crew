@@ -72,6 +72,16 @@
   position: relative;
 }
 
+/* Logout button: danger color on hover */
+.topbar__btn--logout:hover {
+  color: var(--clr-danger);
+  background: rgba(255, 77, 109, 0.10);
+}
+
+.topbar__btn--logout:active {
+  opacity: 0.7;
+}
+
 .topbar__bell-badge {
   position: absolute;
   top: 4px;

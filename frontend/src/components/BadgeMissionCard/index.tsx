@@ -33,6 +33,8 @@ export function BadgeCard({ badge }: BadgeCardProps) {
 
 interface MissionCardProps {
   mission: Mission;
+  /** Nasconde il badge del tipo (es. quando usato dentro MissionTabs che comunica già il tipo) */
+  hideType?: boolean;
 }
 
 const TYPE_LABEL: Record<MissionType, string> = {
@@ -41,7 +43,7 @@ const TYPE_LABEL: Record<MissionType, string> = {
   TOURNAMENT: 'Permanente',
 };
 
-export function MissionCard({ mission }: MissionCardProps) {
+export function MissionCard({ mission, hideType = false }: MissionCardProps) {
   const isCompleted = mission.status === 'completed';
   const isExpired   = mission.status === 'expired';
   const isActive    = !isCompleted && !isExpired;
@@ -53,10 +55,13 @@ export function MissionCard({ mission }: MissionCardProps) {
       : null;
 
   const progressPct = progress != null ? Math.round(progress * 100) : null;
+  // Evidenzia missioni quasi completate: ≥75% ma non ancora done
+  const isNearComplete = isActive && progress != null && progress >= 0.75;
 
   let stateClass = '';
-  if (isCompleted) stateClass = 'mission-card--completed';
-  else if (isExpired) stateClass = 'mission-card--expired';
+  if (isCompleted)      stateClass = 'mission-card--completed';
+  else if (isExpired)   stateClass = 'mission-card--expired';
+  else if (isNearComplete) stateClass = 'mission-card--near';
   else if (!hasStarted) stateClass = 'mission-card--locked';
 
   return (
@@ -69,18 +74,18 @@ export function MissionCard({ mission }: MissionCardProps) {
         <div className="mission-card__header">
           <p className="mission-card__title">{mission.title}</p>
           <div className="mission-card__badges">
-            {mission.type && (
+            {!hideType && mission.type && (
               <span className={`mission-type mission-type--${mission.type.toLowerCase()}`}>
                 {TYPE_LABEL[mission.type]}
               </span>
             )}
-            <MissionStatusBadge status={mission.status} hasStarted={hasStarted} />
+            <MissionStatusBadge status={mission.status} hasStarted={hasStarted} isNearComplete={isNearComplete} />
           </div>
         </div>
         <p className="mission-card__desc">{mission.description}</p>
 
         {/* Progress bar */}
-        {progress != null && !isCompleted && !isExpired && (
+        {progress != null && !isExpired && (
           <div className="mission-card__progress-wrap">
             <div className="mission-card__progress-bar">
               <div
@@ -103,9 +108,20 @@ export function MissionCard({ mission }: MissionCardProps) {
   );
 }
 
-function MissionStatusBadge({ status, hasStarted }: { status?: string; hasStarted?: boolean }) {
+function MissionStatusBadge({
+  status,
+  hasStarted,
+  isNearComplete,
+}: {
+  status?: string;
+  hasStarted?: boolean;
+  isNearComplete?: boolean;
+}) {
   if (!status) return null;
   if (status === 'active') {
+    if (isNearComplete) {
+      return <span className="mission-status mission-status--near">Quasi!</span>;
+    }
     return (
       <span className="mission-status mission-status--active">
         {hasStarted ? 'In corso' : 'Non iniziata'}
@@ -119,3 +135,4 @@ function MissionStatusBadge({ status, hasStarted }: { status?: string; hasStarte
     </span>
   );
 }
+
