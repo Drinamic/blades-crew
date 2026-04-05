@@ -68,7 +68,13 @@ export class TournamentsService {
           },
           selectedCombos: {
             include: {
-              combo: { include: { blade: true, racket: true, bit: true } },
+              combo: {
+                include: {
+                  blade:  { include: { bladeCatalog:  true } },
+                  racket: { include: { racketCatalog: true } },
+                  bit:    { include: { bitCatalog:    true } },
+                },
+              },
             },
           },
         },
@@ -179,7 +185,15 @@ export class TournamentsService {
       },
       include: {
         selectedCombos: {
-          include: { combo: { include: { blade: true, racket: true, bit: true } } },
+          include: {
+            combo: {
+              include: {
+                blade:  { include: { bladeCatalog:  true } },
+                racket: { include: { racketCatalog: true } },
+                bit:    { include: { bitCatalog:    true } },
+              },
+            },
+          },
         },
       },
     });
