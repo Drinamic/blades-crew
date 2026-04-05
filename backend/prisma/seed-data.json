@@ -183,124 +183,113 @@
 	],
 
 	"missions": [
-		{
-			"name": "Primo Accesso",
-			"description": "Accedi all'app per la prima volta.",
-			"type": "TOURNAMENT",
-			"condition": { "type": "firstLogin", "target": 1 },
-			"reward": null
-		},
-		{
-			"name": "Prima Sfida",
-			"description": "Gioca il tuo primo match.",
-			"type": "TOURNAMENT",
-			"condition": { "type": "firstMatch", "target": 1 },
-			"reward": null
-		},
-		{
-			"name": "Guerriero",
-			"description": "Gioca 5 match (vinti o persi).",
-			"type": "WEEKLY",
-			"condition": { "type": "matchesPlayed", "target": 5 },
-			"reward": null
-		},
-		{
-			"name": "Campione",
-			"description": "Vinci 3 match.",
-			"type": "WEEKLY",
-			"condition": { "type": "matchesWon", "target": 3 },
-			"reward": null
-		},
-		{
-			"name": "Maestro del Ring",
-			"description": "Vinci 10 match in totale.",
-			"type": "TOURNAMENT",
-			"condition": { "type": "matchesWon", "target": 10 },
-			"reward": null
-		},
-		{
-			"name": "Resistente",
-			"description": "Gioca 20 round.",
-			"type": "WEEKLY",
-			"condition": { "type": "roundsPlayed", "target": 20 },
-			"reward": null
-		},
-		{
-			"name": "Preciso",
-			"description": "Vinci 10 round.",
-			"type": "WEEKLY",
-			"condition": { "type": "roundsWon", "target": 10 },
-			"reward": null
-		},
-		{
-			"name": "Dominio Totale",
-			"description": "Ottieni 3 finish di qualsiasi tipo come vincitore.",
-			"type": "DAILY",
-			"condition": { "type": "anyFinish", "target": 3 },
-			"reward": null
-		},
-		{
-			"name": "Collezionista",
-			"description": "Ottieni almeno un finish di tutti e 4 i tipi (Spin, Over, Burst, Extreme).",
-			"type": "TOURNAMENT",
-			"condition": { "type": "allFinishTypes", "target": 4 },
-			"reward": null
-		},
-		{
-			"name": "Schiacciante",
-			"description": "Ottieni 2 Burst Finish in un singolo match.",
-			"type": "WEEKLY",
-			"condition": { "type": "multiBurst", "target": 2 },
-			"reward": null
-		},
-		{
-			"name": "Limite Estremo",
-			"description": "Ottieni 3 Extreme Finish.",
-			"type": "WEEKLY",
-			"condition": { "type": "extremeFinish", "target": 3 },
-			"reward": null
-		},
-		{
-			"name": "Esplosivo",
-			"description": "Ottieni 5 Burst Finish.",
-			"type": "TOURNAMENT",
-			"condition": { "type": "burstFinish", "target": 5 },
-			"reward": null
-		},
-		{
-			"name": "Match Perfetto",
-			"description": "Vinci un match senza che l'avversario conquisti nessun round.",
-			"type": "TOURNAMENT",
-			"condition": { "type": "perfectMatch", "target": 1 },
-			"reward": null
-		},
-		{
-			"name": "Fedele",
-			"description": "Accedi per 3 giorni consecutivi.",
-			"type": "WEEKLY",
-			"condition": { "type": "dailyStreak", "target": 3 },
-			"reward": null
-		},
-		{
-			"name": "Devoto",
-			"description": "Accedi per 7 giorni consecutivi.",
-			"type": "WEEKLY",
-			"condition": { "type": "dailyStreak", "target": 7 },
-			"reward": null
-		},
-		{
-			"name": "Partecipante",
-			"description": "Partecipa a un torneo.",
-			"type": "TOURNAMENT",
-			"condition": { "type": "tournamentParticipation", "target": 1 },
-			"reward": null
-		},
-		{
-			"name": "Campione del Torneo",
-			"description": "Vinci un torneo.",
-			"type": "TOURNAMENT",
-			"condition": { "type": "tournamentWin", "target": 1 },
-			"reward": null
-		}
+
+		{ "name": "Primo Accesso",  "description": "Accedi all'app per la prima volta.", "type": "TOURNAMENT", "condition": { "type": "firstLogin",  "target": 1 }, "reward": null },
+		{ "name": "Prima Sfida",    "description": "Gioca il tuo primo match.",          "type": "TOURNAMENT", "condition": { "type": "firstMatch", "target": 1 }, "reward": null },
+
+		{ "name": "Combattente I",   "description": "Gioca 1 match in totale.",   "type": "TOURNAMENT", "condition": { "type": "matchesPlayed", "target": 1   }, "reward": null },
+		{ "name": "Combattente II",  "description": "Gioca 5 match in totale.",   "type": "TOURNAMENT", "condition": { "type": "matchesPlayed", "target": 5   }, "reward": null },
+		{ "name": "Combattente III", "description": "Gioca 10 match in totale.",  "type": "TOURNAMENT", "condition": { "type": "matchesPlayed", "target": 10  }, "reward": null },
+		{ "name": "Combattente IV",  "description": "Gioca 20 match in totale.",  "type": "TOURNAMENT", "condition": { "type": "matchesPlayed", "target": 20  }, "reward": null },
+		{ "name": "Combattente V",   "description": "Gioca 30 match in totale.",  "type": "TOURNAMENT", "condition": { "type": "matchesPlayed", "target": 30  }, "reward": null },
+		{ "name": "Combattente VI",  "description": "Gioca 40 match in totale.",  "type": "TOURNAMENT", "condition": { "type": "matchesPlayed", "target": 40  }, "reward": null },
+		{ "name": "Combattente VII", "description": "Gioca 50 match in totale.",  "type": "TOURNAMENT", "condition": { "type": "matchesPlayed", "target": 50  }, "reward": null },
+		{ "name": "Combattente VIII","description": "Gioca 75 match in totale.",  "type": "TOURNAMENT", "condition": { "type": "matchesPlayed", "target": 75  }, "reward": null },
+		{ "name": "Leggenda",        "description": "Gioca 100 match in totale.", "type": "TOURNAMENT", "condition": { "type": "matchesPlayed", "target": 100 }, "reward": null },
+
+		{ "name": "Vittoria I",          "description": "Vinci 1 match in totale.",   "type": "TOURNAMENT", "condition": { "type": "matchesWon", "target": 1   }, "reward": null },
+		{ "name": "Vittoria II",         "description": "Vinci 5 match in totale.",   "type": "TOURNAMENT", "condition": { "type": "matchesWon", "target": 5   }, "reward": null },
+		{ "name": "Vittoria III",        "description": "Vinci 10 match in totale.",  "type": "TOURNAMENT", "condition": { "type": "matchesWon", "target": 10  }, "reward": null },
+		{ "name": "Vittoria IV",         "description": "Vinci 20 match in totale.",  "type": "TOURNAMENT", "condition": { "type": "matchesWon", "target": 20  }, "reward": null },
+		{ "name": "Vittoria V",          "description": "Vinci 30 match in totale.",  "type": "TOURNAMENT", "condition": { "type": "matchesWon", "target": 30  }, "reward": null },
+		{ "name": "Vittoria VI",         "description": "Vinci 50 match in totale.",  "type": "TOURNAMENT", "condition": { "type": "matchesWon", "target": 50  }, "reward": null },
+		{ "name": "Invincibile",         "description": "Vinci 100 match in totale.", "type": "TOURNAMENT", "condition": { "type": "matchesWon", "target": 100 }, "reward": null },
+
+		{ "name": "Sfidante I",   "description": "Gioca 1 round in totale.",   "type": "TOURNAMENT", "condition": { "type": "roundsPlayed", "target": 1   }, "reward": null },
+		{ "name": "Sfidante II",  "description": "Gioca 5 round in totale.",   "type": "TOURNAMENT", "condition": { "type": "roundsPlayed", "target": 5   }, "reward": null },
+		{ "name": "Sfidante III", "description": "Gioca 10 round in totale.",  "type": "TOURNAMENT", "condition": { "type": "roundsPlayed", "target": 10  }, "reward": null },
+		{ "name": "Sfidante IV",  "description": "Gioca 20 round in totale.",  "type": "TOURNAMENT", "condition": { "type": "roundsPlayed", "target": 20  }, "reward": null },
+		{ "name": "Sfidante V",   "description": "Gioca 30 round in totale.",  "type": "TOURNAMENT", "condition": { "type": "roundsPlayed", "target": 30  }, "reward": null },
+		{ "name": "Sfidante VI",  "description": "Gioca 40 round in totale.",  "type": "TOURNAMENT", "condition": { "type": "roundsPlayed", "target": 40  }, "reward": null },
+		{ "name": "Sfidante VII", "description": "Gioca 50 round in totale.",  "type": "TOURNAMENT", "condition": { "type": "roundsPlayed", "target": 50  }, "reward": null },
+		{ "name": "Sfidante VIII","description": "Gioca 75 round in totale.",  "type": "TOURNAMENT", "condition": { "type": "roundsPlayed", "target": 75  }, "reward": null },
+		{ "name": "Gladiatore",   "description": "Gioca 100 round in totale.", "type": "TOURNAMENT", "condition": { "type": "roundsPlayed", "target": 100 }, "reward": null },
+
+		{ "name": "Precisione I",          "description": "Vinci 1 round in totale.",   "type": "TOURNAMENT", "condition": { "type": "roundsWon", "target": 1   }, "reward": null },
+		{ "name": "Precisione II",         "description": "Vinci 5 round in totale.",   "type": "TOURNAMENT", "condition": { "type": "roundsWon", "target": 5   }, "reward": null },
+		{ "name": "Precisione III",        "description": "Vinci 10 round in totale.",  "type": "TOURNAMENT", "condition": { "type": "roundsWon", "target": 10  }, "reward": null },
+		{ "name": "Precisione IV",         "description": "Vinci 20 round in totale.",  "type": "TOURNAMENT", "condition": { "type": "roundsWon", "target": 20  }, "reward": null },
+		{ "name": "Precisione V",          "description": "Vinci 30 round in totale.",  "type": "TOURNAMENT", "condition": { "type": "roundsWon", "target": 30  }, "reward": null },
+		{ "name": "Precisione VI",         "description": "Vinci 50 round in totale.",  "type": "TOURNAMENT", "condition": { "type": "roundsWon", "target": 50  }, "reward": null },
+		{ "name": "Imperatore del Round",  "description": "Vinci 100 round in totale.", "type": "TOURNAMENT", "condition": { "type": "roundsWon", "target": 100 }, "reward": null },
+
+		{ "name": "Sfidante Torneo I",   "description": "Partecipa a 1 torneo.",    "type": "TOURNAMENT", "condition": { "type": "tournamentParticipation", "target": 1   }, "reward": null },
+		{ "name": "Sfidante Torneo II",  "description": "Partecipa a 5 tornei.",    "type": "TOURNAMENT", "condition": { "type": "tournamentParticipation", "target": 5   }, "reward": null },
+		{ "name": "Sfidante Torneo III", "description": "Partecipa a 10 tornei.",   "type": "TOURNAMENT", "condition": { "type": "tournamentParticipation", "target": 10  }, "reward": null },
+		{ "name": "Sfidante Torneo IV",  "description": "Partecipa a 20 tornei.",   "type": "TOURNAMENT", "condition": { "type": "tournamentParticipation", "target": 20  }, "reward": null },
+		{ "name": "Sfidante Torneo V",   "description": "Partecipa a 30 tornei.",   "type": "TOURNAMENT", "condition": { "type": "tournamentParticipation", "target": 30  }, "reward": null },
+		{ "name": "Sfidante Torneo VI",  "description": "Partecipa a 40 tornei.",   "type": "TOURNAMENT", "condition": { "type": "tournamentParticipation", "target": 40  }, "reward": null },
+		{ "name": "Sfidante Torneo VII", "description": "Partecipa a 50 tornei.",   "type": "TOURNAMENT", "condition": { "type": "tournamentParticipation", "target": 50  }, "reward": null },
+		{ "name": "Sfidante Torneo VIII","description": "Partecipa a 75 tornei.",   "type": "TOURNAMENT", "condition": { "type": "tournamentParticipation", "target": 75  }, "reward": null },
+		{ "name": "Veterano dei Tornei", "description": "Partecipa a 100 tornei.",  "type": "TOURNAMENT", "condition": { "type": "tournamentParticipation", "target": 100 }, "reward": null },
+
+		{ "name": "Campione Torneo I",   "description": "Vinci 1 torneo.",    "type": "TOURNAMENT", "condition": { "type": "tournamentWin", "target": 1   }, "reward": null },
+		{ "name": "Campione Torneo II",  "description": "Vinci 5 tornei.",    "type": "TOURNAMENT", "condition": { "type": "tournamentWin", "target": 5   }, "reward": null },
+		{ "name": "Campione Torneo III", "description": "Vinci 10 tornei.",   "type": "TOURNAMENT", "condition": { "type": "tournamentWin", "target": 10  }, "reward": null },
+		{ "name": "Campione Torneo IV",  "description": "Vinci 20 tornei.",   "type": "TOURNAMENT", "condition": { "type": "tournamentWin", "target": 20  }, "reward": null },
+		{ "name": "Campione Torneo V",   "description": "Vinci 30 tornei.",   "type": "TOURNAMENT", "condition": { "type": "tournamentWin", "target": 30  }, "reward": null },
+		{ "name": "Campione Torneo VI",  "description": "Vinci 50 tornei.",   "type": "TOURNAMENT", "condition": { "type": "tournamentWin", "target": 50  }, "reward": null },
+		{ "name": "Re dei Tornei",       "description": "Vinci 100 tornei.",  "type": "TOURNAMENT", "condition": { "type": "tournamentWin", "target": 100 }, "reward": null },
+
+		{ "name": "Burst I",    "description": "Ottieni 5 Burst Finish.",   "type": "TOURNAMENT", "condition": { "type": "burstFinish", "target": 5   }, "reward": null },
+		{ "name": "Burst II",   "description": "Ottieni 10 Burst Finish.",  "type": "TOURNAMENT", "condition": { "type": "burstFinish", "target": 10  }, "reward": null },
+		{ "name": "Burst III",  "description": "Ottieni 20 Burst Finish.",  "type": "TOURNAMENT", "condition": { "type": "burstFinish", "target": 20  }, "reward": null },
+		{ "name": "Burst IV",   "description": "Ottieni 30 Burst Finish.",  "type": "TOURNAMENT", "condition": { "type": "burstFinish", "target": 30  }, "reward": null },
+		{ "name": "Burst V",    "description": "Ottieni 50 Burst Finish.",  "type": "TOURNAMENT", "condition": { "type": "burstFinish", "target": 50  }, "reward": null },
+		{ "name": "Re del Burst","description": "Ottieni 100 Burst Finish.", "type": "TOURNAMENT", "condition": { "type": "burstFinish", "target": 100 }, "reward": null },
+
+		{ "name": "Spin I",          "description": "Ottieni 5 Spin Finish.",   "type": "TOURNAMENT", "condition": { "type": "spinFinish", "target": 5   }, "reward": null },
+		{ "name": "Spin II",         "description": "Ottieni 10 Spin Finish.",  "type": "TOURNAMENT", "condition": { "type": "spinFinish", "target": 10  }, "reward": null },
+		{ "name": "Spin III",        "description": "Ottieni 20 Spin Finish.",  "type": "TOURNAMENT", "condition": { "type": "spinFinish", "target": 20  }, "reward": null },
+		{ "name": "Spin IV",         "description": "Ottieni 30 Spin Finish.",  "type": "TOURNAMENT", "condition": { "type": "spinFinish", "target": 30  }, "reward": null },
+		{ "name": "Spin V",          "description": "Ottieni 50 Spin Finish.",  "type": "TOURNAMENT", "condition": { "type": "spinFinish", "target": 50  }, "reward": null },
+		{ "name": "Maestro dello Spin","description": "Ottieni 100 Spin Finish.","type": "TOURNAMENT", "condition": { "type": "spinFinish", "target": 100 }, "reward": null },
+
+		{ "name": "Extreme I",        "description": "Ottieni 5 Extreme Finish.",   "type": "TOURNAMENT", "condition": { "type": "extremeFinish", "target": 5   }, "reward": null },
+		{ "name": "Extreme II",       "description": "Ottieni 10 Extreme Finish.",  "type": "TOURNAMENT", "condition": { "type": "extremeFinish", "target": 10  }, "reward": null },
+		{ "name": "Extreme III",      "description": "Ottieni 20 Extreme Finish.",  "type": "TOURNAMENT", "condition": { "type": "extremeFinish", "target": 20  }, "reward": null },
+		{ "name": "Extreme IV",       "description": "Ottieni 30 Extreme Finish.",  "type": "TOURNAMENT", "condition": { "type": "extremeFinish", "target": 30  }, "reward": null },
+		{ "name": "Extreme V",        "description": "Ottieni 50 Extreme Finish.",  "type": "TOURNAMENT", "condition": { "type": "extremeFinish", "target": 50  }, "reward": null },
+		{ "name": "Re dell'Extreme",  "description": "Ottieni 100 Extreme Finish.", "type": "TOURNAMENT", "condition": { "type": "extremeFinish", "target": 100 }, "reward": null },
+
+		{ "name": "Over I",           "description": "Ottieni 5 Over Finish.",   "type": "TOURNAMENT", "condition": { "type": "overFinish", "target": 5   }, "reward": null },
+		{ "name": "Over II",          "description": "Ottieni 10 Over Finish.",  "type": "TOURNAMENT", "condition": { "type": "overFinish", "target": 10  }, "reward": null },
+		{ "name": "Over III",         "description": "Ottieni 20 Over Finish.",  "type": "TOURNAMENT", "condition": { "type": "overFinish", "target": 20  }, "reward": null },
+		{ "name": "Over IV",          "description": "Ottieni 30 Over Finish.",  "type": "TOURNAMENT", "condition": { "type": "overFinish", "target": 30  }, "reward": null },
+		{ "name": "Over V",           "description": "Ottieni 50 Over Finish.",  "type": "TOURNAMENT", "condition": { "type": "overFinish", "target": 50  }, "reward": null },
+		{ "name": "Maestro dell'Over","description": "Ottieni 100 Over Finish.", "type": "TOURNAMENT", "condition": { "type": "overFinish", "target": 100 }, "reward": null },
+
+		{ "name": "Match Perfetto", "description": "Vinci un match senza che l'avversario conquisti nessun round.", "type": "TOURNAMENT", "condition": { "type": "perfectMatch",    "target": 1 }, "reward": null },
+		{ "name": "Schiacciante",   "description": "Ottieni 2 Burst Finish in un singolo match.",                  "type": "TOURNAMENT", "condition": { "type": "multiBurst",     "target": 1 }, "reward": null },
+		{ "name": "Collezionista",  "description": "Ottieni almeno un finish di tutti e 4 i tipi.",                "type": "TOURNAMENT", "condition": { "type": "allFinishTypes", "target": 4 }, "reward": null },
+
+		{ "name": "Fedele",                "description": "Accedi per 3 giorni consecutivi.",  "type": "TOURNAMENT", "condition": { "type": "dailyStreak", "target": 3  }, "reward": null },
+		{ "name": "Devoto",                "description": "Accedi per 7 giorni consecutivi.",  "type": "TOURNAMENT", "condition": { "type": "dailyStreak", "target": 7  }, "reward": null },
+		{ "name": "Costante",              "description": "Accedi per 14 giorni consecutivi.", "type": "TOURNAMENT", "condition": { "type": "dailyStreak", "target": 14 }, "reward": null },
+		{ "name": "Leggenda dello Streak", "description": "Accedi per 30 giorni consecutivi.", "type": "TOURNAMENT", "condition": { "type": "dailyStreak", "target": 30 }, "reward": null },
+
+		{ "name": "Habitué",             "description": "Accedi 10 volte in totale.",  "type": "TOURNAMENT", "condition": { "type": "totalLogins", "target": 10  }, "reward": null },
+		{ "name": "Veterano del Login",  "description": "Accedi 50 volte in totale.",  "type": "TOURNAMENT", "condition": { "type": "totalLogins", "target": 50  }, "reward": null },
+		{ "name": "Leggendario",         "description": "Accedi 100 volte in totale.", "type": "TOURNAMENT", "condition": { "type": "totalLogins", "target": 100 }, "reward": null },
+
+		{ "name": "Guerriero della Settimana",  "description": "Gioca 5 match questa settimana.",          "type": "WEEKLY", "condition": { "type": "matchesPlayed", "target": 5  }, "reward": null },
+		{ "name": "Campione della Settimana",   "description": "Vinci 3 match questa settimana.",           "type": "WEEKLY", "condition": { "type": "matchesWon",    "target": 3  }, "reward": null },
+		{ "name": "Resistente",                 "description": "Gioca 20 round questa settimana.",          "type": "WEEKLY", "condition": { "type": "roundsPlayed", "target": 20 }, "reward": null },
+		{ "name": "Preciso",                    "description": "Vinci 10 round questa settimana.",          "type": "WEEKLY", "condition": { "type": "roundsWon",    "target": 10 }, "reward": null },
+		{ "name": "Esplosivo della Settimana",  "description": "Ottieni 5 Burst Finish questa settimana.", "type": "WEEKLY", "condition": { "type": "burstFinish", "target": 5  }, "reward": null },
+		{ "name": "Limite Estremo",             "description": "Ottieni 3 Extreme Finish questa settimana.","type": "WEEKLY", "condition": { "type": "extremeFinish", "target": 3 }, "reward": null },
+
+		{ "name": "Dominio Giornaliero", "description": "Ottieni 3 finish di qualsiasi tipo oggi.", "type": "DAILY", "condition": { "type": "anyFinish",   "target": 3 }, "reward": null },
+		{ "name": "Vittoria del Giorno", "description": "Vinci almeno 1 match oggi.",                "type": "DAILY", "condition": { "type": "matchesWon", "target": 1 }, "reward": null }
 	]
 }
