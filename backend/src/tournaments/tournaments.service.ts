@@ -2,22 +2,28 @@ import {
   Injectable,
   NotFoundException,
   BadRequestException,
+  ForbiddenException,
   Logger,
 } from '@nestjs/common';
-import { TournamentType, TournamentStatus, MatchStatus, MatchPhase } from '@prisma/client';
+import { TournamentType, TournamentStatus, MatchStatus, MatchPhase, Role } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { RoundsService } from '../rounds/rounds.service';
 import { GatewayService } from '../gateway/gateway.service';
 import { CreateTournamentDto } from './dto/create-tournament.dto';
 import { RegisterTournamentDto } from './dto/register-tournament.dto';
 
-/** Configuratione JSON del torneo (campi opzionali per format specifici) */
+/** Configurazione JSON del torneo (campi opzionali per format specifici) */
 interface TournamentConfig {
   swissRounds?: number;       // Turni Swiss (default: ceil(log2(n)))
   topCut?: number;            // Giocatori nel knockout finale Swiss (default: 4)
   groupSize?: number;         // Giocatori per girone (default: 4)
   qualifiedPerGroup?: number; // Qualificati per girone (default: 2)
   maxParticipants?: number;
+}
+
+/** Genera una inviteKey casuale alfanumerica (8 caratteri) */
+function generateInviteKey(): string {
+  return Math.random().toString(36).slice(2, 10).toUpperCase();
 }
 
 @Injectable()
@@ -33,12 +39,30 @@ export class TournamentsService {
   // ─── CRUD ────────────────────────────────────────────────────────────────
 
   async create(createdById: string, dto: CreateTournamentDto) {
+    // Tornei privati: solo SUPER_ADMIN
+    if (dto.isPrivate) {
+      const creator = await this.prisma.user.findUnique({
+        where: { id: createdById },
+        select: { role: true },
+      });
+      if (creator?.role !== Role.SUPER_ADMIN) {
+        throw new ForbiddenException('Solo il super admin può creare tornei privati.');
+      }
+    }
+
+    const inviteKey = dto.isPrivate
+      ? (dto.inviteKey ?? generateInviteKey())
+      : undefined;
+
     return this.prisma.tournament.create({
       data: {
         name: dto.name,
         type: dto.type,
         config: (dto.config ?? {}) as object,
         createdById,
+        isPrivate: dto.isPrivate ?? false,
+        inviteKey,
+        invitedUserIds: dto.invitedUserIds ?? [],
       },
     });
   }
@@ -145,12 +169,32 @@ export class TournamentsService {
   ) {
     const tournament = await this.prisma.tournament.findUnique({
       where: { id: tournamentId },
-      select: { status: true, config: true, registrations: { select: { userId: true } } },
+      select: {
+        status: true,
+        config: true,
+        isPrivate: true,
+        inviteKey: true,
+        invitedUserIds: true,
+        registrations: { select: { userId: true } },
+      },
     });
 
     if (!tournament) throw new NotFoundException(`Torneo ${tournamentId} non trovato.`);
     if (tournament.status !== TournamentStatus.PENDING) {
       throw new BadRequestException('Le iscrizioni sono chiuse: il torneo non è in PENDING.');
+    }
+
+    // Controllo accesso torneo privato
+    if (tournament.isPrivate) {
+      const invitedIds = tournament.invitedUserIds as string[];
+      const isInvited = invitedIds.includes(userId);
+      const hasValidKey = dto.inviteKey && dto.inviteKey === tournament.inviteKey;
+
+      if (!isInvited && !hasValidKey) {
+        throw new ForbiddenException(
+          'Torneo privato: devi essere nella lista degli invitati o fornire la chiave di accesso.',
+        );
+      }
     }
 
     const config = tournament.config as TournamentConfig;
