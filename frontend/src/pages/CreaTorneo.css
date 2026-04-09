@@ -150,6 +150,113 @@
   gap: var(--sp-3);
 }
 
+/* ─── Field hint ───────────────────────────────────────── */
+.crea-field__hint {
+  font-size: var(--text-xs);
+  color: var(--clr-text-subtle);
+}
+
+.crea-field__hint--error {
+  color: var(--clr-danger);
+}
+
+.crea-field__input--error {
+  border-color: var(--clr-danger);
+}
+
+/* datetime-local input: ripristina appearance nativa */
+.crea-field__input[type="datetime-local"] {
+  -webkit-appearance: auto;
+  -moz-appearance: auto;
+  appearance: auto;
+  padding-right: var(--sp-2);
+}
+
+/* ─── Toggle switch ─────────────────────────────────────── */
+.crea-toggle {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.crea-toggle__input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.crea-toggle__track {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-full);
+  background: var(--clr-border);
+  transition: background var(--transition-fast);
+}
+
+.crea-toggle__track::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: white;
+  transition: transform var(--transition-fast);
+}
+
+.crea-toggle__input:checked + .crea-toggle__track {
+  background: var(--clr-primary);
+}
+
+.crea-toggle__input:checked + .crea-toggle__track::after {
+  transform: translateX(20px);
+}
+
+/* ─── Private section ───────────────────────────────────── */
+.crea-config-section--private {
+  border-color: rgba(232,255,58,0.35);
+  background: rgba(232,255,58,0.04);
+}
+
+.crea-private-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.crea-private-header__info {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.crea-private-header__icon {
+  font-size: var(--text-base);
+  color: var(--clr-primary);
+  flex-shrink: 0;
+}
+
+.crea-private-header__desc {
+  font-size: var(--text-xs);
+  color: var(--clr-text-subtle);
+  margin: 0;
+}
+
+.crea-private-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--clr-border);
+}
+
 /* ─── Error message ────────────────────────────────────── */
 .crea-torneo__error-msg {
   font-size: var(--text-sm);

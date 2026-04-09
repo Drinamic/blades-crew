@@ -15,8 +15,11 @@ import {
 export interface CreateTournamentPayload {
   name: string;
   type: TournamentType;
-  // TODO: re-add startDate once the backend DTO whitelists it
   config?: Record<string, unknown>;
+  startDate?: string;
+  isPrivate?: boolean;
+  inviteKey?: string;
+  inviteKeyExpiresAt?: string;
 }
 
 interface ListResponse<T> {

@@ -1,11 +1,11 @@
 import { useState, FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowLeft } from '@fortawesome/free-solid-svg-icons';
+import { faArrowLeft, faLock } from '@fortawesome/free-solid-svg-icons';
 import { PageLayout } from '../components/layout/PageLayout';
 import { Button } from '../components/ui';
 import { tournamentService } from '../services/tournamentService';
-import { isFutureDatetime } from '../utils/comboValidation';
+import { useAuthContext } from '../context/AuthContext';
 import { TournamentType } from '../types';
 import './CreaTorneo.css';
 
@@ -25,37 +25,54 @@ const VALID_TYPES = Object.keys(TYPE_META) as TournamentType[];
 interface FormState {
   name: string;
   maxParticipants: string;
-  // Scheduling
-  date: string;
-  time: string;
+  startDate: string;          // datetime-local string (es. "2026-05-01T14:30")
   // GROUPS_ELIMINATION
   groupSize: string;
   qualifiedPerGroup: string;
   // SWISS
   swissRounds: string;
   topCut: string;
+  // Privato
+  isPrivate: boolean;
+  inviteKey: string;
+  inviteKeyExpiresAt: string; // datetime-local string
 }
 
 const DEFAULT_FORM: FormState = {
   name:              '',
   maxParticipants:   '',
-  date:              '',
-  time:              '',
+  startDate:         '',
   groupSize:         '4',
   qualifiedPerGroup: '2',
   swissRounds:       '',
   topCut:            '4',
+  isPrivate:         false,
+  inviteKey:         '',
+  inviteKeyExpiresAt: '',
 };
+
+/** Converte un datetime-local string ("2026-05-01T14:30") in ISO 8601 UTC */
+function localToISO(local: string): string {
+  return new Date(local).toISOString();
+}
+
+/** Controlla che la data sia nel futuro */
+function isFuture(local: string): boolean {
+  return !!local && new Date(local) > new Date();
+}
 
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export function CreaTorneoPage() {
   const { type } = useParams<{ type: string }>();
   const navigate  = useNavigate();
+  const { user }  = useAuthContext();
 
-  const [form, setForm]       = useState<FormState>(DEFAULT_FORM);
+  const isSuperAdmin = user?.role === 'SUPER_ADMIN';
+
+  const [form, setForm]             = useState<FormState>(DEFAULT_FORM);
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError]     = useState<string | null>(null);
+  const [error, setError]           = useState<string | null>(null);
 
   // Guard: redirect if type is invalid
   const tournamentType = VALID_TYPES.includes(type as TournamentType)
@@ -80,6 +97,10 @@ export function CreaTorneoPage() {
   const set = (field: keyof FormState) => (
     e: React.ChangeEvent<HTMLInputElement>
   ) => setForm((f) => ({ ...f, [field]: e.target.value }));
+
+  const setCheck = (field: keyof FormState) => (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => setForm((f) => ({ ...f, [field]: e.target.checked }));
 
   const buildConfig = (): Record<string, unknown> => {
     const cfg: Record<string, unknown> = {};
@@ -111,25 +132,33 @@ export function CreaTorneoPage() {
       return;
     }
 
-    // Validate date + time if both are filled in
-    if (form.date || form.time) {
-      if (!form.date || !form.time) {
-        setError('Inserisci sia la data che l\'ora di inizio.');
-        return;
-      }
-      if (!isFutureDatetime(form.date, form.time)) {
-        setError('La data e l\'ora di inizio devono essere nel futuro.');
-        return;
-      }
+    if (form.startDate && !isFuture(form.startDate)) {
+      setError('La data di inizio deve essere nel futuro.');
+      return;
+    }
+
+    if (form.isPrivate && form.inviteKeyExpiresAt && !isFuture(form.inviteKeyExpiresAt)) {
+      setError('La scadenza della chiave deve essere nel futuro.');
+      return;
+    }
+
+    if (form.isPrivate && form.inviteKey && form.inviteKey.length < 6) {
+      setError('La chiave di accesso deve avere almeno 6 caratteri.');
+      return;
     }
 
     setSubmitting(true);
     try {
-      // TODO: include startDate once the backend DTO accepts it
       const tournament = await tournamentService.create({
         name,
         type: tournamentType,
         config: buildConfig(),
+        startDate: form.startDate ? localToISO(form.startDate) : undefined,
+        isPrivate: form.isPrivate || undefined,
+        inviteKey: form.isPrivate && form.inviteKey.trim() ? form.inviteKey.trim() : undefined,
+        inviteKeyExpiresAt: form.isPrivate && form.inviteKeyExpiresAt
+          ? localToISO(form.inviteKeyExpiresAt)
+          : undefined,
       });
       navigate(`/tornei/${tournament.id}`, { replace: true });
     } catch {
@@ -137,6 +166,11 @@ export function CreaTorneoPage() {
       setSubmitting(false);
     }
   };
+
+  // Disabilita submit se la data è compilata ma nel passato,
+  // o la scadenza chiave è compilata ma nel passato
+  const isDateInvalid  = !!form.startDate && !isFuture(form.startDate);
+  const isExpiryInvalid = form.isPrivate && !!form.inviteKeyExpiresAt && !isFuture(form.inviteKeyExpiresAt);
 
   return (
     <PageLayout>
@@ -164,17 +198,16 @@ export function CreaTorneoPage() {
               id="t-name"
               className="crea-field__input"
               type="text"
-              placeholder="es. Campionato Primavera 2025"
+              placeholder="es. Campionato Primavera 2026"
               value={form.name}
               onChange={set('name')}
               minLength={3}
               maxLength={100}
               autoFocus
-              required
             />
           </div>
 
-          {/* Max partecipanti (tutti i tipi, opzionale) */}
+          {/* Max partecipanti */}
           <div className="crea-field">
             <label className="crea-field__label" htmlFor="t-max">
               Max partecipanti <span className="crea-field__optional">(opzionale)</span>
@@ -192,32 +225,22 @@ export function CreaTorneoPage() {
           </div>
 
           {/* Data e ora di inizio */}
-          <div className="crea-config-section">
-            <p className="crea-config-section__title">Data e ora di inizio</p>
-            <div className="crea-config-row">
-              <div className="crea-field">
-                <label className="crea-field__label" htmlFor="t-date">Data</label>
-                <input
-                  id="t-date"
-                  className="crea-field__input"
-                  type="date"
-                  value={form.date}
-                  onChange={set('date')}
-                  required
-                />
-              </div>
-              <div className="crea-field">
-                <label className="crea-field__label" htmlFor="t-time">Ora</label>
-                <input
-                  id="t-time"
-                  className="crea-field__input"
-                  type="time"
-                  value={form.time}
-                  onChange={set('time')}
-                  required
-                />
-              </div>
-            </div>
+          <div className="crea-field">
+            <label className="crea-field__label" htmlFor="t-start">
+              Data e ora di inizio <span className="crea-field__optional">(opzionale)</span>
+            </label>
+            <input
+              id="t-start"
+              className={`crea-field__input${isDateInvalid ? ' crea-field__input--error' : ''}`}
+              type="datetime-local"
+              value={form.startDate}
+              onChange={set('startDate')}
+            />
+            {isDateInvalid && (
+              <span className="crea-field__hint crea-field__hint--error">
+                La data deve essere nel futuro
+              </span>
+            )}
           </div>
 
           {/* GROUPS_ELIMINATION config */}
@@ -289,6 +312,75 @@ export function CreaTorneoPage() {
             </div>
           )}
 
+          {/* Torneo privato — solo SUPER_ADMIN */}
+          {isSuperAdmin && (
+            <div className={`crea-config-section${form.isPrivate ? ' crea-config-section--private' : ''}`}>
+              {/* Toggle */}
+              <div className="crea-private-header">
+                <div className="crea-private-header__info">
+                  <FontAwesomeIcon icon={faLock} className="crea-private-header__icon" />
+                  <div>
+                    <p className="crea-config-section__title" style={{ marginBottom: 2 }}>
+                      Torneo privato
+                    </p>
+                    <p className="crea-private-header__desc">
+                      Accesso tramite chiave o lista invitati
+                    </p>
+                  </div>
+                </div>
+                <label className="crea-toggle" htmlFor="t-private">
+                  <input
+                    id="t-private"
+                    type="checkbox"
+                    className="crea-toggle__input"
+                    checked={form.isPrivate}
+                    onChange={setCheck('isPrivate')}
+                  />
+                  <span className="crea-toggle__track" />
+                </label>
+              </div>
+
+              {/* Campi extra (visibili solo se privato) */}
+              {form.isPrivate && (
+                <div className="crea-private-fields">
+                  <div className="crea-field">
+                    <label className="crea-field__label" htmlFor="t-invitekey">
+                      Chiave di accesso{' '}
+                      <span className="crea-field__optional">(auto-generata se vuota)</span>
+                    </label>
+                    <input
+                      id="t-invitekey"
+                      className="crea-field__input"
+                      type="text"
+                      placeholder="es. TORNEO2026"
+                      maxLength={64}
+                      value={form.inviteKey}
+                      onChange={set('inviteKey')}
+                    />
+                  </div>
+                  <div className="crea-field">
+                    <label className="crea-field__label" htmlFor="t-expiry">
+                      Scadenza chiave{' '}
+                      <span className="crea-field__optional">(nessuna scadenza se vuota)</span>
+                    </label>
+                    <input
+                      id="t-expiry"
+                      className={`crea-field__input${isExpiryInvalid ? ' crea-field__input--error' : ''}`}
+                      type="datetime-local"
+                      value={form.inviteKeyExpiresAt}
+                      onChange={set('inviteKeyExpiresAt')}
+                    />
+                    {isExpiryInvalid && (
+                      <span className="crea-field__hint crea-field__hint--error">
+                        La scadenza deve essere nel futuro
+                      </span>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Error */}
           {error && <p className="crea-torneo__error-msg">{error}</p>}
 
@@ -300,10 +392,9 @@ export function CreaTorneoPage() {
             loading={submitting}
             disabled={
               form.name.trim().length < 3 ||
-              // Disable if only one of date/time is filled (partial = invalid)
-              (!!form.date !== !!form.time) ||
-              // Disable if both are filled but datetime is not in the future
-              (!!form.date && !!form.time && !isFutureDatetime(form.date, form.time))
+              isDateInvalid ||
+              isExpiryInvalid ||
+              (form.isPrivate && !!form.inviteKey && form.inviteKey.length > 0 && form.inviteKey.length < 6)
             }
           >
             Crea Torneo
