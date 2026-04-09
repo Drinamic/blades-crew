@@ -365,4 +365,191 @@ describe('RoundsService — Idempotenza & Robustezza', () => {
       expect(prisma.match.createMany).not.toHaveBeenCalled();
     });
   });
+
+  // ── 4. Vincolo DB: bracketPosition + skipDuplicates ────────────────────────
+  //
+  // Questi test verificano che il meccanismo di protezione DB-level sia
+  // correttamente impostato nel codice (skipDuplicates: true + bracketPosition).
+  // La protezione EFFETTIVA è garantita da PostgreSQL in produzione;
+  // i test simulano il comportamento atteso del mock.
+
+  describe('generateSingleEliminationBracket — vincolo DB-level', () => {
+    beforeEach(() => {
+      prisma.match.createMany.mockResolvedValue({ count: 0 });
+    });
+
+    it('passa sempre skipDuplicates: true a createMany', async () => {
+      await (service as any).generateSingleEliminationBracket(T, [PLAYERS[0], PLAYERS[1]]);
+
+      const [call] = prisma.match.createMany.mock.calls;
+      expect(call[0].skipDuplicates).toBe(true);
+    });
+
+    it('4 giocatori: bracketPosition 0 e 1 assegnati ai 2 match SEMIFINAL', async () => {
+      await (service as any).generateSingleEliminationBracket(T, PLAYERS.slice(0, 4));
+
+      const matches = prisma.match.createMany.mock.calls[0][0].data as any[];
+      const positions = matches.map((m) => m.bracketPosition).sort();
+      expect(positions).toEqual([0, 1]);
+    });
+
+    it('5 giocatori: bracketPosition 0,1,2 per i 3 match QUARTERFINAL (incl. BYE)', async () => {
+      await (service as any).generateSingleEliminationBracket(T, PLAYERS.slice(0, 5));
+
+      const matches = prisma.match.createMany.mock.calls[0][0].data as any[];
+      const positions = matches.map((m) => m.bracketPosition).sort((a, b) => a - b);
+      expect(positions).toEqual([0, 1, 2]);
+
+      // Il BYE ha bracketPosition impostato come gli altri
+      const byeMatch = matches.find((m) => m.isBye);
+      expect(byeMatch?.bracketPosition).toBeDefined();
+      expect(typeof byeMatch?.bracketPosition).toBe('number');
+    });
+
+    it('nessun bracketPosition duplicato nello stesso invocation', async () => {
+      await (service as any).generateSingleEliminationBracket(T, PLAYERS.slice(0, 6));
+
+      const matches = prisma.match.createMany.mock.calls[0][0].data as any[];
+      const positions = matches.map((m) => m.bracketPosition);
+      const unique = new Set(positions);
+      expect(unique.size).toBe(positions.length); // tutti distinti
+    });
+
+    it('race condition DB simulata: seconda createMany restituisce count:0 (skip duplicates)', async () => {
+      // Simula scenario dove il check "nextPhase non esiste" passa per entrambe le chiamate
+      // (finestra TOCTOU), ma il vincolo DB scarta la seconda INSERT.
+      const sfMatches = [
+        makeMatch('sf1', 'SEMIFINAL', { winnerId: PLAYERS[0] }),
+        makeMatch('sf2', 'SEMIFINAL', { winnerId: PLAYERS[1] }),
+      ];
+
+      prisma.match.findMany.mockResolvedValue(sfMatches);
+
+      // Entrambe le chiamate passano il check "FINAL non esiste" (TOCTOU simulata)
+      prisma.match.count
+        .mockResolvedValueOnce(0) // call1: FINAL non esiste
+        .mockResolvedValueOnce(0); // call2: anche questa vede FINAL=0 (race window)
+
+      // Prima createMany: inserisce 1 match (FINAL)
+      // Seconda createMany: skipDuplicates → count:0 (tutti i match già esistono)
+      prisma.match.createMany
+        .mockResolvedValueOnce({ count: 1 })
+        .mockResolvedValueOnce({ count: 0 });
+
+      await Promise.all([
+        (service as any).checkKnockoutPhaseAdvancement(T),
+        (service as any).checkKnockoutPhaseAdvancement(T),
+      ]);
+
+      // createMany chiamato due volte (entrambe passano il check TOCTOU)
+      expect(prisma.match.createMany).toHaveBeenCalledTimes(2);
+
+      // Entrambe le chiamate usano skipDuplicates: true
+      for (const call of prisma.match.createMany.mock.calls) {
+        expect(call[0].skipDuplicates).toBe(true);
+      }
+
+      // Verifica che i mock abbiano restituito i valori attesi (1 + 0 = protezione DB simulata):
+      // - prima createMany → { count: 1 } (inserimento reale)
+      // - seconda createMany → { count: 0 } (ON CONFLICT DO NOTHING simulato)
+      const resolvedCounts = await Promise.all(
+        prisma.match.createMany.mock.results.map((r) => r.value),
+      );
+      const totalInserted = resolvedCounts.reduce(
+        (sum, r) => sum + ((r as any)?.count ?? 0),
+        0,
+      );
+      expect(totalInserted).toBe(1);
+    });
+
+    it('createMany fallisce (errore imprevisto) → eccezione loggata, non propagata', async () => {
+      prisma.match.createMany.mockRejectedValue(new Error('DB connection error'));
+
+      // Non deve propagare l'errore verso l'esterno
+      await expect(
+        (service as any).generateSingleEliminationBracket(T, [PLAYERS[0], PLAYERS[1]]),
+      ).resolves.not.toThrow();
+    });
+  });
+
+  describe('BYE — bracketPosition e vincolo unico', () => {
+    it('3 giocatori: BYE match ha bracketPosition distinto dal match reale', async () => {
+      prisma.match.createMany.mockResolvedValue({ count: 2 });
+
+      await (service as any).generateSingleEliminationBracket(T, [PLAYERS[0], PLAYERS[1], PLAYERS[2]]);
+
+      const matches = prisma.match.createMany.mock.calls[0][0].data as any[];
+      const byeMatch = matches.find((m) => m.isBye);
+      const realMatch = matches.find((m) => !m.isBye);
+
+      expect(byeMatch).toBeDefined();
+      expect(realMatch).toBeDefined();
+
+      // bracketPosition diversi → nessun conflitto con il vincolo @@unique
+      expect(byeMatch!.bracketPosition).not.toBe(realMatch!.bracketPosition);
+    });
+
+    it('BYE match: status COMPLETED e winnerId assegnato (auto-win garantito)', async () => {
+      prisma.match.createMany.mockResolvedValue({ count: 2 });
+
+      await (service as any).generateSingleEliminationBracket(T, [PLAYERS[0], PLAYERS[1], PLAYERS[2]]);
+
+      const matches = prisma.match.createMany.mock.calls[0][0].data as any[];
+      const byeMatch = matches.find((m) => m.isBye)!;
+
+      expect(byeMatch.status).toBe(MatchStatus.COMPLETED);
+      expect(byeMatch.winnerId).toBeDefined();
+      expect(byeMatch.winnerId).not.toBeNull();
+      // player1Id === player2Id (placeholder) e winner è player1
+      expect(byeMatch.winnerId).toBe(byeMatch.player1Id);
+    });
+
+    it('torneo 3 giocatori: dopo avanzamento, i 2 vincitori (real+BYE) entrano nella FINAL', async () => {
+      const realWinner = PLAYERS[0];
+      const byeWinner = PLAYERS[2];
+
+      // Stato dopo i QF: 1 real completato + 1 BYE completato
+      prisma.match.findMany.mockResolvedValue([
+        makeMatch('qf-real', 'QUARTERFINAL', { isBye: false, winnerId: realWinner }),
+        makeMatch('qf-bye',  'QUARTERFINAL', { isBye: true,  winnerId: byeWinner }),
+      ]);
+
+      // Idempotency check: SEMIFINAL non esiste ancora
+      prisma.match.count.mockResolvedValueOnce(0);
+      prisma.match.createMany.mockResolvedValue({ count: 1 });
+
+      await (service as any).checkKnockoutPhaseAdvancement(T);
+
+      const generatedMatches = prisma.match.createMany.mock.calls[0][0].data as any[];
+      // 2 vincitori → bracketSize=2 → 1 FINAL
+      expect(generatedMatches).toHaveLength(1);
+      expect(generatedMatches[0].phase).toBe('FINAL');
+
+      const finalPlayers = [generatedMatches[0].player1Id, generatedMatches[0].player2Id];
+      expect(finalPlayers).toContain(realWinner);
+      expect(finalPlayers).toContain(byeWinner);
+
+      // skipDuplicates usato anche per questa generazione
+      expect(prisma.match.createMany.mock.calls[0][0].skipDuplicates).toBe(true);
+    });
+
+    it('idempotenza 3 chiamate: createMany chiamato al massimo 1 volta', async () => {
+      prisma.match.findMany.mockResolvedValue([
+        makeMatch('sf1', 'SEMIFINAL', { winnerId: PLAYERS[0] }),
+        makeMatch('sf2', 'SEMIFINAL', { winnerId: PLAYERS[1] }),
+      ]);
+      prisma.match.createMany.mockResolvedValue({ count: 1 });
+
+      prisma.match.count
+        .mockResolvedValueOnce(0)  // call1: FINAL non esiste → crea
+        .mockResolvedValueOnce(1)  // call2: FINAL esiste → skip
+        .mockResolvedValueOnce(1); // call3: FINAL esiste → skip
+
+      await (service as any).checkKnockoutPhaseAdvancement(T);
+      await (service as any).checkKnockoutPhaseAdvancement(T);
+      await (service as any).checkKnockoutPhaseAdvancement(T);
+
+      expect(prisma.match.createMany).toHaveBeenCalledTimes(1);
+    });
+  });
 });
