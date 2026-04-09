@@ -320,6 +320,13 @@ model Tournament {
   /// - general: { maxParticipants: number }
   config Json @default("{}")
 
+  /// Torneo privato: accesso limitato agli utenti invitati o tramite inviteKey
+  isPrivate      Boolean  @default(false)
+  /// Chiave segreta per accedere a un torneo privato (generata automaticamente se non fornita)
+  inviteKey      String?  @unique
+  /// Lista di userId esplicitamente invitati (alternativa alla inviteKey)
+  invitedUserIds String[] @default([])
+
   createdById String
   createdBy   User   @relation(fields: [createdById], references: [id])
 
