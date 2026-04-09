@@ -557,6 +557,16 @@ export class RoundsService {
         return;
       }
 
+      // Difesa in profondità: verifica che TUTTI i match Swiss siano terminati
+      // prima di generare il top-cut (protegge da forceNextSwissRound usato in anticipo)
+      const allDone = await this.areAllSwissMatchesCompleted(tournamentId);
+      if (!allDone) {
+        this.logger.warn(
+          `Torneo ${tournamentId}: top-cut richiesto ma ci sono match Swiss ancora aperti — skip.`,
+        );
+        return;
+      }
+
       this.logger.log(
         `Torneo ${tournamentId}: tutti i turni Swiss completati. Generazione top-${topCut} knockout.`,
       );
@@ -695,6 +705,24 @@ export class RoundsService {
       .filter((id): id is string => id !== null);
 
     if (winners.length < 2) return;
+
+    // ── Idempotenza ──────────────────────────────────────────────────────────
+    // Verifica se la fase successiva è già stata generata prima di creare i match.
+    // Protegge da doppia chiamata ravvicinata (es. BYE + real match completati quasi
+    // in contemporanea) che altrimenti duplicherebbe il bracket.
+    const nextPhaseIndex = phaseOrder.indexOf(latestPhase) + 1;
+    if (nextPhaseIndex >= phaseOrder.length) return; // latestPhase è già FINAL (gestito sopra)
+
+    const nextPhase = phaseOrder[nextPhaseIndex];
+    const nextPhaseAlreadyExists = await this.prisma.match.count({
+      where: { tournamentId, phase: nextPhase as any },
+    });
+    if (nextPhaseAlreadyExists > 0) {
+      this.logger.debug(
+        `Torneo ${tournamentId}: fase ${nextPhase} già generata — skip (doppia chiamata).`,
+      );
+      return;
+    }
 
     // Genera il prossimo round del bracket con i vincitori
     await this.generateSingleEliminationBracket(tournamentId, winners);
@@ -1136,6 +1164,23 @@ export class RoundsService {
       select: { userId: true },
     });
     return standings.map((s) => s.userId);
+  }
+
+  /**
+   * Verifica che tutti i match Swiss (non BYE) siano completati.
+   * Usato come guardia difensiva prima di generare il top-cut knockout,
+   * per evitare avanzamenti prematuri in caso di force-advance manuale.
+   */
+  private async areAllSwissMatchesCompleted(tournamentId: string): Promise<boolean> {
+    const openSwiss = await this.prisma.match.count({
+      where: {
+        tournamentId,
+        phase: 'SWISS' as any,
+        status: { not: MatchStatus.COMPLETED },
+        isBye: false,
+      },
+    });
+    return openSwiss === 0;
   }
 
   /** Valida che il match sia IN_PROGRESS (non PENDING né COMPLETED) */
