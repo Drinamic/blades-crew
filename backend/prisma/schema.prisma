@@ -323,9 +323,11 @@ model Tournament {
   /// Torneo privato: accesso limitato agli utenti invitati o tramite inviteKey
   isPrivate      Boolean  @default(false)
   /// Chiave segreta per accedere a un torneo privato (generata automaticamente se non fornita)
-  inviteKey      String?  @unique
+  inviteKey            String?   @unique
+  /// Data di scadenza opzionale della inviteKey (null = nessuna scadenza)
+  inviteKeyExpiresAt   DateTime?
   /// Lista di userId esplicitamente invitati (alternativa alla inviteKey)
-  invitedUserIds String[] @default([])
+  invitedUserIds       String[]  @default([])
 
   createdById String
   createdBy   User   @relation(fields: [createdById], references: [id])

@@ -1,4 +1,4 @@
-import { IsArray, IsBoolean, IsEnum, IsObject, IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
+import { IsArray, IsBoolean, IsDateString, IsEnum, IsObject, IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
 import { TournamentType } from '@prisma/client';
 
 export class CreateTournamentDto {
@@ -46,4 +46,13 @@ export class CreateTournamentDto {
   @MinLength(6)
   @MaxLength(64)
   inviteKey?: string;
+
+  /**
+   * Data di scadenza ISO 8601 per la inviteKey (opzionale).
+   * Dopo questa data la chiave non è più valida, ma gli utenti già in invitedUserIds possono ancora iscriversi.
+   * Es: "2026-05-01T23:59:00.000Z"
+   */
+  @IsOptional()
+  @IsDateString()
+  inviteKeyExpiresAt?: string;
 }

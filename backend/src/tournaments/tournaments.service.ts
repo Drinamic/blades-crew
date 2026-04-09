@@ -62,6 +62,7 @@ export class TournamentsService {
         createdById,
         isPrivate: dto.isPrivate ?? false,
         inviteKey,
+        inviteKeyExpiresAt: dto.inviteKeyExpiresAt ? new Date(dto.inviteKeyExpiresAt) : undefined,
         invitedUserIds: dto.invitedUserIds ?? [],
       },
     });
@@ -174,6 +175,7 @@ export class TournamentsService {
         config: true,
         isPrivate: true,
         inviteKey: true,
+        inviteKeyExpiresAt: true,
         invitedUserIds: true,
         registrations: { select: { userId: true } },
       },
@@ -188,12 +190,20 @@ export class TournamentsService {
     if (tournament.isPrivate) {
       const invitedIds = tournament.invitedUserIds as string[];
       const isInvited = invitedIds.includes(userId);
-      const hasValidKey = dto.inviteKey && dto.inviteKey === tournament.inviteKey;
 
-      if (!isInvited && !hasValidKey) {
-        throw new ForbiddenException(
-          'Torneo privato: devi essere nella lista degli invitati o fornire la chiave di accesso.',
-        );
+      if (!isInvited) {
+        // Verifica inviteKey
+        if (!dto.inviteKey || dto.inviteKey !== tournament.inviteKey) {
+          throw new ForbiddenException(
+            'Torneo privato: devi essere nella lista degli invitati o fornire la chiave di accesso.',
+          );
+        }
+        // Verifica scadenza chiave (se configurata)
+        if (tournament.inviteKeyExpiresAt && new Date() > tournament.inviteKeyExpiresAt) {
+          throw new ForbiddenException(
+            'La chiave di accesso al torneo è scaduta.',
+          );
+        }
       }
     }
 
