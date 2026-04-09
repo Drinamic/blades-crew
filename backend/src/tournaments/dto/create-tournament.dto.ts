@@ -21,6 +21,14 @@ export class CreateTournamentDto {
   config?: Record<string, unknown>;
 
   /**
+   * Data/ora di inizio pianificata (ISO 8601, opzionale).
+   * Es: "2026-05-01T14:30:00.000Z"
+   */
+  @IsOptional()
+  @IsDateString()
+  startDate?: string;
+
+  /**
    * Torneo privato — solo SUPER_ADMIN.
    * Se true, l'accesso richiede inviteKey o di essere nella lista invitedUserIds.
    */

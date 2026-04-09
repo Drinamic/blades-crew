@@ -329,6 +329,9 @@ model Tournament {
   /// Lista di userId esplicitamente invitati (alternativa alla inviteKey)
   invitedUserIds       String[]  @default([])
 
+  /// Data/ora di inizio pianificata (opzionale, solo informativa)
+  startDate DateTime?
+
   createdById String
   createdBy   User   @relation(fields: [createdById], references: [id])
 

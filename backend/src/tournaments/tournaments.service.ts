@@ -64,6 +64,8 @@ export class TournamentsService {
         inviteKey,
         inviteKeyExpiresAt: dto.inviteKeyExpiresAt ? new Date(dto.inviteKeyExpiresAt) : undefined,
         invitedUserIds: dto.invitedUserIds ?? [],
+        // startDate: aggiunto allo schema, richiede `prisma migrate dev` per aggiornare i tipi generati
+        ...(dto.startDate ? { startDate: new Date(dto.startDate) } : {}) as object,
       },
     });
   }
