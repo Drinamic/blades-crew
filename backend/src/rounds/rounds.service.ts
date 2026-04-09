@@ -431,14 +431,17 @@ export class RoundsService {
     if (!tournament || tournament.status === TournamentStatus.COMPLETED) return;
 
     switch (tournament.type) {
+      case 'ROUND_ROBIN':
+        await this.checkTournamentCompletion(tournamentId);
+        break;
+      case 'SINGLE_ELIMINATION':
+        await this.checkKnockoutPhaseAdvancement(tournamentId);
+        break;
       case 'GROUPS_ELIMINATION':
         await this.checkGroupsPhase(tournamentId, match.groupId);
         break;
       case 'SWISS':
         await this.checkSwissPhase(tournamentId, match.roundNumber, tournament.config as any);
-        break;
-      default:
-        await this.checkTournamentCompletion(tournamentId);
         break;
     }
   }
@@ -453,8 +456,8 @@ export class RoundsService {
     groupId: string | null,
   ) {
     if (!groupId) {
-      // Siamo già in fase knockout: controlla completamento
-      await this.checkTournamentCompletion(tournamentId);
+      // Siamo già in fase knockout: avanza bracket o chiudi torneo
+      await this.checkKnockoutPhaseAdvancement(tournamentId);
       return;
     }
 
@@ -505,7 +508,11 @@ export class RoundsService {
     currentRound: number | null,
     config: { swissRounds?: number; topCut?: number },
   ) {
-    if (!currentRound) return;
+    if (currentRound === null) {
+      // Match del top-cut knockout (nessun roundNumber Swiss) → avanza bracket
+      await this.checkKnockoutPhaseAdvancement(tournamentId);
+      return;
+    }
 
     // Match aperti nel turno Swiss corrente
     const openInRound = await this.prisma.match.count({
@@ -634,6 +641,69 @@ export class RoundsService {
           this.logger.warn(`Mission update torneo ${tournamentId} fallito: ${err}`),
         );
     }
+  }
+
+  /**
+   * Gestisce l'avanzamento del bracket in fase knockout.
+   * Chiamato dopo ogni match SINGLE_ELIMINATION, GROUPS_ELIMINATION knockout e SWISS top-cut.
+   *
+   * Logica:
+   * 1. Se ci sono match knockout non-BYE ancora aperti → return
+   * 2. Trova la fase più recente (FINAL > SEMIFINAL > QUARTERFINAL > ROUND_OF_16)
+   * 3. Se la fase è FINAL → chiude il torneo
+   * 4. Altrimenti → raccoglie vincitori di quella fase (inclusi BYE) → genera round successivo
+   */
+  private async checkKnockoutPhaseAdvancement(tournamentId: string) {
+    const knockoutMatches = await this.prisma.match.findMany({
+      where: {
+        tournamentId,
+        phase: { notIn: ['GROUP', 'SWISS'] as any[] },
+      },
+      select: { phase: true, status: true, winnerId: true, isBye: true },
+    });
+
+    if (knockoutMatches.length === 0) return;
+
+    // Controlla se ci sono match reali (non BYE) ancora aperti
+    const hasOpen = knockoutMatches.some(
+      (m) => !m.isBye && m.status !== MatchStatus.COMPLETED,
+    );
+    if (hasOpen) return;
+
+    // Ordine di avanzamento delle fasi
+    const phaseOrder: string[] = ['ROUND_OF_16', 'QUARTERFINAL', 'SEMIFINAL', 'FINAL'];
+
+    const phases = [...new Set(knockoutMatches.map((m) => m.phase as string))];
+    const latestPhase = phases.sort(
+      (a, b) => phaseOrder.indexOf(b) - phaseOrder.indexOf(a),
+    )[0];
+
+    if (!latestPhase) return;
+
+    // Se siamo alla FINAL → torneo completato
+    if (latestPhase === 'FINAL') {
+      await this.checkTournamentCompletion(tournamentId);
+      return;
+    }
+
+    // Raccoglie i vincitori della fase più recente (inclusi BYE winners)
+    const latestPhaseMatches = knockoutMatches.filter(
+      (m) => (m.phase as string) === latestPhase,
+    );
+    const winners = latestPhaseMatches
+      .map((m) => m.winnerId)
+      .filter((id): id is string => id !== null);
+
+    if (winners.length < 2) return;
+
+    // Genera il prossimo round del bracket con i vincitori
+    await this.generateSingleEliminationBracket(tournamentId, winners);
+
+    this.gatewayService
+      .emitBracketUpdated(tournamentId)
+      .catch((err) =>
+        this.logger.warn(`WS emitBracketUpdated knockout fallito: ${err}`),
+      );
   }
 
   // ─── Rollback ultimo round (solo admin) ──────────────────────────────────
