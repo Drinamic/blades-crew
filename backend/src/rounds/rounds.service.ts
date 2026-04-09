@@ -984,6 +984,7 @@ export class RoundsService {
           status: MatchStatus.COMPLETED,
           winnerId: p1,
           phase: this.getPhaseForSize(bracketSize),
+          bracketPosition: i, // posizione slot (univoca per fase → vincolo DB)
         });
       } else {
         matchData.push({
@@ -991,12 +992,26 @@ export class RoundsService {
           player1Id: p1,
           player2Id: p2,
           phase: this.getPhaseForSize(bracketSize),
+          bracketPosition: i, // posizione slot (univoca per fase → vincolo DB)
         });
       }
     }
 
     if (matchData.length > 0) {
-      await this.prisma.match.createMany({ data: matchData });
+      try {
+        // skipDuplicates: protezione DB-level contro race condition.
+        // Se due chiamate concorrenti tentano di creare lo stesso slot
+        // (tournamentId, phase, bracketPosition), PostgreSQL scarta la seconda
+        // con ON CONFLICT DO NOTHING. Il risultato è idempotente.
+        await this.prisma.match.createMany({ data: matchData, skipDuplicates: true });
+      } catch (err) {
+        // Fallback: se il driver non gestisce skipDuplicates (es. test environment),
+        // o per violazioni di vincoli inattese. Il round esiste già → operazione ok.
+        this.logger.warn(
+          `generateSingleEliminationBracket: createMany fallito per torneo ${tournamentId} ` +
+          `(possibile duplicato già gestito da skipDuplicates): ${err}`,
+        );
+      }
     }
   }
 

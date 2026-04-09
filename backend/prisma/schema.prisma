@@ -418,15 +418,24 @@ model Match {
   player2Score Int @default(0)
 
   /// Metadati bracket
-  phase       MatchPhase?
-  roundNumber Int? // Per Swiss: numero del turno Swiss (1, 2, 3…)
-  groupId     String? // Per gironi: identificatore gruppo
+  phase           MatchPhase?
+  roundNumber     Int?    // Per Swiss: numero del turno Swiss (1, 2, 3…)
+  groupId         String? // Per gironi: identificatore gruppo
+  /// Posizione nel bracket knockout (0-based, uguale all'indice slot).
+  /// Usato come vincolo unico per prevenire race condition nella generazione bracket.
+  /// NULL per match GROUP e SWISS (PostgreSQL tratta NULL come DISTINCT → nessun conflitto).
+  bracketPosition Int?
 
   rounds Round[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  /// Vincolo unico DB-level: previene la creazione duplicata di match knockout
+  /// in caso di chiamate concorrenti a generateSingleEliminationBracket.
+  /// Attivo solo per match con bracketPosition non-null (knockout); GROUP/SWISS
+  /// hanno bracketPosition=null e PostgreSQL li tratta come distinti.
+  @@unique([tournamentId, phase, bracketPosition])
   @@map("matches")
 }
 
