@@ -257,6 +257,111 @@
   border-top: 1px solid var(--clr-border);
 }
 
+/* ─── User Picker ──────────────────────────────────────── */
+.user-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  position: relative;
+}
+
+.user-picker__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.user-picker__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  background: rgba(232, 255, 58, 0.12);
+  border: 1px solid rgba(232, 255, 58, 0.35);
+  border-radius: var(--radius-full, 9999px);
+  padding: var(--sp-1) var(--sp-3);
+  font-size: var(--text-sm);
+  color: var(--clr-primary);
+  font-weight: var(--fw-medium);
+}
+
+.user-picker__chip-remove {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--clr-text-muted);
+  padding: 0;
+  line-height: 1;
+  font-size: var(--text-xs);
+  transition: color var(--transition-fast);
+}
+
+.user-picker__chip-remove:hover {
+  color: var(--clr-danger);
+}
+
+.user-picker__search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.user-picker__search-icon {
+  position: absolute;
+  left: var(--sp-3);
+  color: var(--clr-text-muted);
+  font-size: var(--text-sm);
+  pointer-events: none;
+}
+
+.user-picker__search-input {
+  padding-left: calc(var(--sp-3) * 2 + 1em) !important;
+}
+
+.user-picker__dropdown {
+  list-style: none;
+  margin: 0;
+  padding: var(--sp-1) 0;
+  background: var(--clr-surface-2, var(--clr-surface));
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-md);
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.user-picker__dropdown-item {
+  padding: 0;
+}
+
+.user-picker__dropdown-item--loading {
+  padding: var(--sp-2) var(--sp-4);
+  font-size: var(--text-sm);
+  color: var(--clr-text-muted);
+}
+
+.user-picker__dropdown-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: var(--sp-2) var(--sp-4);
+  font-size: var(--text-sm);
+  color: var(--clr-text);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.user-picker__dropdown-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.user-picker__no-results {
+  font-size: var(--text-xs);
+  color: var(--clr-text-subtle);
+  margin: 0;
+  padding: var(--sp-1) 0;
+}
+
 /* ─── Error message ────────────────────────────────────── */
 .crea-torneo__error-msg {
   font-size: var(--text-sm);

@@ -1,10 +1,10 @@
 /**
- * Test — Tornei Privati
+ * Test — Tornei Privati (senza inviteKey)
  *
  * Verifica:
  * 1. Solo SUPER_ADMIN può creare tornei privati
- * 2. inviteKey auto-generata se non fornita
- * 3. Iscrizione: accesso tramite inviteKey o lista invitedUserIds
+ * 2. invitedUserIds obbligatorio per tornei privati
+ * 3. Iscrizione: solo utenti nella lista invitedUserIds
  * 4. Utente non invitato → ForbiddenException
  * 5. Tornei pubblici: comportamento invariato
  */
@@ -42,15 +42,8 @@ const USER_1_ID      = 'user-p1000-0000-0000-000000000003';
 const USER_2_ID      = 'user-p2000-0000-0000-000000000004';
 const TOUR_ID        = 'tour-priv-0000-0000-000000000001';
 
-const superAdminFixture = {
-  id: SUPER_ADMIN_ID,
-  role: Role.SUPER_ADMIN,
-};
-
-const adminFixture = {
-  id: ADMIN_ID,
-  role: Role.ADMIN,
-};
+const superAdminFixture = { id: SUPER_ADMIN_ID, role: Role.SUPER_ADMIN };
+const adminFixture      = { id: ADMIN_ID, role: Role.ADMIN };
 
 // ─── Suite ───────────────────────────────────────────────────────────────────
 
@@ -78,24 +71,21 @@ describe('TournamentsService — Tornei Privati', () => {
   // ─── Creazione tornei privati ─────────────────────────────────────────────
 
   describe('create — tornei privati', () => {
-    const dto = {
+    const basePrivateDto = {
       name: 'Torneo Segreto',
       type: TournamentType.SINGLE_ELIMINATION,
       isPrivate: true,
+      invitedUserIds: [USER_1_ID, USER_2_ID],
     };
 
-    it('SUPER_ADMIN può creare un torneo privato', async () => {
+    it('SUPER_ADMIN con invitedUserIds → torneo creato', async () => {
       prisma.user.findUnique.mockResolvedValue(superAdminFixture);
       prisma.tournament.create.mockResolvedValue({
         id: TOUR_ID,
-        name: dto.name,
-        type: dto.type,
-        isPrivate: true,
-        inviteKey: 'ABCD1234',
-        invitedUserIds: [],
+        ...basePrivateDto,
       });
 
-      const result = await service.create(SUPER_ADMIN_ID, dto);
+      const result = await service.create(SUPER_ADMIN_ID, basePrivateDto);
 
       expect(prisma.user.findUnique).toHaveBeenCalledWith({
         where: { id: SUPER_ADMIN_ID },
@@ -104,49 +94,73 @@ describe('TournamentsService — Tornei Privati', () => {
       expect(result.isPrivate).toBe(true);
     });
 
-    it('ADMIN normale → ForbiddenException per torneo privato', async () => {
+    it('salva correttamente invitedUserIds', async () => {
+      prisma.user.findUnique.mockResolvedValue(superAdminFixture);
+
+      let capturedData: any = null;
+      prisma.tournament.create.mockImplementation((args) => {
+        capturedData = args.data;
+        return Promise.resolve({ id: TOUR_ID, ...args.data });
+      });
+
+      await service.create(SUPER_ADMIN_ID, basePrivateDto);
+
+      expect(capturedData.invitedUserIds).toEqual([USER_1_ID, USER_2_ID]);
+    });
+
+    it('nessuna inviteKey salvata (rimossa dal sistema)', async () => {
+      prisma.user.findUnique.mockResolvedValue(superAdminFixture);
+
+      let capturedData: any = null;
+      prisma.tournament.create.mockImplementation((args) => {
+        capturedData = args.data;
+        return Promise.resolve({ id: TOUR_ID, ...args.data });
+      });
+
+      await service.create(SUPER_ADMIN_ID, basePrivateDto);
+
+      expect(capturedData).not.toHaveProperty('inviteKey');
+      expect(capturedData).not.toHaveProperty('inviteKeyExpiresAt');
+    });
+
+    it('ADMIN normale → ForbiddenException', async () => {
       prisma.user.findUnique.mockResolvedValue(adminFixture);
 
-      await expect(service.create(ADMIN_ID, dto)).rejects.toThrow(ForbiddenException);
-
-      // Non deve creare nulla
+      await expect(service.create(ADMIN_ID, basePrivateDto)).rejects.toThrow(ForbiddenException);
       expect(prisma.tournament.create).not.toHaveBeenCalled();
     });
 
-    it('auto-genera inviteKey se non fornita', async () => {
+    it('SUPER_ADMIN senza invitedUserIds → BadRequestException', async () => {
       prisma.user.findUnique.mockResolvedValue(superAdminFixture);
 
-      let capturedData: any = null;
-      prisma.tournament.create.mockImplementation((args) => {
-        capturedData = args.data;
-        return Promise.resolve({ id: TOUR_ID, ...args.data });
-      });
+      await expect(
+        service.create(SUPER_ADMIN_ID, {
+          name: 'Senza Invitati',
+          type: TournamentType.SINGLE_ELIMINATION,
+          isPrivate: true,
+          // invitedUserIds assente
+        }),
+      ).rejects.toThrow(BadRequestException);
 
-      await service.create(SUPER_ADMIN_ID, dto);
-
-      expect(capturedData.inviteKey).toBeDefined();
-      expect(typeof capturedData.inviteKey).toBe('string');
-      expect(capturedData.inviteKey.length).toBeGreaterThanOrEqual(6);
+      expect(prisma.tournament.create).not.toHaveBeenCalled();
     });
 
-    it('usa la inviteKey personalizzata se fornita', async () => {
+    it('SUPER_ADMIN con invitedUserIds vuoto → BadRequestException', async () => {
       prisma.user.findUnique.mockResolvedValue(superAdminFixture);
 
-      let capturedData: any = null;
-      prisma.tournament.create.mockImplementation((args) => {
-        capturedData = args.data;
-        return Promise.resolve({ id: TOUR_ID, ...args.data });
-      });
+      await expect(
+        service.create(SUPER_ADMIN_ID, {
+          name: 'Lista Vuota',
+          type: TournamentType.SINGLE_ELIMINATION,
+          isPrivate: true,
+          invitedUserIds: [],
+        }),
+      ).rejects.toThrow(BadRequestException);
 
-      await service.create(SUPER_ADMIN_ID, {
-        ...dto,
-        inviteKey: 'MYKEY42',
-      });
-
-      expect(capturedData.inviteKey).toBe('MYKEY42');
+      expect(prisma.tournament.create).not.toHaveBeenCalled();
     });
 
-    it('torneo pubblico → nessuna inviteKey, nessun controllo ruolo', async () => {
+    it('torneo pubblico → nessun controllo ruolo, nessun invito richiesto', async () => {
       const publicDto = {
         name: 'Torneo Pubblico',
         type: TournamentType.ROUND_ROBIN,
@@ -155,63 +169,36 @@ describe('TournamentsService — Tornei Privati', () => {
 
       prisma.tournament.create.mockResolvedValue({
         id: TOUR_ID,
-        name: publicDto.name,
-        type: publicDto.type,
-        isPrivate: false,
-        inviteKey: null,
+        ...publicDto,
         invitedUserIds: [],
       });
 
       const result = await service.create(ADMIN_ID, publicDto);
 
-      // Non deve aver chiamato findUnique per controllo ruolo
       expect(prisma.user.findUnique).not.toHaveBeenCalled();
       expect(result.isPrivate).toBe(false);
-    });
-
-    it('salva invitedUserIds correttamente', async () => {
-      prisma.user.findUnique.mockResolvedValue(superAdminFixture);
-
-      let capturedData: any = null;
-      prisma.tournament.create.mockImplementation((args) => {
-        capturedData = args.data;
-        return Promise.resolve({ id: TOUR_ID, ...args.data });
-      });
-
-      await service.create(SUPER_ADMIN_ID, {
-        ...dto,
-        invitedUserIds: [USER_1_ID, USER_2_ID],
-      });
-
-      expect(capturedData.invitedUserIds).toEqual([USER_1_ID, USER_2_ID]);
     });
   });
 
   // ─── Iscrizione a tornei privati ──────────────────────────────────────────
 
   describe('register — controllo accesso tornei privati', () => {
-    const INVITE_KEY = 'SECRET99';
-
-    /** Torneo privato con 1 invitato e inviteKey */
     function privateTournamentBase(overrides: Partial<any> = {}) {
       return {
         status: TournamentStatus.PENDING,
         config: {},
         isPrivate: true,
-        inviteKey: INVITE_KEY,
-        inviteKeyExpiresAt: null, // nessuna scadenza di default
         invitedUserIds: [USER_1_ID],
         registrations: [],
         ...overrides,
       };
     }
 
-    const comboDto = {
-      comboIds: ['cmbo-0000-0000-0000-000000000001'],
-    };
+    const comboDto = { comboIds: ['cmbo-0000-0000-0000-000000000001'] };
 
     beforeEach(() => {
-      // Combo dell'utente: mock valido
+      // Default: utente normale (USER)
+      prisma.user.findUnique.mockResolvedValue({ role: Role.USER });
       prisma.combo.findMany.mockResolvedValue([
         { id: comboDto.comboIds[0], userId: USER_1_ID },
       ]);
@@ -232,26 +219,8 @@ describe('TournamentsService — Tornei Privati', () => {
       expect(prisma.tournamentRegistration.create).toHaveBeenCalled();
     });
 
-    it('utente con inviteKey corretta (non nella lista) → iscrizione OK', async () => {
-      prisma.tournament.findUnique.mockResolvedValue(
-        privateTournamentBase({ invitedUserIds: [] }), // USER_1 non nella lista
-      );
-      prisma.combo.findMany.mockResolvedValue([
-        { id: comboDto.comboIds[0], userId: USER_1_ID },
-      ]);
-
-      const result = await service.register(TOUR_ID, USER_1_ID, {
-        ...comboDto,
-        inviteKey: INVITE_KEY, // Chiave corretta
-      });
-
-      expect(result).toBeDefined();
-    });
-
-    it('utente non invitato e senza inviteKey → ForbiddenException', async () => {
-      prisma.tournament.findUnique.mockResolvedValue(
-        privateTournamentBase({ invitedUserIds: [] }),
-      );
+    it('utente NON nella lista → ForbiddenException', async () => {
+      prisma.tournament.findUnique.mockResolvedValue(privateTournamentBase());
 
       await expect(
         service.register(TOUR_ID, USER_2_ID, comboDto),
@@ -260,25 +229,36 @@ describe('TournamentsService — Tornei Privati', () => {
       expect(prisma.tournamentRegistration.create).not.toHaveBeenCalled();
     });
 
-    it('utente con inviteKey sbagliata → ForbiddenException', async () => {
+    it('lista invitedUserIds vuota → tutti esclusi → ForbiddenException', async () => {
       prisma.tournament.findUnique.mockResolvedValue(
         privateTournamentBase({ invitedUserIds: [] }),
       );
 
       await expect(
-        service.register(TOUR_ID, USER_2_ID, {
-          ...comboDto,
-          inviteKey: 'WRONGKEY',
-        }),
+        service.register(TOUR_ID, USER_1_ID, comboDto),
       ).rejects.toThrow(ForbiddenException);
     });
 
-    it('torneo pubblico → nessun controllo accesso, iscrizione libera', async () => {
+    it('SUPER_ADMIN non nella lista → iscrizione OK (bypass)', async () => {
+      prisma.tournament.findUnique.mockResolvedValue(
+        privateTournamentBase({ invitedUserIds: [] }), // lista vuota
+      );
+      prisma.user.findUnique.mockResolvedValue({ role: Role.SUPER_ADMIN });
+      prisma.combo.findMany.mockResolvedValue([
+        { id: comboDto.comboIds[0], userId: SUPER_ADMIN_ID },
+      ]);
+      prisma.tournamentRegistration.create.mockResolvedValue({ id: 'reg-sa', selectedCombos: [] });
+
+      const result = await service.register(TOUR_ID, SUPER_ADMIN_ID, comboDto);
+      expect(result).toBeDefined();
+      expect(prisma.tournamentRegistration.create).toHaveBeenCalled();
+    });
+
+    it('torneo pubblico → iscrizione libera, nessun check ruolo', async () => {
       prisma.tournament.findUnique.mockResolvedValue({
         status: TournamentStatus.PENDING,
         config: {},
         isPrivate: false,
-        inviteKey: null,
         invitedUserIds: [],
         registrations: [],
       });
@@ -287,9 +267,10 @@ describe('TournamentsService — Tornei Privati', () => {
       ]);
       prisma.tournamentRegistration.create.mockResolvedValue({ id: 'reg-2' });
 
-      // Utente qualsiasi, nessuna chiave
       const result = await service.register(TOUR_ID, USER_2_ID, comboDto);
       expect(result).toBeDefined();
+      // Per tornei pubblici non si chiama findUnique per il ruolo
+      expect(prisma.user.findUnique).not.toHaveBeenCalled();
     });
 
     it('torneo non trovato → NotFoundException', async () => {
@@ -308,143 +289,6 @@ describe('TournamentsService — Tornei Privati', () => {
       await expect(
         service.register(TOUR_ID, USER_1_ID, comboDto),
       ).rejects.toThrow(BadRequestException);
-    });
-
-    it('inviteKey case-sensitive: "secret99" != "SECRET99" → ForbiddenException', async () => {
-      prisma.tournament.findUnique.mockResolvedValue(
-        privateTournamentBase({ invitedUserIds: [] }),
-      );
-
-      await expect(
-        service.register(TOUR_ID, USER_2_ID, {
-          ...comboDto,
-          inviteKey: 'secret99', // minuscolo
-        }),
-      ).rejects.toThrow(ForbiddenException);
-    });
-
-    // ─── inviteKeyExpiresAt ────────────────────────────────────────────────
-
-    it('inviteKey valida ma scaduta → ForbiddenException', async () => {
-      const expiredDate = new Date(Date.now() - 60 * 60 * 1000); // 1 ora fa
-      prisma.tournament.findUnique.mockResolvedValue(
-        privateTournamentBase({
-          invitedUserIds: [],
-          inviteKeyExpiresAt: expiredDate,
-        }),
-      );
-
-      await expect(
-        service.register(TOUR_ID, USER_2_ID, {
-          ...comboDto,
-          inviteKey: INVITE_KEY, // chiave corretta ma scaduta
-        }),
-      ).rejects.toThrow(ForbiddenException);
-
-      expect(prisma.tournamentRegistration.create).not.toHaveBeenCalled();
-    });
-
-    it('inviteKey valida e non scaduta → iscrizione OK', async () => {
-      const futureDate = new Date(Date.now() + 24 * 60 * 60 * 1000); // domani
-      prisma.tournament.findUnique.mockResolvedValue(
-        privateTournamentBase({
-          invitedUserIds: [],
-          inviteKeyExpiresAt: futureDate,
-        }),
-      );
-      prisma.combo.findMany.mockResolvedValue([
-        { id: comboDto.comboIds[0], userId: USER_2_ID },
-      ]);
-      prisma.tournamentRegistration.create.mockResolvedValue({ id: 'reg-x' });
-
-      const result = await service.register(TOUR_ID, USER_2_ID, {
-        ...comboDto,
-        inviteKey: INVITE_KEY,
-      });
-
-      expect(result).toBeDefined();
-    });
-
-    it('inviteKeyExpiresAt null (nessuna scadenza) → inviteKey valida per sempre', async () => {
-      prisma.tournament.findUnique.mockResolvedValue(
-        privateTournamentBase({
-          invitedUserIds: [],
-          inviteKeyExpiresAt: null, // nessuna scadenza
-        }),
-      );
-      prisma.combo.findMany.mockResolvedValue([
-        { id: comboDto.comboIds[0], userId: USER_2_ID },
-      ]);
-      prisma.tournamentRegistration.create.mockResolvedValue({ id: 'reg-y' });
-
-      const result = await service.register(TOUR_ID, USER_2_ID, {
-        ...comboDto,
-        inviteKey: INVITE_KEY,
-      });
-
-      expect(result).toBeDefined();
-    });
-
-    it('utente nella lista invitedUserIds bypassa controllo scadenza inviteKey', async () => {
-      const expiredDate = new Date(Date.now() - 60 * 60 * 1000); // scaduta
-      prisma.tournament.findUnique.mockResolvedValue(
-        privateTournamentBase({
-          invitedUserIds: [USER_1_ID], // USER_1 nella lista
-          inviteKeyExpiresAt: expiredDate,
-        }),
-      );
-      prisma.combo.findMany.mockResolvedValue([
-        { id: comboDto.comboIds[0], userId: USER_1_ID },
-      ]);
-      prisma.tournamentRegistration.create.mockResolvedValue({ id: 'reg-z' });
-
-      // USER_1 è invitato direttamente, non usa la key → nessun errore scadenza
-      const result = await service.register(TOUR_ID, USER_1_ID, comboDto);
-
-      expect(result).toBeDefined();
-    });
-  });
-
-  // ─── create con expiresAt ──────────────────────────────────────────────────
-
-  describe('create — inviteKeyExpiresAt', () => {
-    it('salva inviteKeyExpiresAt come Date', async () => {
-      prisma.user.findUnique.mockResolvedValue({ role: 'SUPER_ADMIN' });
-
-      let capturedData: any = null;
-      prisma.tournament.create.mockImplementation((args) => {
-        capturedData = args.data;
-        return Promise.resolve({ id: TOUR_ID, ...args.data });
-      });
-
-      const expiresAt = '2026-12-31T23:59:00.000Z';
-      await service.create(SUPER_ADMIN_ID, {
-        name: 'Torneo Scadente',
-        type: 'SINGLE_ELIMINATION' as any,
-        isPrivate: true,
-        inviteKeyExpiresAt: expiresAt,
-      });
-
-      expect(capturedData.inviteKeyExpiresAt).toBeInstanceOf(Date);
-      expect(capturedData.inviteKeyExpiresAt.toISOString()).toBe(expiresAt);
-    });
-
-    it('senza expiresAt → inviteKeyExpiresAt è undefined (nessun campo)', async () => {
-      prisma.user.findUnique.mockResolvedValue({ role: 'SUPER_ADMIN' });
-
-      let capturedData: any = null;
-      prisma.tournament.create.mockImplementation((args) => {
-        capturedData = args.data;
-        return Promise.resolve({ id: TOUR_ID, ...args.data });
-      });
-
-      await service.create(SUPER_ADMIN_ID, {
-        name: 'Torneo Eterno',
-        type: 'SINGLE_ELIMINATION' as any,
-        isPrivate: true,
-      });
-
-      expect(capturedData.inviteKeyExpiresAt).toBeUndefined();
     });
   });
 });

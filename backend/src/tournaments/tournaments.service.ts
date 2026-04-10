@@ -21,11 +21,6 @@ interface TournamentConfig {
   maxParticipants?: number;
 }
 
-/** Genera una inviteKey casuale alfanumerica (8 caratteri) */
-function generateInviteKey(): string {
-  return Math.random().toString(36).slice(2, 10).toUpperCase();
-}
-
 @Injectable()
 export class TournamentsService {
   private readonly logger = new Logger(TournamentsService.name);
@@ -39,7 +34,6 @@ export class TournamentsService {
   // ─── CRUD ────────────────────────────────────────────────────────────────
 
   async create(createdById: string, dto: CreateTournamentDto) {
-    // Tornei privati: solo SUPER_ADMIN
     if (dto.isPrivate) {
       const creator = await this.prisma.user.findUnique({
         where: { id: createdById },
@@ -48,11 +42,10 @@ export class TournamentsService {
       if (creator?.role !== Role.SUPER_ADMIN) {
         throw new ForbiddenException('Solo il super admin può creare tornei privati.');
       }
+      if (!dto.invitedUserIds || dto.invitedUserIds.length === 0) {
+        throw new BadRequestException('Un torneo privato richiede almeno un utente invitato.');
+      }
     }
-
-    const inviteKey = dto.isPrivate
-      ? (dto.inviteKey ?? generateInviteKey())
-      : undefined;
 
     return this.prisma.tournament.create({
       data: {
@@ -61,10 +54,7 @@ export class TournamentsService {
         config: (dto.config ?? {}) as object,
         createdById,
         isPrivate: dto.isPrivate ?? false,
-        inviteKey,
-        inviteKeyExpiresAt: dto.inviteKeyExpiresAt ? new Date(dto.inviteKeyExpiresAt) : undefined,
         invitedUserIds: dto.invitedUserIds ?? [],
-        // startDate: aggiunto allo schema, richiede `prisma migrate dev` per aggiornare i tipi generati
         ...(dto.startDate ? { startDate: new Date(dto.startDate) } : {}) as object,
       },
     });
@@ -176,8 +166,6 @@ export class TournamentsService {
         status: true,
         config: true,
         isPrivate: true,
-        inviteKey: true,
-        inviteKeyExpiresAt: true,
         invitedUserIds: true,
         registrations: { select: { userId: true } },
       },
@@ -188,23 +176,16 @@ export class TournamentsService {
       throw new BadRequestException('Le iscrizioni sono chiuse: il torneo non è in PENDING.');
     }
 
-    // Controllo accesso torneo privato
+    // Controllo accesso torneo privato: solo utenti nella lista invitedUserIds (SUPER_ADMIN esente)
     if (tournament.isPrivate) {
-      const invitedIds = tournament.invitedUserIds as string[];
-      const isInvited = invitedIds.includes(userId);
-
-      if (!isInvited) {
-        // Verifica inviteKey
-        if (!dto.inviteKey || dto.inviteKey !== tournament.inviteKey) {
-          throw new ForbiddenException(
-            'Torneo privato: devi essere nella lista degli invitati o fornire la chiave di accesso.',
-          );
-        }
-        // Verifica scadenza chiave (se configurata)
-        if (tournament.inviteKeyExpiresAt && new Date() > tournament.inviteKeyExpiresAt) {
-          throw new ForbiddenException(
-            'La chiave di accesso al torneo è scaduta.',
-          );
+      const user = await this.prisma.user.findUnique({
+        where: { id: userId },
+        select: { role: true },
+      });
+      if (user?.role !== Role.SUPER_ADMIN) {
+        const invitedIds = tournament.invitedUserIds as string[];
+        if (!invitedIds.includes(userId)) {
+          throw new ForbiddenException('Non sei nella lista degli invitati per questo torneo privato.');
         }
       }
     }

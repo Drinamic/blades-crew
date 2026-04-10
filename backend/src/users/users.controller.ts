@@ -4,6 +4,7 @@ import {
   Get,
   Param,
   Patch,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import { Role } from '@prisma/client';
@@ -26,6 +27,18 @@ export class UsersController {
   @Roles(Role.ADMIN, Role.SUPER_ADMIN)
   findAll() {
     return this.usersService.findAll();
+  }
+
+  /**
+   * Lista leggera utenti (id + username) per popolare select nel frontend.
+   * Accessibile da SUPER_ADMIN per la selezione degli invitati ai tornei privati.
+   * Query param opzionale: ?name=parziale
+   */
+  @Get('simple')
+  @UseGuards(RolesGuard)
+  @Roles(Role.SUPER_ADMIN)
+  findSimple(@Query('name') name?: string) {
+    return this.usersService.findSimple(name);
   }
 
   /** Profilo completo dell'utente autenticato */

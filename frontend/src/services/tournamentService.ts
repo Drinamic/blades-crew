@@ -12,14 +12,18 @@ import {
   SubmitRoundPayload,
 } from '../types';
 
+export interface SimpleUser {
+  id: string;
+  username: string;
+}
+
 export interface CreateTournamentPayload {
   name: string;
   type: TournamentType;
   config?: Record<string, unknown>;
   startDate?: string;
   isPrivate?: boolean;
-  inviteKey?: string;
-  inviteKeyExpiresAt?: string;
+  invitedUserIds?: string[];
 }
 
 interface ListResponse<T> {
@@ -133,6 +137,12 @@ export const tournamentService = {
   async start(id: string): Promise<Tournament> {
     const { data } = await apiClient.post<unknown>(`/tournaments/${id}/start`);
     return normalizeTournament(data);
+  },
+
+  async getSimpleUsers(name?: string): Promise<SimpleUser[]> {
+    const params = name ? { name } : {};
+    const { data } = await apiClient.get<SimpleUser[]>('/users/simple', { params });
+    return data;
   },
 };
 

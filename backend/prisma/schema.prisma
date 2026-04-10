@@ -320,14 +320,10 @@ model Tournament {
   /// - general: { maxParticipants: number }
   config Json @default("{}")
 
-  /// Torneo privato: accesso limitato agli utenti invitati o tramite inviteKey
+  /// Torneo privato: accesso limitato agli utenti esplicitamente invitati
   isPrivate      Boolean  @default(false)
-  /// Chiave segreta per accedere a un torneo privato (generata automaticamente se non fornita)
-  inviteKey            String?   @unique
-  /// Data di scadenza opzionale della inviteKey (null = nessuna scadenza)
-  inviteKeyExpiresAt   DateTime?
-  /// Lista di userId esplicitamente invitati (alternativa alla inviteKey)
-  invitedUserIds       String[]  @default([])
+  /// Lista di userId invitati dal SUPER_ADMIN (obbligatorio se isPrivate=true)
+  invitedUserIds String[] @default([])
 
   /// Data/ora di inizio pianificata (opzionale, solo informativa)
   startDate DateTime?

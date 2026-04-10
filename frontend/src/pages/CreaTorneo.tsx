@@ -1,10 +1,10 @@
-import { useState, FormEvent } from 'react';
+import { useState, FormEvent, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowLeft, faLock } from '@fortawesome/free-solid-svg-icons';
+import { faArrowLeft, faLock, faSearch, faTimes } from '@fortawesome/free-solid-svg-icons';
 import { PageLayout } from '../components/layout/PageLayout';
 import { Button } from '../components/ui';
-import { tournamentService } from '../services/tournamentService';
+import { tournamentService, SimpleUser } from '../services/tournamentService';
 import { useAuthContext } from '../context/AuthContext';
 import { TournamentType } from '../types';
 import './CreaTorneo.css';
@@ -34,8 +34,6 @@ interface FormState {
   topCut: string;
   // Privato
   isPrivate: boolean;
-  inviteKey: string;
-  inviteKeyExpiresAt: string; // datetime-local string
 }
 
 const DEFAULT_FORM: FormState = {
@@ -47,8 +45,6 @@ const DEFAULT_FORM: FormState = {
   swissRounds:       '',
   topCut:            '4',
   isPrivate:         false,
-  inviteKey:         '',
-  inviteKeyExpiresAt: '',
 };
 
 /** Converte un datetime-local string ("2026-05-01T14:30") in ISO 8601 UTC */
@@ -61,6 +57,107 @@ function isFuture(local: string): boolean {
   return !!local && new Date(local) > new Date();
 }
 
+// ─── User Picker ─────────────────────────────────────────────────────────────
+
+function UserPicker({
+  selected,
+  onAdd,
+  onRemove,
+}: {
+  selected: SimpleUser[];
+  onAdd: (user: SimpleUser) => void;
+  onRemove: (id: string) => void;
+}) {
+  const [query, setQuery]       = useState('');
+  const [results, setResults]   = useState<SimpleUser[]>([]);
+  const [loading, setLoading]   = useState(false);
+  const debounceRef             = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+
+    if (!query.trim()) {
+      setResults([]);
+      return;
+    }
+
+    debounceRef.current = setTimeout(async () => {
+      setLoading(true);
+      try {
+        const users = await tournamentService.getSimpleUsers(query.trim());
+        // Filtra già selezionati
+        const selectedIds = new Set(selected.map((u) => u.id));
+        setResults(users.filter((u) => !selectedIds.has(u.id)));
+      } catch {
+        setResults([]);
+      } finally {
+        setLoading(false);
+      }
+    }, 300);
+  }, [query, selected]);
+
+  return (
+    <div className="user-picker">
+      {/* Selected chips */}
+      {selected.length > 0 && (
+        <div className="user-picker__chips">
+          {selected.map((u) => (
+            <span key={u.id} className="user-picker__chip">
+              {u.username}
+              <button
+                type="button"
+                className="user-picker__chip-remove"
+                onClick={() => onRemove(u.id)}
+                aria-label={`Rimuovi ${u.username}`}
+              >
+                <FontAwesomeIcon icon={faTimes} />
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
+
+      {/* Search input */}
+      <div className="user-picker__search-wrap">
+        <FontAwesomeIcon icon={faSearch} className="user-picker__search-icon" />
+        <input
+          className="crea-field__input user-picker__search-input"
+          type="text"
+          placeholder="Cerca utente per nome…"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      </div>
+
+      {/* Dropdown results */}
+      {(loading || results.length > 0) && (
+        <ul className="user-picker__dropdown">
+          {loading && <li className="user-picker__dropdown-item user-picker__dropdown-item--loading">Ricerca…</li>}
+          {!loading && results.map((u) => (
+            <li key={u.id} className="user-picker__dropdown-item">
+              <button
+                type="button"
+                className="user-picker__dropdown-btn"
+                onClick={() => {
+                  onAdd(u);
+                  setQuery('');
+                  setResults([]);
+                }}
+              >
+                {u.username}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {!loading && query.trim() && results.length === 0 && (
+        <p className="user-picker__no-results">Nessun utente trovato</p>
+      )}
+    </div>
+  );
+}
+
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export function CreaTorneoPage() {
@@ -70,9 +167,10 @@ export function CreaTorneoPage() {
 
   const isSuperAdmin = user?.role === 'SUPER_ADMIN';
 
-  const [form, setForm]             = useState<FormState>(DEFAULT_FORM);
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError]           = useState<string | null>(null);
+  const [form, setForm]                 = useState<FormState>(DEFAULT_FORM);
+  const [invitedUsers, setInvitedUsers] = useState<SimpleUser[]>([]);
+  const [submitting, setSubmitting]     = useState(false);
+  const [error, setError]               = useState<string | null>(null);
 
   // Guard: redirect if type is invalid
   const tournamentType = VALID_TYPES.includes(type as TournamentType)
@@ -137,13 +235,8 @@ export function CreaTorneoPage() {
       return;
     }
 
-    if (form.isPrivate && form.inviteKeyExpiresAt && !isFuture(form.inviteKeyExpiresAt)) {
-      setError('La scadenza della chiave deve essere nel futuro.');
-      return;
-    }
-
-    if (form.isPrivate && form.inviteKey && form.inviteKey.length < 6) {
-      setError('La chiave di accesso deve avere almeno 6 caratteri.');
+    if (form.isPrivate && invitedUsers.length === 0) {
+      setError('Aggiungi almeno un utente invitato per il torneo privato.');
       return;
     }
 
@@ -155,10 +248,7 @@ export function CreaTorneoPage() {
         config: buildConfig(),
         startDate: form.startDate ? localToISO(form.startDate) : undefined,
         isPrivate: form.isPrivate || undefined,
-        inviteKey: form.isPrivate && form.inviteKey.trim() ? form.inviteKey.trim() : undefined,
-        inviteKeyExpiresAt: form.isPrivate && form.inviteKeyExpiresAt
-          ? localToISO(form.inviteKeyExpiresAt)
-          : undefined,
+        invitedUserIds: form.isPrivate ? invitedUsers.map((u) => u.id) : undefined,
       });
       navigate(`/tornei/${tournament.id}`, { replace: true });
     } catch {
@@ -167,10 +257,8 @@ export function CreaTorneoPage() {
     }
   };
 
-  // Disabilita submit se la data è compilata ma nel passato,
-  // o la scadenza chiave è compilata ma nel passato
-  const isDateInvalid  = !!form.startDate && !isFuture(form.startDate);
-  const isExpiryInvalid = form.isPrivate && !!form.inviteKeyExpiresAt && !isFuture(form.inviteKeyExpiresAt);
+  const isDateInvalid = !!form.startDate && !isFuture(form.startDate);
+  const isPrivateInvalid = form.isPrivate && invitedUsers.length === 0;
 
   return (
     <PageLayout>
@@ -324,7 +412,7 @@ export function CreaTorneoPage() {
                       Torneo privato
                     </p>
                     <p className="crea-private-header__desc">
-                      Accesso tramite chiave o lista invitati
+                      Solo gli utenti selezionati possono iscriversi
                     </p>
                   </div>
                 </div>
@@ -334,48 +422,34 @@ export function CreaTorneoPage() {
                     type="checkbox"
                     className="crea-toggle__input"
                     checked={form.isPrivate}
-                    onChange={setCheck('isPrivate')}
+                    onChange={(e) => {
+                      setCheck('isPrivate')(e);
+                      if (!e.target.checked) setInvitedUsers([]);
+                    }}
                   />
                   <span className="crea-toggle__track" />
                 </label>
               </div>
 
-              {/* Campi extra (visibili solo se privato) */}
+              {/* Selezione utenti invitati */}
               {form.isPrivate && (
                 <div className="crea-private-fields">
-                  <div className="crea-field">
-                    <label className="crea-field__label" htmlFor="t-invitekey">
-                      Chiave di accesso{' '}
-                      <span className="crea-field__optional">(auto-generata se vuota)</span>
-                    </label>
-                    <input
-                      id="t-invitekey"
-                      className="crea-field__input"
-                      type="text"
-                      placeholder="es. TORNEO2026"
-                      maxLength={64}
-                      value={form.inviteKey}
-                      onChange={set('inviteKey')}
-                    />
-                  </div>
-                  <div className="crea-field">
-                    <label className="crea-field__label" htmlFor="t-expiry">
-                      Scadenza chiave{' '}
-                      <span className="crea-field__optional">(nessuna scadenza se vuota)</span>
-                    </label>
-                    <input
-                      id="t-expiry"
-                      className={`crea-field__input${isExpiryInvalid ? ' crea-field__input--error' : ''}`}
-                      type="datetime-local"
-                      value={form.inviteKeyExpiresAt}
-                      onChange={set('inviteKeyExpiresAt')}
-                    />
-                    {isExpiryInvalid && (
-                      <span className="crea-field__hint crea-field__hint--error">
-                        La scadenza deve essere nel futuro
-                      </span>
-                    )}
-                  </div>
+                  <label className="crea-field__label">
+                    Utenti invitati{' '}
+                    <span className="crea-field__optional">
+                      ({invitedUsers.length} selezionat{invitedUsers.length === 1 ? 'o' : 'i'})
+                    </span>
+                  </label>
+                  <UserPicker
+                    selected={invitedUsers}
+                    onAdd={(u) => setInvitedUsers((prev) => [...prev, u])}
+                    onRemove={(id) => setInvitedUsers((prev) => prev.filter((u) => u.id !== id))}
+                  />
+                  {isPrivateInvalid && (
+                    <span className="crea-field__hint crea-field__hint--error">
+                      Aggiungi almeno un utente invitato
+                    </span>
+                  )}
                 </div>
               )}
             </div>
@@ -393,8 +467,7 @@ export function CreaTorneoPage() {
             disabled={
               form.name.trim().length < 3 ||
               isDateInvalid ||
-              isExpiryInvalid ||
-              (form.isPrivate && !!form.inviteKey && form.inviteKey.length > 0 && form.inviteKey.length < 6)
+              isPrivateInvalid
             }
           >
             Crea Torneo

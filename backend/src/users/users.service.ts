@@ -95,6 +95,17 @@ export class UsersService {
     });
   }
 
+  /** Lista leggera utenti per select (id + username), opzionale filtro per nome */
+  async findSimple(name?: string) {
+    return this.prisma.user.findMany({
+      where: name
+        ? { username: { contains: name, mode: 'insensitive' } }
+        : undefined,
+      select: { id: true, username: true },
+      orderBy: { username: 'asc' },
+    });
+  }
+
   /** Lista utenti (solo admin) */
   async findAll() {
     return this.prisma.user.findMany({
