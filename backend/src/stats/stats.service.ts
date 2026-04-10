@@ -29,7 +29,6 @@ export class StatsService {
         currentWinStreak: true,
         maxWinStreak: true,
         registrations: { select: { tournamentId: true } },
-        badges: { include: { badge: { select: { name: true, imageUrl: true } } } },
       },
     });
 
@@ -56,8 +55,6 @@ export class StatsService {
       currentWinStreak: user.currentWinStreak,
       maxWinStreak: user.maxWinStreak,
       roundDistribution,
-      badgesCount: user.badges.length,
-      recentBadges: user.badges.slice(0, 3).map((ub) => ub.badge),
     };
   }
 

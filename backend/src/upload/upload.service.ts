@@ -1,7 +1,6 @@
 import {
   Injectable,
   NotFoundException,
-  ForbiddenException,
   BadRequestException,
   Logger,
 } from '@nestjs/common';
@@ -144,41 +143,6 @@ export class UploadService {
     return { imageUrl: result.url };
   }
 
-  // ─── Immagine badge (admin) ───────────────────────────────────────────────
-
-  async uploadBadgeImage(
-    badgeId: string,
-    buffer: Buffer,
-    mimetype: string,
-    filename: string,
-  ): Promise<{ imageUrl: string }> {
-    const badge = await this.prisma.badge.findUnique({
-      where: { id: badgeId },
-      select: { imageUrl: true },
-    });
-    if (!badge) throw new NotFoundException(`Badge ${badgeId} non trovato.`);
-
-    if (badge.imageUrl) {
-      await this.storage.deleteByUrl(badge.imageUrl).catch((err) =>
-        this.logger.warn(`Eliminazione vecchia immagine badge fallita: ${err}`),
-      );
-    }
-
-    const result = await this.storage.uploadBuffer(
-      MINIO_BUCKETS.BADGES,
-      buffer,
-      mimetype,
-      filename,
-    );
-
-    await this.prisma.badge.update({
-      where: { id: badgeId },
-      data: { imageUrl: result.url },
-    });
-
-    return { imageUrl: result.url };
-  }
-
   // ─── Presigned PUT ────────────────────────────────────────────────────────
 
   async generatePresignedPut(
@@ -190,14 +154,6 @@ export class UploadService {
       throw new BadRequestException(
         `Tipo file non supportato: ${dto.contentType}. Consentiti: JPEG, PNG, WebP, GIF.`,
       );
-    }
-
-    if (
-      dto.bucket === MINIO_BUCKETS.BADGES &&
-      userRole !== Role.ADMIN &&
-      userRole !== Role.SUPER_ADMIN
-    ) {
-      throw new ForbiddenException('Solo gli admin possono caricare immagini badge.');
     }
 
     const validBuckets = Object.values(MINIO_BUCKETS) as string[];

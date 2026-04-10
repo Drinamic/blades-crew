@@ -3,6 +3,8 @@ import { ConflictException, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { AuthService } from './auth.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { MissionEngineService } from '../missions/mission-engine.service';
+import { MissionsService } from '../missions/missions.service';
 import { createPrismaMock } from '../test/prisma-mock.factory';
 import { userFixture, IDS } from '../test/fixtures';
 import * as bcrypt from 'bcrypt';
@@ -25,6 +27,8 @@ describe('AuthService', () => {
       providers: [
         AuthService,
         { provide: PrismaService, useValue: prisma },
+        { provide: MissionEngineService, useValue: { assignMissionsToUser: jest.fn().mockResolvedValue(undefined), updateAfterLogin: jest.fn().mockResolvedValue(undefined) } },
+        { provide: MissionsService, useValue: { assignMissionsToUser: jest.fn().mockResolvedValue(undefined), renewExpiredMissions: jest.fn().mockResolvedValue(undefined) } },
         {
           provide: JwtService,
           useValue: { sign: jest.fn().mockReturnValue('mock-jwt-token') },

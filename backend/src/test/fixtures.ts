@@ -21,7 +21,7 @@ export const IDS = {
   TOURNAMENT_1:  'tour-0000-0000-0000-000000000001',
   MATCH_1:       'mtch-0000-0000-0000-000000000001',
   ROUND_1:       'rnd0-0000-0000-0000-000000000001',
-  BADGE_1:       'badg-0000-0000-0000-000000000001',
+  AVATAR_1:      'avtr-0000-0000-0000-000000000001',
   MISSION_1:     'miss-0000-0000-0000-000000000001',
 } as const;
 
@@ -42,7 +42,6 @@ export const userFixture = {
   maxWinStreak: 4,
   createdAt: new Date('2026-01-01'),
   updatedAt: new Date('2026-01-01'),
-  badges: [],
   missions: [],
   registrations: [],
 };
@@ -195,15 +194,14 @@ export const roundFixture = {
   createdAt: new Date('2026-01-01'),
 };
 
-export const badgeFixture = {
-  id: IDS.BADGE_1,
-  name: 'First Blood',
-  description: 'Vinci il tuo primo match',
-  imageUrl: null,
-  condition: { type: 'firstWin' },
-  rewardBadgeId: null,
+export const avatarFixture = {
+  id: IDS.AVATAR_1,
+  name: 'Dragoon',
+  imageKey: 'dragoon.jpg',
+  description: 'Avatar leggendario',
+  rarity: 'legendary',
+  isStarter: false,
   createdAt: new Date('2026-01-01'),
-  updatedAt: new Date('2026-01-01'),
 };
 
 export const missionFixture = {
@@ -212,7 +210,8 @@ export const missionFixture = {
   description: 'Vinci 3 match oggi',
   type: 'DAILY' as const,
   condition: { type: 'matchesWon', target: 3 },
-  rewardBadgeId: null,
+  rewardAvatarId: null,
+  rewardAvatar: null,
   isActive: true,
   createdAt: new Date('2026-01-01'),
   updatedAt: new Date('2026-01-01'),

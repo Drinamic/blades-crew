@@ -201,8 +201,7 @@ model User {
   wonMatches       Match[] @relation("MatchWinner")
   wonRounds        Round[]
 
-  // ── Badge & Missioni ──────────────────────────────────────────────────────
-  badges   UserBadge[]
+  // ── Missioni ──────────────────────────────────────────────────────────────
   missions UserMission[]
 
   // ── Avatar catalog ────────────────────────────────────────────────────────
@@ -468,37 +467,7 @@ model Round {
   @@map("rounds")
 }
 
-// ─── BADGE & MISSIONI (struttura preparata per implementazione futura) ────────
-
-/// Badge sbloccabili basati su condizioni (vittorie, tornei, ecc.)
-model Badge {
-  id          String  @id @default(uuid())
-  name        String  @unique
-  description String
-  imageUrl    String? // URL MinIO (bucket: avatars)
-
-  /// Condizione JSON (es. { "type": "totalWins", "threshold": 10 })
-  condition Json @default("{}")
-
-  users    UserBadge[]
-  missions Mission[]
-  createdAt DateTime   @default(now())
-
-  @@map("badges")
-}
-
-/// Tabella pivot: badge sbloccato da un utente.
-model UserBadge {
-  id         String   @id @default(uuid())
-  userId     String
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  badgeId    String
-  badge      Badge    @relation(fields: [badgeId], references: [id])
-  unlockedAt DateTime @default(now())
-
-  @@unique([userId, badgeId])
-  @@map("user_badges")
-}
+// ─── MISSIONI ────────────────────────────────────────────────────────────────
 
 /// Definizione di una missione (giornaliera, settimanale, da torneo).
 model Mission {
@@ -519,9 +488,9 @@ model Mission {
    */
   condition Json @default("{}")
 
-  /// Badge opzionale come ricompensa al completamento
-  rewardBadgeId String?
-  rewardBadge   Badge? @relation(fields: [rewardBadgeId], references: [id])
+  /// Avatar sbloccato come ricompensa al completamento (opzionale)
+  rewardAvatarId String?
+  rewardAvatar   Avatar? @relation(fields: [rewardAvatarId], references: [id])
 
   /// true se la missione è attiva e visibile agli utenti
   isActive Boolean @default(true)
@@ -549,6 +518,7 @@ model Avatar {
   isStarter   Boolean @default(false)
 
   userAvatars AvatarCatalog[]
+  missions    Mission[]
 
   createdAt DateTime @default(now())
 

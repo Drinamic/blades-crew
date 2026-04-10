@@ -8,7 +8,6 @@ import { BladesModule } from './blades/blades.module';
 import { RacketsModule } from './rackets/rackets.module';
 import { BitsModule } from './bits/bits.module';
 import { CombosModule } from './combos/combos.module';
-import { BadgesModule } from './badges/badges.module';
 import { MissionsModule } from './missions/missions.module';
 import { StatsModule } from './stats/stats.module';
 import { GatewayModule } from './gateway/gateway.module';
@@ -43,8 +42,7 @@ import { AvatarsModule } from './avatars/avatars.module';
     BitsModule,
     CombosModule,
 
-    // Gamification (Badge, Missioni e Avatar prima di Rounds per evitare dipendenze circolari)
-    BadgesModule,
+    // Gamification (Missioni e Avatar prima di Rounds per evitare dipendenze circolari)
     MissionsModule,
     AvatarsModule,
 

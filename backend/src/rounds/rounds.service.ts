@@ -7,7 +7,6 @@ import {
 import { MatchStatus, RoundResult, TournamentStatus } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { SubmitRoundDto } from './dto/submit-round.dto';
-import { BadgeEngineService, MatchBadgeContext } from '../badges/badge-engine.service';
 import { MissionEngineService } from '../missions/mission-engine.service';
 import { GatewayService } from '../gateway/gateway.service';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -57,7 +56,6 @@ export class RoundsService {
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly badgeEngine: BadgeEngineService,
     private readonly missionEngine: MissionEngineService,
     private readonly gatewayService: GatewayService,
     private readonly notificationsService: NotificationsService,
@@ -222,18 +220,7 @@ export class RoundsService {
       // 6d. Controlla avanzamento fase torneo
       await this.checkPhaseAdvancement(match.tournamentId, match);
 
-      // 6e. Badge (best-effort)
-      const badgeCtx: MatchBadgeContext = {
-        winnerId: updatedMatch!.winnerId,
-        loserId,
-        tournamentId: match.tournamentId,
-        rounds: updatedMatch!.rounds,
-      };
-      this.badgeEngine.checkAfterMatch(badgeCtx).catch((err) =>
-        this.logger.warn(`Badge check fallito per match ${matchId}: ${err}`),
-      );
-
-      // 6f. Missioni (best-effort)
+      // 6e. Missioni (best-effort)
       const missionCtx: MatchMissionContext = {
         matchId,
         tournamentId: match.tournamentId,
@@ -633,12 +620,6 @@ export class RoundsService {
         .emitTournamentCompleted(tournamentId, topStanding.userId)
         .catch((err) =>
           this.logger.warn(`WS emitTournamentCompleted fallito: ${err}`),
-        );
-
-      this.badgeEngine
-        .checkAfterTournament(tournamentId, topStanding.userId)
-        .catch((err) =>
-          this.logger.warn(`Badge check torneo ${tournamentId} fallito: ${err}`),
         );
 
       this.missionEngine

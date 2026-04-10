@@ -42,9 +42,8 @@ interface MissionCondition {
 }
 
 interface MissionReward {
-  type: 'avatar' | 'badge' | 'points';
+  type: 'avatar' | 'points';
   avatarId?: string | null;
-  badgeId?: string | null;
   points?: number;
 }
 
@@ -156,31 +155,31 @@ async function seedMissions(missions: MissionEntry[]) {
       continue;
     }
 
-    let rewardBadgeId: string | undefined = undefined;
+    let rewardAvatarId: string | undefined = undefined;
 
-    if (m.reward?.type === 'badge' && m.reward.badgeId) {
-      const badge = await prisma.badge.findFirst({
-        where: { name: m.reward.badgeId },
+    if (m.reward?.type === 'avatar' && m.reward.avatarId) {
+      const avatar = await prisma.avatar.findFirst({
+        where: { name: m.reward.avatarId },
         select: { id: true },
       });
 
-      if (badge) {
-        rewardBadgeId = badge.id;
+      if (avatar) {
+        rewardAvatarId = avatar.id;
       } else {
         console.warn(
-          `  ⚠ Badge "${m.reward.badgeId}" non trovato per la missione "${m.name}" — reward ignorato.`,
+          `  ⚠ Avatar "${m.reward.avatarId}" non trovato per la missione "${m.name}" — reward ignorato.`,
         );
       }
     }
 
     await prisma.mission.create({
       data: {
-        name:          m.name,
-        description:   m.description,
-        type:          toMissionType(m.type),
-        condition:     m.condition as object,
-        rewardBadgeId: rewardBadgeId ?? null,
-        isActive:      true,
+        name:           m.name,
+        description:    m.description,
+        type:           toMissionType(m.type),
+        condition:      m.condition as object,
+        rewardAvatarId: rewardAvatarId ?? null,
+        isActive:       true,
       },
     });
 

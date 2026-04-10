@@ -31,10 +31,10 @@ export class CreateMissionDto {
   @IsObject()
   condition: MissionCondition;
 
-  /** Badge assegnato al completamento (opzionale) */
+  /** Avatar sbloccato al completamento (opzionale, UUID dell'Avatar) */
   @IsOptional()
   @IsUUID()
-  rewardBadgeId?: string;
+  rewardAvatarId?: string;
 
   @IsOptional()
   @IsBoolean()

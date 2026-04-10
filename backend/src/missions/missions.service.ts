@@ -39,7 +39,7 @@ export class MissionsService {
         description: dto.description,
         type: dto.type,
         condition: dto.condition as object,
-        rewardBadgeId: dto.rewardBadgeId,
+        rewardAvatarId: dto.rewardAvatarId,
         isActive: dto.isActive ?? true,
       },
     });
@@ -74,7 +74,7 @@ export class MissionsService {
   async findUserMissions(userId: string) {
     const allMissions = await this.prisma.mission.findMany({
       where: { isActive: true },
-      include: { rewardBadge: true },
+      include: { rewardAvatar: true },
       orderBy: [{ type: 'asc' }, { name: 'asc' }],
     });
 
@@ -105,8 +105,6 @@ export class MissionsService {
       if (completed) status = 'completed';
       else if (expired) status = 'expired';
 
-      const rewardBadge = mission.rewardBadge;
-
       return {
         id: mission.id,
         title: mission.name,
@@ -116,7 +114,7 @@ export class MissionsService {
         targetValue: target,
         currentValue: progress,
         status,
-        reward: rewardBadge?.name ?? null,
+        reward: mission.rewardAvatar?.name ?? null,
         expiresAt: expiresAt?.toISOString() ?? null,
         completedAt: um?.completedAt?.toISOString() ?? null,
       };

@@ -166,13 +166,11 @@ export class MissionEngineService {
    * (logica set-based, non delta).
    */
   private async applyStreak(
-    um: { id: string; progress: number; mission: { name: string; rewardBadgeId: string | null; condition: unknown } },
+    um: { id: string; progress: number; mission: { name: string; rewardAvatarId: string | null; condition: unknown } },
     userId: string,
     loginStreak: number,
   ): Promise<void> {
     const condition = um.mission.condition as unknown as MissionCondition;
-    // Idempotenza: non retrocedere il progresso (streak può aumentare ma mai diminuire
-    // nella stessa sessione; il reset avviene tramite renewExpiredMissions).
     const newProgress = Math.max(um.progress, loginStreak);
     if (newProgress === um.progress) return;
 
@@ -191,10 +189,9 @@ export class MissionEngineService {
   /**
    * allFinishTypes: conta i tipi distinti di finish vinti dall'utente.
    * Il progresso viene impostato come valore assoluto (non delta).
-   * Il target viene letto dalla condition (non hardcoded).
    */
   private async updateAllFinishTypes(
-    um: { id: string; progress: number; mission: { name: string; rewardBadgeId: string | null; condition: unknown } },
+    um: { id: string; progress: number; mission: { name: string; rewardAvatarId: string | null; condition: unknown } },
     userId: string,
   ): Promise<void> {
     const condition = um.mission.condition as unknown as MissionCondition;
@@ -245,7 +242,7 @@ export class MissionEngineService {
     um: {
       id: string;
       progress: number;
-      mission: { name: string; rewardBadgeId: string | null; condition: unknown };
+      mission: { name: string; rewardAvatarId: string | null; condition: unknown };
     },
     userId: string,
     delta: number,
@@ -265,18 +262,24 @@ export class MissionEngineService {
     }
   }
 
+  /**
+   * Sblocca l'avatar reward della missione per l'utente.
+   * Usa avatarCatalog.upsert per essere idempotente: nessun crash su duplicato.
+   * Se rewardAvatarId è null, non fa nulla.
+   */
   private async awardMissionReward(
     userId: string,
-    mission: { name: string; rewardBadgeId: string | null },
+    mission: { name: string; rewardAvatarId: string | null },
   ): Promise<void> {
-    if (!mission.rewardBadgeId) return;
+    if (!mission.rewardAvatarId) return;
 
-    await this.prisma.userBadge
-      .create({ data: { userId, badgeId: mission.rewardBadgeId } })
-      .catch(() => {
-        // Badge già sbloccato → silenzioso (idempotente)
-      });
+    const now = new Date();
+    await this.prisma.avatarCatalog.upsert({
+      where: { userId_avatarId: { userId, avatarId: mission.rewardAvatarId } },
+      create: { userId, avatarId: mission.rewardAvatarId, unlocked: true, unlockedAt: now, equipped: false },
+      update: { unlocked: true, unlockedAt: now },
+    });
 
-    this.logger.log(`Badge assegnato: missione "${mission.name}", utente ${userId}.`);
+    this.logger.log(`Avatar sbloccato: missione "${mission.name}", utente ${userId}.`);
   }
 }

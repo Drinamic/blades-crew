@@ -141,33 +141,6 @@ export class UploadController {
     );
   }
 
-  // ─── Badge (admin) ────────────────────────────────────────────────────────
-
-  /**
-   * POST /api/upload/badges/:id/image
-   * Carica o sostituisce l'immagine di un badge.
-   * Solo ADMIN e SUPER_ADMIN possono eseguire questa operazione.
-   * Campo multipart: "file"
-   */
-  @Post('badges/:id/image')
-  @UseGuards(RolesGuard)
-  @Roles(Role.ADMIN, Role.SUPER_ADMIN)
-  @UseInterceptors(
-    FileInterceptor('file', { storage: memoryStorage() }),
-  )
-  uploadBadgeImage(
-    @Param('id') badgeId: string,
-    @UploadedFile() file: Express.Multer.File,
-  ) {
-    this.assertFile(file);
-    return this.uploadService.uploadBadgeImage(
-      badgeId,
-      file.buffer,
-      file.mimetype,
-      file.originalname,
-    );
-  }
-
   // ─── Presigned PUT ────────────────────────────────────────────────────────
 
   /**

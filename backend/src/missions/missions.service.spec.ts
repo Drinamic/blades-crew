@@ -32,7 +32,7 @@ describe('MissionsService', () => {
         description: 'Vinci 3 match oggi',
         type: MissionType.DAILY,
         condition: { type: 'matchesWon', target: 3 },
-        rewardBadgeId: null,
+        rewardAvatarId: undefined,
         isActive: true,
       });
 
@@ -107,18 +107,18 @@ describe('MissionsService', () => {
       const result = await service.findUserMissions(IDS.USER_1);
 
       expect(result).toHaveLength(1);
-      expect(result[0].progress).toBe(2);
-      expect(result[0].completed).toBe(false);
+      expect(result[0].currentValue).toBe(2);
+      expect(result[0].status).toBe('active');
     });
 
-    it('restituisce progress=0 per missioni non ancora iniziate', async () => {
+    it('restituisce currentValue=0 per missioni non ancora iniziate', async () => {
       prisma.mission.findMany.mockResolvedValue([missionFixture]);
       prisma.userMission.findMany.mockResolvedValue([]);
 
       const result = await service.findUserMissions(IDS.USER_1);
 
-      expect(result[0].progress).toBe(0);
-      expect(result[0].completed).toBe(false);
+      expect(result[0].currentValue).toBe(0);
+      expect(result[0].status).toBe('active');
     });
   });
 

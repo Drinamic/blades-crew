@@ -15,7 +15,7 @@ function makeUserMission(overrides: {
   expiresAt?: Date | null;
   conditionType: string;
   target: number;
-  rewardBadgeId?: string | null;
+  rewardAvatarId?: string | null;
 }) {
   const {
     id = 'um-1',
@@ -24,7 +24,7 @@ function makeUserMission(overrides: {
     expiresAt = new Date(Date.now() + 86_400_000),
     conditionType,
     target,
-    rewardBadgeId = null,
+    rewardAvatarId = null,
   } = overrides;
 
   return {
@@ -37,7 +37,7 @@ function makeUserMission(overrides: {
     mission: {
       ...missionFixture,
       condition: { type: conditionType, target },
-      rewardBadgeId,
+      rewardAvatarId,
     },
   };
 }
@@ -130,7 +130,6 @@ describe('MissionEngineService', () => {
     });
 
     it('non retrocede il progress dopo un reset di streak (streak spezzato)', async () => {
-      // L'utente aveva streak 2, ha saltato un giorno → AuthService resetta a 1
       prisma.userMission.findMany.mockResolvedValue([
         makeUserMission({ conditionType: 'dailyStreak', target: 3, progress: 2 }),
       ]);
@@ -138,25 +137,6 @@ describe('MissionEngineService', () => {
       await service.updateAfterLogin({ ...baseCtx, loginStreak: 1 });
 
       expect(prisma.userMission.update).not.toHaveBeenCalled();
-    });
-
-    it('assegna il badge reward al completamento', async () => {
-      prisma.userMission.findMany.mockResolvedValue([
-        makeUserMission({
-          conditionType: 'dailyStreak',
-          target: 3,
-          progress: 2,
-          rewardBadgeId: IDS.BADGE_1,
-        }),
-      ]);
-      prisma.userMission.update.mockResolvedValue({});
-      prisma.userBadge.create.mockResolvedValue({});
-
-      await service.updateAfterLogin({ ...baseCtx, loginStreak: 3 });
-
-      expect(prisma.userBadge.create).toHaveBeenCalledWith({
-        data: { userId: IDS.USER_1, badgeId: IDS.BADGE_1 },
-      });
     });
   });
 
@@ -222,6 +202,76 @@ describe('MissionEngineService', () => {
     });
   });
 
+  // ─── awardMissionReward — avatar reward ───────────────────────────────────
+
+  describe('awardMissionReward — avatar reward', () => {
+    it('sblocca avatar in avatarCatalog al completamento missione', async () => {
+      prisma.userMission.findMany.mockResolvedValue([
+        makeUserMission({
+          conditionType: 'dailyStreak',
+          target: 3,
+          progress: 2,
+          rewardAvatarId: IDS.AVATAR_1,
+        }),
+      ]);
+      prisma.userMission.update.mockResolvedValue({});
+      prisma.avatarCatalog.upsert.mockResolvedValue({});
+
+      await service.updateAfterLogin({
+        userId: IDS.USER_1, loginStreak: 3, isFirstLogin: false, totalMatches: 0,
+      });
+
+      expect(prisma.avatarCatalog.upsert).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { userId_avatarId: { userId: IDS.USER_1, avatarId: IDS.AVATAR_1 } },
+          create: expect.objectContaining({ userId: IDS.USER_1, avatarId: IDS.AVATAR_1, unlocked: true }),
+          update: expect.objectContaining({ unlocked: true }),
+        }),
+      );
+    });
+
+    it('doppio completamento → upsert idempotente, no crash', async () => {
+      // Prima volta
+      prisma.userMission.findMany.mockResolvedValue([
+        makeUserMission({ conditionType: 'matchesWon', target: 1, progress: 0, rewardAvatarId: IDS.AVATAR_1 }),
+      ]);
+      prisma.userMission.update.mockResolvedValue({});
+      prisma.avatarCatalog.upsert.mockResolvedValue({});
+
+      await service.updateAfterMatch(BASE_MATCH_CTX);
+
+      // Reset e seconda chiamata
+      jest.clearAllMocks();
+      prisma.userMission.findMany
+        .mockResolvedValueOnce([
+          makeUserMission({ conditionType: 'matchesWon', target: 1, progress: 0, rewardAvatarId: IDS.AVATAR_1 }),
+        ])
+        .mockResolvedValueOnce([]);
+      prisma.userMission.update.mockResolvedValue({});
+      prisma.avatarCatalog.upsert.mockResolvedValue({});
+
+      await expect(service.updateAfterMatch(BASE_MATCH_CTX)).resolves.not.toThrow();
+      expect(prisma.avatarCatalog.upsert).toHaveBeenCalledTimes(1);
+    });
+
+    it('missione senza rewardAvatarId → avatarCatalog.upsert non chiamato', async () => {
+      prisma.userMission.findMany.mockResolvedValue([
+        makeUserMission({ conditionType: 'matchesWon', target: 1, progress: 0, rewardAvatarId: null }),
+      ]);
+      prisma.userMission.update.mockResolvedValue({});
+
+      prisma.userMission.findMany
+        .mockResolvedValueOnce([
+          makeUserMission({ conditionType: 'matchesWon', target: 1, progress: 0 }),
+        ])
+        .mockResolvedValueOnce([]);
+
+      await service.updateAfterMatch(BASE_MATCH_CTX);
+
+      expect(prisma.avatarCatalog.upsert).not.toHaveBeenCalled();
+    });
+  });
+
   // ─── updateAfterMatch — matchesWon / matchesPlayed ────────────────────────
 
   describe('updateAfterMatch — matchesWon / matchesPlayed', () => {
@@ -263,7 +313,7 @@ describe('MissionEngineService', () => {
 
     it('non incrementa matchesWon per il perdente', async () => {
       prisma.userMission.findMany
-        .mockResolvedValueOnce([])   // winner: nessuna missione
+        .mockResolvedValueOnce([])
         .mockResolvedValueOnce([makeUserMission({ conditionType: 'matchesWon', target: 5, progress: 1 })]);
 
       await service.updateAfterMatch(BASE_MATCH_CTX);
@@ -281,7 +331,7 @@ describe('MissionEngineService', () => {
         .mockResolvedValueOnce([]);
       prisma.userMission.update.mockResolvedValue({});
 
-      await service.updateAfterMatch(BASE_MATCH_CTX); // 3 round
+      await service.updateAfterMatch(BASE_MATCH_CTX);
 
       expect((prisma.userMission.update as jest.Mock).mock.calls[0][0].data.progress).toBe(3);
     });
@@ -358,8 +408,6 @@ describe('MissionEngineService', () => {
     };
 
     it('conta 1 evento binario se burst >= threshold; completa se è la prima occorrenza (target: 1)', async () => {
-      // multiBurst target: la soglia burst per match (≥ 2 burst) E il numero di volte necessarie.
-      // Con target: 1 la missione si completa alla prima occorrenza (delta 1 → progress 1 >= 1).
       prisma.userMission.findMany
         .mockResolvedValueOnce([makeUserMission({ conditionType: 'multiBurst', target: 1, progress: 0 })])
         .mockResolvedValueOnce([]);
@@ -371,12 +419,12 @@ describe('MissionEngineService', () => {
       expect(call.data).toMatchObject({ progress: 1, completed: true });
     });
 
-    it('non conta se burst < threshold (target è anche la soglia minima per match)', async () => {
+    it('non conta se burst < threshold', async () => {
       prisma.userMission.findMany
         .mockResolvedValueOnce([makeUserMission({ conditionType: 'multiBurst', target: 3, progress: 0 })])
         .mockResolvedValueOnce([]);
 
-      await service.updateAfterMatch(multiBurstCtx); // 2 burst, ma threshold è 3
+      await service.updateAfterMatch(multiBurstCtx);
 
       expect(prisma.userMission.update).not.toHaveBeenCalled();
     });
@@ -411,14 +459,14 @@ describe('MissionEngineService', () => {
         .mockResolvedValueOnce([makeUserMission({ conditionType: 'perfectMatch', target: 1, progress: 0 })])
         .mockResolvedValueOnce([]);
 
-      await service.updateAfterMatch(BASE_MATCH_CTX); // USER_2 vince 1 round
+      await service.updateAfterMatch(BASE_MATCH_CTX);
 
       expect(prisma.userMission.update).not.toHaveBeenCalled();
     });
 
     it('non conta per il perdente, anche in un perfect match', async () => {
       prisma.userMission.findMany
-        .mockResolvedValueOnce([])   // winner: nessuna missione
+        .mockResolvedValueOnce([])
         .mockResolvedValueOnce([makeUserMission({ conditionType: 'perfectMatch', target: 1, progress: 0 })]);
 
       await service.updateAfterMatch(perfectCtx);
@@ -459,7 +507,6 @@ describe('MissionEngineService', () => {
         participantIds: [IDS.USER_1, IDS.USER_2],
       });
 
-      // Solo il vincitore (USER_1) ha progress incrementato
       expect(prisma.userMission.update).toHaveBeenCalledTimes(1);
       const call = (prisma.userMission.update as jest.Mock).mock.calls[0][0];
       expect(call.data).toMatchObject({ progress: 1, completed: true });
@@ -470,33 +517,21 @@ describe('MissionEngineService', () => {
 // ─── AuthService.localDay — timezone edge cases ───────────────────────────────
 
 describe('AuthService.localDay — timezone edge cases', () => {
-  /**
-   * BUG ORIGINALE:
-   *   Il vecchio codice usava setUTCHours(0,0,0,0) → confronto UTC puro.
-   *
-   *   Scenario buggy:
-   *     Utente CET (UTC+1). Login lunedì 23:30 CET = lunedì 22:30 UTC.
-   *     Login martedì 00:30 CET = lunedì 23:30 UTC.
-   *     UTC: entrambi lunedì → streak NON incrementava.
-   *
-   *   FIX: toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' })
-   *     → confronto nel fuso locale → lunedì ≠ martedì → streak incrementa.
-   */
   it('distingue giorni locali che cadono nello stesso giorno UTC', () => {
-    const loginMonNight  = new Date('2025-01-06T22:30:00.000Z'); // lunedì 23:30 CET
-    const loginTueMorning = new Date('2025-01-06T23:30:00.000Z'); // martedì 00:30 CET
+    const loginMonNight   = new Date('2025-01-06T22:30:00.000Z');
+    const loginTueMorning = new Date('2025-01-06T23:30:00.000Z');
 
-    const day1 = AuthService.localDay(loginMonNight,  'Europe/Rome');
+    const day1 = AuthService.localDay(loginMonNight,   'Europe/Rome');
     const day2 = AuthService.localDay(loginTueMorning, 'Europe/Rome');
 
-    expect(day1).toBe('2025-01-06'); // lunedì
-    expect(day2).toBe('2025-01-07'); // martedì
-    expect(day1).not.toBe(day2);     // → streak deve incrementare
+    expect(day1).toBe('2025-01-06');
+    expect(day2).toBe('2025-01-07');
+    expect(day1).not.toBe(day2);
   });
 
   it('considera lo stesso giorno due login nella stessa giornata locale', () => {
-    const morning = new Date('2025-01-06T07:00:00.000Z'); // 08:00 CET
-    const evening = new Date('2025-01-06T19:00:00.000Z'); // 20:00 CET
+    const morning = new Date('2025-01-06T07:00:00.000Z');
+    const evening = new Date('2025-01-06T19:00:00.000Z');
 
     expect(AuthService.localDay(morning, 'Europe/Rome')).toBe(
       AuthService.localDay(evening, 'Europe/Rome'),
@@ -504,8 +539,6 @@ describe('AuthService.localDay — timezone edge cases', () => {
   });
 
   it('gestisce il passaggio DST (ora legale → solare, ottobre)', () => {
-    // 2025-10-26: ultima domenica di ottobre
-    // 00:15 CET (dopo il cambio ora) = 23:15 UTC del 25 ottobre
     const loginAfterDST = new Date('2025-10-25T23:15:00.000Z');
     expect(AuthService.localDay(loginAfterDST, 'Europe/Rome')).toBe('2025-10-26');
   });

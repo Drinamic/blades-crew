@@ -20,10 +20,6 @@ export class UsersService {
         totalWins: true,
         totalLosses: true,
         tournamentsWon: true,
-        badges: {
-          include: { badge: true },
-          orderBy: { unlockedAt: 'desc' },
-        },
         createdAt: true,
       },
     });
@@ -43,7 +39,6 @@ export class UsersService {
         totalWins: true,
         totalLosses: true,
         tournamentsWon: true,
-        badges: { include: { badge: true } },
       },
     });
 

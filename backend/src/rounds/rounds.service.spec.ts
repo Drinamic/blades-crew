@@ -3,7 +3,6 @@ import { BadRequestException } from '@nestjs/common';
 import { MatchStatus, RoundResult } from '@prisma/client';
 import { RoundsService } from './rounds.service';
 import { PrismaService } from '../prisma/prisma.service';
-import { BadgeEngineService } from '../badges/badge-engine.service';
 import { MissionEngineService } from '../missions/mission-engine.service';
 import { GatewayService } from '../gateway/gateway.service';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -21,7 +20,6 @@ const gatewayMock = {
   setServer: jest.fn(),
 };
 
-const badgeEngineMock = { checkAfterMatch: jest.fn().mockResolvedValue(undefined) };
 const missionEngineMock = { updateAfterMatch: jest.fn().mockResolvedValue(undefined) };
 const notificationsMock = {
   sendRoundAdded: jest.fn().mockResolvedValue(undefined),
@@ -40,7 +38,6 @@ describe('RoundsService', () => {
       providers: [
         RoundsService,
         { provide: PrismaService, useValue: prisma },
-        { provide: BadgeEngineService, useValue: badgeEngineMock },
         { provide: MissionEngineService, useValue: missionEngineMock },
         { provide: GatewayService, useValue: gatewayMock },
         { provide: NotificationsService, useValue: notificationsMock },

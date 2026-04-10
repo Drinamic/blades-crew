@@ -65,11 +65,11 @@ export function createPrismaMock() {
     round: mockModel(
       'findUnique', 'findMany', 'create', 'count', 'groupBy',
     ),
-    badge: mockModel(
+    avatar: mockModel(
       'findUnique', 'findMany', 'findFirst', 'create', 'update',
     ),
-    userBadge: mockModel(
-      'findUnique', 'findMany', 'create', 'createMany',
+    avatarCatalog: mockModel(
+      'findUnique', 'findMany', 'create', 'createMany', 'upsert', 'update', 'updateMany',
     ),
     mission: mockModel(
       'findUnique', 'findMany', 'create', 'update',
@@ -86,7 +86,6 @@ export function createPrismaMock() {
       combo: mockModel('update', 'findMany'),
       round: mockModel('create', 'findMany'),
       match: mockModel('update'),
-      badge: mockModel('update'),
       tournament: mockModel('update'),
       tournamentStanding: mockModel('update', 'findMany', 'findFirst'),
     })),
