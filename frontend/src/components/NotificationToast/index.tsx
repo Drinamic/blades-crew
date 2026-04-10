@@ -21,7 +21,7 @@ const TYPE_ICON: Record<NotificationType, string> = {
 export function NotificationToast({
   notification,
   onDismiss,
-  duration = 4000,
+  duration = 2000,
 }: NotificationToastProps) {
   const [visible, setVisible] = useState(true);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);

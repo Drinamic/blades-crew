@@ -225,7 +225,7 @@ export function TournamentsDetailPage() {
       return (
         <TournamentEmptyState
           variant="no-matches"
-          onAction={handleGenerate}
+          onAction={isAdmin ? handleGenerate : undefined}
           actionLoading={isGenerating}
         />
       );
