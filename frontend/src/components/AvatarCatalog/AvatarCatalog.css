@@ -152,8 +152,8 @@
 }
 
 .avatar-catalog__item:not(:disabled):hover {
-  border-color: var(--clr-border-hover);
-  transform: scale(1.06);
+  border-color: var(--clr-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--clr-primary) 30%, transparent);
 }
 
 .avatar-catalog__item--active {

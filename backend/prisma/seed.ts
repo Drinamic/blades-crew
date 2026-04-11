@@ -145,17 +145,12 @@ async function seedMissions(missions: MissionEntry[]) {
   console.log(`\n⏳ Seeding ${missions.length} missioni...`);
 
   let created = 0;
+  let updated = 0;
   let skipped = 0;
 
   for (const m of missions) {
-    const existing = await prisma.mission.findFirst({ where: { name: m.name } });
-
-    if (existing) {
-      skipped++;
-      continue;
-    }
-
-    let rewardAvatarId: string | undefined = undefined;
+    // Risolvi il rewardAvatarId dal nome avatar (se presente)
+    let rewardAvatarId: string | null = null;
 
     if (m.reward?.type === 'avatar' && m.reward.avatarId) {
       const avatar = await prisma.avatar.findFirst({
@@ -172,13 +167,29 @@ async function seedMissions(missions: MissionEntry[]) {
       }
     }
 
+    const existing = await prisma.mission.findFirst({ where: { name: m.name } });
+
+    if (existing) {
+      // Aggiorna il rewardAvatarId se è cambiato rispetto al DB
+      if (existing.rewardAvatarId !== rewardAvatarId) {
+        await prisma.mission.update({
+          where: { id: existing.id },
+          data:  { rewardAvatarId },
+        });
+        updated++;
+      } else {
+        skipped++;
+      }
+      continue;
+    }
+
     await prisma.mission.create({
       data: {
         name:           m.name,
         description:    m.description,
         type:           toMissionType(m.type),
         condition:      m.condition as object,
-        rewardAvatarId: rewardAvatarId ?? null,
+        rewardAvatarId,
         isActive:       true,
       },
     });
@@ -186,7 +197,7 @@ async function seedMissions(missions: MissionEntry[]) {
     created++;
   }
 
-  console.log(`✓ ${created} missioni create, ${skipped} già esistenti.`);
+  console.log(`✓ ${created} missioni create, ${updated} aggiornate, ${skipped} invariate.`);
 }
 
 async function seedAvatars(avatars: AvatarEntry[]) {

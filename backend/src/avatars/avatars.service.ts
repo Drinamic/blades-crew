@@ -68,7 +68,7 @@ export class AvatarsService {
     const records = await this.prisma.avatarCatalog.findMany({
       where: { userId },
       include: { avatar: true },
-      orderBy: [{ unlocked: 'desc' }, { unlockedAt: 'asc' }, { avatar: { name: 'asc' } }],
+      orderBy: [{ unlocked: 'desc' }, { unlockedAt: 'desc' }, { avatar: { name: 'asc' } }],
     });
 
     return records.map((r) => ({

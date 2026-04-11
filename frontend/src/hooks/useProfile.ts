@@ -11,6 +11,7 @@ interface UseProfileReturn {
   avatars: AvatarItem[];
   loading: boolean;
   updateAvatar: (avatarId: string) => Promise<void>;
+  refreshAvatars: () => Promise<void>;
 }
 
 export function useProfile(): UseProfileReturn {
@@ -41,6 +42,11 @@ export function useProfile(): UseProfileReturn {
    * Chiama il backend per validare e aggiornare User.avatarUrl,
    * poi aggiorna lo stato globale del profilo.
    */
+  const refreshAvatars = useCallback(async () => {
+    const avs = await avatarsService.getMy().catch(() => [] as AvatarItem[]);
+    setAvatars(avs);
+  }, []);
+
   const updateAvatar = useCallback(
     async (avatarId: string) => {
       try {
@@ -57,5 +63,5 @@ export function useProfile(): UseProfileReturn {
     [user, updateUser, addToast],
   );
 
-  return { user, stats, avatars, loading, updateAvatar };
+  return { user, stats, avatars, loading, updateAvatar, refreshAvatars };
 }

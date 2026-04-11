@@ -11,4 +11,8 @@ export const missionsService = {
     const { data } = await apiClient.get<Mission[]>('/missions');
     return data;
   },
+
+  async claimRewards(): Promise<void> {
+    await apiClient.post('/missions/my/claim-rewards');
+  },
 };

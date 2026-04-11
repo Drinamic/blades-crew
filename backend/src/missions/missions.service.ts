@@ -130,6 +130,47 @@ export class MissionsService {
     });
   }
 
+  // ─── Claim retroattivo dei reward ────────────────────────────────────────
+
+  /**
+   * Sblocca retroattivamente tutti gli avatar reward per le missioni già completate.
+   * Idempotente: usa upsert, sicuro da chiamare più volte.
+   * Serve per missioni completate prima che rewardAvatarId fosse impostato.
+   */
+  async claimMyRewards(userId: string): Promise<void> {
+    const completed = await this.prisma.userMission.findMany({
+      where: {
+        userId,
+        completed: true,
+        mission: { rewardAvatarId: { not: null } },
+      },
+      select: { mission: { select: { rewardAvatarId: true } } },
+    });
+
+    if (completed.length === 0) return;
+
+    const now = new Date();
+    await Promise.all(
+      completed
+        .filter((um) => um.mission.rewardAvatarId)
+        .map((um) =>
+          this.prisma.avatarCatalog.upsert({
+            where: {
+              userId_avatarId: { userId, avatarId: um.mission.rewardAvatarId! },
+            },
+            create: {
+              userId,
+              avatarId: um.mission.rewardAvatarId!,
+              unlocked: true,
+              unlockedAt: now,
+              equipped: false,
+            },
+            update: { unlocked: true },
+          }),
+        ),
+    );
+  }
+
   // ─── Assegnazione missioni ────────────────────────────────────────────────
 
   /**

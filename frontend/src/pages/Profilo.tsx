@@ -43,7 +43,7 @@ interface AvatarReward {
 
 export function ProfiloPage() {
   const { logout } = useAuthContext();
-  const { user, stats, avatars, loading, updateAvatar } = useProfile();
+  const { user, stats, avatars, loading, updateAvatar, refreshAvatars } = useProfile();
 
   const [missions, setMissions] = useState<Mission[]>([]);
   const [missionsLoading, setMissionsLoading] = useState(true);
@@ -64,10 +64,16 @@ export function ProfiloPage() {
           .filter((ms) => ms.status === 'completed' && ms.rewardAvatarUrl && !shown.has(ms.id))
           .map((ms) => ({ missionId: ms.id, name: ms.reward!, url: ms.rewardAvatarUrl! }));
 
-        if (newRewards.length > 0) setAvatarUnlockQueue(newRewards);
+        if (newRewards.length > 0) {
+          setAvatarUnlockQueue(newRewards);
+          // Claim retroattivo + aggiorna lista avatar
+          missionsService.claimRewards()
+            .then(() => refreshAvatars())
+            .catch(() => refreshAvatars());
+        }
       })
       .finally(() => setMissionsLoading(false));
-  }, [user]);
+  }, [user, refreshAvatars]);
 
   const handleRewardClose = () => {
     setAvatarUnlockQueue((prev) => {

@@ -87,10 +87,7 @@ export class MissionEngineService {
       where: {
         userId,
         completed: false,
-        mission: {
-          isActive: true,
-          type: { not: MissionType.TOURNAMENT },
-        },
+        mission: { isActive: true },
         OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
       },
       include: { mission: true },

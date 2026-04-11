@@ -43,6 +43,15 @@ export class MissionsController {
     return this.missionsService.renewExpiredMissions(user.sub);
   }
 
+  /**
+   * Sblocca retroattivamente tutti gli avatar reward per missioni già completate.
+   * Idempotente: sicuro da chiamare più volte.
+   */
+  @Post('my/claim-rewards')
+  claimRewards(@CurrentUser() user: JwtPayload) {
+    return this.missionsService.claimMyRewards(user.sub);
+  }
+
   /** Attiva/disattiva missione (solo admin) */
   @Patch(':id/active')
   @UseGuards(RolesGuard)
