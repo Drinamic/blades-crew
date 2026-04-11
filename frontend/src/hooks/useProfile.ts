@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
-import { UserStats, AppBadge, AvatarItem } from '../types';
+import { UserStats, AvatarItem } from '../types';
 import { statsService } from '../services/statsService';
-import { badgesService } from '../services/badgesService';
 import { avatarsService } from '../services/avatarsService';
 import { useAuthContext } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -9,7 +8,6 @@ import { useToast } from '../context/ToastContext';
 interface UseProfileReturn {
   user: ReturnType<typeof useAuthContext>['user'];
   stats: UserStats | null;
-  badges: AppBadge[];
   avatars: AvatarItem[];
   loading: boolean;
   updateAvatar: (avatarId: string) => Promise<void>;
@@ -20,7 +18,6 @@ export function useProfile(): UseProfileReturn {
   const { addToast } = useToast();
 
   const [stats, setStats] = useState<UserStats | null>(null);
-  const [badges, setBadges] = useState<AppBadge[]>([]);
   const [avatars, setAvatars] = useState<AvatarItem[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -30,18 +27,10 @@ export function useProfile(): UseProfileReturn {
 
     Promise.all([
       statsService.getMyStats().catch(() => null),
-      badgesService.getAll().catch(() => [] as AppBadge[]),
-      badgesService.getMy().catch(() => [] as AppBadge[]),
       avatarsService.getMy().catch(() => [] as AvatarItem[]),
     ])
-      .then(([s, all, my, avs]) => {
+      .then(([s, avs]) => {
         setStats(s);
-
-        // Merge: per ogni badge del catalogo completo, segna se sbloccato
-        const myMap = new Map((my as AppBadge[]).map((b) => [b.id, b]));
-        const merged = (all as AppBadge[]).map((b) => myMap.get(b.id) ?? b);
-        setBadges(merged);
-
         setAvatars(avs as AvatarItem[]);
       })
       .finally(() => setLoading(false));
@@ -68,5 +57,5 @@ export function useProfile(): UseProfileReturn {
     [user, updateUser, addToast],
   );
 
-  return { user, stats, badges, avatars, loading, updateAvatar };
+  return { user, stats, avatars, loading, updateAvatar };
 }

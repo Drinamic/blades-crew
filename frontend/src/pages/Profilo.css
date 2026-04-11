@@ -103,12 +103,6 @@
   color: var(--clr-primary);
 }
 
-.profilo-page__badge-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
-}
-
 .profilo-page__mission-list {
   display: flex;
   flex-direction: column;

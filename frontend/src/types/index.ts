@@ -269,21 +269,6 @@ export interface PaginatedResponse<T> {
   limit: number;
 }
 
-// --- Badges ---
-export interface AppBadge {
-  id: string;
-  name: string;
-  description: string;
-  icon: string;
-  condition: string;
-  unlockedAt?: string; // present when user has unlocked it
-}
-
-export interface UserBadge {
-  badge: AppBadge;
-  unlockedAt: string;
-}
-
 // --- Missions ---
 export type MissionStatus = 'active' | 'completed' | 'expired';
 
@@ -299,6 +284,7 @@ export interface Mission {
   currentValue?: number; // user progress
   status?: MissionStatus;
   reward?: string | null;
+  rewardAvatarUrl?: string | null;
   expiresAt?: string | null;
   completedAt?: string | null;
 }

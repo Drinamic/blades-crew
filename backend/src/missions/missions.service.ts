@@ -4,6 +4,7 @@ import {
 } from '@nestjs/common';
 import { MissionType } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { StorageService, MINIO_BUCKETS } from '../storage/storage.service';
 import { CreateMissionDto } from './dto/create-mission.dto';
 
 const MISSION_ICONS: Record<string, string> = {
@@ -28,7 +29,10 @@ const MISSION_ICONS: Record<string, string> = {
 
 @Injectable()
 export class MissionsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly storage: StorageService,
+  ) {}
 
   // ─── Admin: CRUD missioni ─────────────────────────────────────────────────
 
@@ -105,6 +109,10 @@ export class MissionsService {
       if (completed) status = 'completed';
       else if (expired) status = 'expired';
 
+      const rewardAvatarUrl = mission.rewardAvatar?.imageKey
+        ? this.storage.buildPublicUrl(MINIO_BUCKETS.AVATARS, mission.rewardAvatar.imageKey)
+        : null;
+
       return {
         id: mission.id,
         title: mission.name,
@@ -115,6 +123,7 @@ export class MissionsService {
         currentValue: progress,
         status,
         reward: mission.rewardAvatar?.name ?? null,
+        rewardAvatarUrl,
         expiresAt: expiresAt?.toISOString() ?? null,
         completedAt: um?.completedAt?.toISOString() ?? null,
       };

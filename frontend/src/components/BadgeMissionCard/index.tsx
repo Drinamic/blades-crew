@@ -1,33 +1,5 @@
-import { AppBadge, Mission, MissionType } from '../../types';
+import { Mission, MissionType } from '../../types';
 import './BadgeMissionCard.css';
-
-// ─── BadgeCard ─────────────────────────────────────────────────
-
-interface BadgeCardProps {
-  badge: AppBadge;
-}
-
-export function BadgeCard({ badge }: BadgeCardProps) {
-  const unlocked = badge.unlockedAt != null;
-
-  return (
-    <div className={`badge-card ${unlocked ? 'badge-card--unlocked' : 'badge-card--locked'}`}>
-      <div className="badge-card__icon-wrap">
-        <span className="badge-card__icon">{badge.icon}</span>
-        {!unlocked && <span className="badge-card__lock">🔒</span>}
-      </div>
-      <div className="badge-card__body">
-        <p className="badge-card__name">{badge.name}</p>
-        <p className="badge-card__desc">{badge.description}</p>
-        {unlocked ? (
-          <span className="badge-card__status badge-card__status--unlocked">Sbloccato</span>
-        ) : (
-          <span className="badge-card__status badge-card__status--locked">Non sbloccato</span>
-        )}
-      </div>
-    </div>
-  );
-}
 
 // ─── MissionCard ───────────────────────────────────────────────
 
@@ -99,9 +71,25 @@ export function MissionCard({ mission, hideType = false }: MissionCardProps) {
           </div>
         )}
 
-        {/* Reward */}
+        {/* Avatar reward */}
         {mission.reward && (
-          <span className="mission-card__reward">🏅 {mission.reward}</span>
+          <div className={`mission-card__avatar-reward${isCompleted ? ' mission-card__avatar-reward--unlocked' : ''}`}>
+            {mission.rewardAvatarUrl ? (
+              <img
+                src={mission.rewardAvatarUrl}
+                alt={mission.reward}
+                className="mission-card__avatar-reward-img"
+              />
+            ) : (
+              <span className="mission-card__avatar-reward-placeholder">👤</span>
+            )}
+            <div className="mission-card__avatar-reward-info">
+              <span className="mission-card__avatar-reward-label">
+                {isCompleted ? '✓ Sbloccato' : '🔒 Avatar'}
+              </span>
+              <span className="mission-card__avatar-reward-name">{mission.reward}</span>
+            </div>
+          </div>
         )}
       </div>
     </div>

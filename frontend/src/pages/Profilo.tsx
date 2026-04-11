@@ -6,7 +6,6 @@ import { TopBar } from '../components/layout/TopBar';
 import { SectionHeader, Spinner, Divider } from '../components/ui';
 import { ProfileHeader } from '../components/ProfileHeader';
 import { StatsSection } from '../components/StatsSection';
-import { BadgeGrid } from '../components/BadgeGrid';
 import { MissionTabs } from '../components/MissionTabs';
 import { useProfile } from '../hooks/useProfile';
 import { useAuthContext } from '../context/AuthContext';
@@ -16,7 +15,7 @@ import './Profilo.css';
 
 export function ProfiloPage() {
   const { logout } = useAuthContext();
-  const { user, stats, badges, avatars, loading, updateAvatar } = useProfile();
+  const { user, stats, avatars, loading, updateAvatar } = useProfile();
 
   const [missions, setMissions]         = useState<Mission[]>([]);
   const [missionsLoading, setMissionsLoading] = useState(true);
@@ -57,16 +56,6 @@ export function ProfiloPage() {
           <div className="profilo-page__loading">
             <Spinner size="md" />
           </div>
-        )}
-
-        {/* Badge */}
-        {!loading && (
-          <section>
-            <SectionHeader
-              title={`🏅 Badge${badges.length > 0 ? ` (${badges.filter((b) => b.unlockedAt).length}/${badges.length})` : ''}`}
-            />
-            <BadgeGrid badges={badges} />
-          </section>
         )}
 
         {/* Missioni — tabs per tipo */}
