@@ -1,0 +1,112 @@
+# ─── Docker Build & Push ──────────────────────────────────────────────────────
+#
+# Trigger: push su main/master oppure push di tag vX.Y.Z
+#
+# Secrets richiesti (Settings → Secrets → Actions):
+#   DOCKER_USERNAME    — username Docker Hub (o organizzazione GHCR)
+#   DOCKER_PASSWORD    — password Docker Hub, API token, o PAT con write:packages
+#   DOCKER_REPOSITORY  — nome completo immagine, es.:
+#                          Docker Hub:  myuser/blades-crew-backend
+#                          GHCR:        ghcr.io/myuser/blades-crew-backend
+#
+# Tag generati automaticamente:
+#   latest       — solo su branch principale (main/master)
+#   <sha7>       — commit SHA abbreviato (es. a1b2c3d), sempre
+#   vX.Y.Z       — se il commit ha un tag git semantico
+#   X.Y          — major.minor del tag git (se presente)
+# ─────────────────────────────────────────────────────────────────────────────
+
+name: Docker Build & Push
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+  workflow_dispatch:
+
+jobs:
+  build-and-push:
+    name: Build & Push
+    runs-on: ubuntu-latest
+
+    # Permessi minimi — necessari solo per GHCR; su Docker Hub non servono
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      # ── 1. Checkout ──────────────────────────────────────────────────────────
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # ── 2. QEMU — necessario per cross-compilation arm64 ─────────────────────
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      # ── 3. Buildx — builder multi-platform con supporto cache GHA ────────────
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # ── 4. Login al registry ─────────────────────────────────────────────────
+      #   Il campo "registry" viene inferito automaticamente da DOCKER_REPOSITORY:
+      #   - se inizia con "ghcr.io/"  → login su ghcr.io
+      #   - altrimenti                 → login su Docker Hub (docker.io)
+      - name: Log in to registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ startsWith(secrets.DOCKER_REPOSITORY, 'ghcr.io/') && 'ghcr.io' || 'docker.io' }}
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      # ── 5. Metadata — genera tag e label automatici ───────────────────────────
+      - name: Extract image metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ secrets.DOCKER_REPOSITORY }}
+          tags: |
+            # latest — solo sul branch principale (non su tag git)
+            type=raw,value=latest,enable={{is_default_branch}}
+            # SHA abbreviato (7 caratteri) — sempre presente
+            type=sha,prefix=,format=short
+            # Versione semantica completa (es. v1.2.3) — solo su tag git
+            type=semver,pattern={{version}}
+            # Major.minor (es. 1.2) — solo su tag git
+            type=semver,pattern={{major}}.{{minor}}
+          labels: |
+            org.opencontainers.image.title=blades-crew-backend
+            org.opencontainers.image.description=NestJS backend for Blades Crew tournament app
+            org.opencontainers.image.vendor=Drinamic
+
+      # ── 6. Build & Push ───────────────────────────────────────────────────────
+      - name: Build and push image
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          dockerfile: ./backend/Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          platforms: linux/amd64,linux/arm64
+          # Cache layer su GitHub Actions: evita rebuild di layer invariati
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          # Provenance e SBOM disabilitati per compatibilità con registry non OCI
+          provenance: false
+
+      # ── 7. Job summary ────────────────────────────────────────────────────────
+      - name: Write job summary
+        run: |
+          echo "## ✅ Docker Build completato" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "**Repository:** \`${{ secrets.DOCKER_REPOSITORY }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "**Digest:** \`${{ steps.build.outputs.digest }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "**Tag pushati:**" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          echo "${{ steps.meta.outputs.tags }}" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"

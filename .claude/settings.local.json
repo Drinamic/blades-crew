@@ -19,7 +19,17 @@
       "Bash(node:*)",
       "Bash(python3 -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\(json.dumps\\(d.get\\(''''jest'''',{}\\), indent=2\\)\\)\")",
       "Bash(chmod:*)",
-      "Bash(npx jest:*)"
+      "Bash(npx jest:*)",
+      "Bash(npx tsc:*)",
+      "Bash(grep -E \"\\\\.\\(ts|tsx\\)$\")",
+      "Bash(python:*)",
+      "Bash(PGPASSWORD=postgres psql -U postgres -d beyblade -c \"SELECT id, name, \\\\\"isPrivate\\\\\", \\\\\"invitedUserIds\\\\\" FROM tournaments ORDER BY \\\\\"createdAt\\\\\" DESC LIMIT 5;\")",
+      "Bash(xargs grep:*)",
+      "Bash(dir /s /b \"C:\\\\Users\\\\andre\\\\Projects\\\\Drinamic\\\\blades-crew\\\\backend\\\\src\\\\missions\")",
+      "Bash(dir /s /b \"C:\\\\Users\\\\andre\\\\Projects\\\\Drinamic\\\\blades-crew\\\\backend\\\\src\\\\badges\")",
+      "Bash(dir /s /b \"C:\\\\Users\\\\andre\\\\Projects\\\\Drinamic\\\\blades-crew\\\\backend\\\\src\\\\avatars\")",
+      "Bash(rm \"C:/Users/andre/Projects/Drinamic/blades-crew/frontend/src/services/badgesService.ts\" \"C:/Users/andre/Projects/Drinamic/blades-crew/frontend/src/components/BadgeGrid/index.tsx\" \"C:/Users/andre/Projects/Drinamic/blades-crew/frontend/src/components/BadgeGrid/BadgeGrid.css\")",
+      "Bash(rmdir \"C:/Users/andre/Projects/Drinamic/blades-crew/frontend/src/components/BadgeGrid\")"
     ]
   }
 }
