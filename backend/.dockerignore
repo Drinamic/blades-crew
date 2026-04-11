@@ -21,14 +21,13 @@ coverage
 **/*.spec.ts
 **/*.e2e-spec.ts
 
-# ─── Tooling e configurazione sviluppo ────────────────────────────────────────
+# ─── Tooling linting/formatting (non necessari per la build) ─────────────────
 .eslintrc*
 eslint.config.*
 .prettierrc*
 .editorconfig
-nest-cli.json
-tsconfig.json
-tsconfig.build.json
+# nest-cli.json, tsconfig.json, tsconfig.build.json NON esclusi:
+# nest build li richiede durante la fase builder
 
 # ─── Git ──────────────────────────────────────────────────────────────────────
 .git
