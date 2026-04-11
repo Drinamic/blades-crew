@@ -5,7 +5,7 @@ WORKDIR /app
 
 # Installa dipendenze prima di copiare il codice (ottimizza layer cache)
 COPY package*.json ./
-RUN npm ci --frozen-lockfile
+RUN npm ci --frozen-lockfile --legacy-peer-deps
 
 # Copia sorgenti e genera Prisma client
 COPY prisma ./prisma
@@ -23,7 +23,7 @@ ENV NODE_ENV=production
 
 # Solo dipendenze di produzione
 COPY package*.json ./
-RUN npm ci --frozen-lockfile --omit=dev
+RUN npm ci --frozen-lockfile --omit=dev --legacy-peer-deps
 
 # Copia artefatti di build e Prisma client generato
 COPY --from=builder /app/dist ./dist
