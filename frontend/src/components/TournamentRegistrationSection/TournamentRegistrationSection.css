@@ -1,0 +1,87 @@
+/* ─── Registration section ──────────────────────────────────── */
+.reg-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.reg-section__loading {
+  display: flex;
+  justify-content: center;
+  padding: var(--sp-8) 0;
+}
+
+/* ─── Banners ────────────────────────────────────────────────── */
+.reg-section__countdown {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--text-sm);
+  color: var(--clr-warning);
+  background: rgba(255, 160, 0, 0.08);
+  border: 1px solid rgba(255, 160, 0, 0.25);
+  border-radius: var(--radius-md);
+  padding: var(--sp-3) var(--sp-4);
+}
+
+.reg-section__locked-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-medium);
+  color: var(--clr-text-muted);
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-md);
+  padding: var(--sp-3) var(--sp-4);
+}
+
+.reg-section__closed-msg {
+  font-size: var(--text-sm);
+  color: var(--clr-text-muted);
+  text-align: center;
+  padding: var(--sp-4) 0;
+  margin: 0;
+}
+
+/* ─── Error ──────────────────────────────────────────────────── */
+.reg-section__error {
+  font-size: var(--text-sm);
+  color: var(--clr-danger);
+  background: rgba(255, 77, 109, 0.08);
+  border: 1px solid rgba(255, 77, 109, 0.25);
+  border-radius: var(--radius-md);
+  padding: var(--sp-3) var(--sp-4);
+  margin: 0;
+}
+
+/* ─── Registered state ───────────────────────────────────────── */
+.reg-section__registered {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.reg-section__registered-header {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.reg-section__check-icon {
+  color: var(--clr-success);
+  font-size: 1.1rem;
+}
+
+.reg-section__registered-label {
+  flex: 1;
+  font-weight: var(--fw-medium);
+  font-size: var(--text-base);
+}
+
+.reg-section__combos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}

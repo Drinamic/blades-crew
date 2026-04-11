@@ -1,0 +1,157 @@
+/* ─── Overlay ───────────────────────────────────────────────── */
+
+.avatar-unlock-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 320ms ease;
+  cursor: pointer;
+}
+
+.avatar-unlock-overlay--visible {
+  opacity: 1;
+}
+
+/* ─── Card ──────────────────────────────────────────────────── */
+
+.avatar-unlock-card {
+  background: var(--clr-surface-2);
+  border: 1.5px solid var(--clr-border);
+  border-radius: var(--radius-xl);
+  padding: var(--sp-8) var(--sp-6) var(--sp-6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-4);
+  max-width: 300px;
+  width: 88%;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+
+  /* Entry state */
+  transform: scale(0.55) translateY(48px);
+  opacity: 0;
+  transition:
+    transform 480ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity   360ms ease;
+}
+
+.avatar-unlock-card--visible {
+  transform: scale(1) translateY(0);
+  opacity: 1;
+}
+
+/* Shimmer sweep on entry */
+.avatar-unlock-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--card-holo-gradient);
+  background-size: 200% 100%;
+  animation: holoSweep 1s ease 200ms both;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Accent glow border */
+.avatar-unlock-card--visible {
+  border-color: var(--clr-primary);
+  box-shadow:
+    var(--shadow-lg),
+    var(--shadow-glow-primary),
+    0 0 40px rgba(232, 255, 58, 0.12);
+}
+
+.avatar-unlock-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ─── Eyebrow ────────────────────────────────────────────────── */
+
+.avatar-unlock-card__eyebrow {
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--clr-primary);
+  animation: popIn 500ms cubic-bezier(0.34, 1.56, 0.64, 1) 350ms both;
+}
+
+/* ─── Image wrap ─────────────────────────────────────────────── */
+
+.avatar-unlock-card__img-wrap {
+  position: relative;
+  width: 140px;
+  height: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Pulsing ring */
+.avatar-unlock-card__ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--clr-primary);
+  opacity: 0;
+  animation: ringPulse 1.8s ease-in-out 600ms infinite;
+}
+
+.avatar-unlock-card__img {
+  width: 128px;
+  height: 128px;
+  border-radius: var(--radius-full);
+  object-fit: cover;
+  border: 3px solid var(--clr-primary);
+  box-shadow: 0 0 0 6px var(--clr-primary-dim), var(--shadow-glow-primary);
+  animation: avatarPop 550ms cubic-bezier(0.34, 1.56, 0.64, 1) 180ms both;
+}
+
+/* ─── Name ───────────────────────────────────────────────────── */
+
+.avatar-unlock-card__name {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--fw-bold);
+  color: var(--clr-text);
+  animation: popIn 500ms cubic-bezier(0.34, 1.56, 0.64, 1) 450ms both;
+}
+
+/* ─── Hint ───────────────────────────────────────────────────── */
+
+.avatar-unlock-card__hint {
+  font-size: var(--text-xs);
+  color: var(--clr-text-subtle);
+  letter-spacing: 0.04em;
+  animation: fadeInHint 600ms ease 700ms both;
+}
+
+/* ─── Keyframes ──────────────────────────────────────────────── */
+
+@keyframes avatarPop {
+  0%   { transform: scale(0.3) rotate(-8deg); opacity: 0; }
+  60%  { transform: scale(1.12) rotate(2deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg);    opacity: 1; }
+}
+
+@keyframes ringPulse {
+  0%   { transform: scale(1);    opacity: 0.7; }
+  70%  { transform: scale(1.22); opacity: 0;   }
+  100% { transform: scale(1.22); opacity: 0;   }
+}
+
+@keyframes fadeInHint {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0);   }
+}

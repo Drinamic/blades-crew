@@ -1,0 +1,107 @@
+/* ─── NuovoTorneo page ───────────────────────────────────── */
+.nuovo-torneo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+
+.nuovo-torneo__back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--text-sm);
+  color: var(--clr-text-muted);
+  font-weight: var(--fw-medium);
+  padding: var(--sp-1) 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: color var(--transition-fast);
+  -webkit-tap-highlight-color: transparent;
+}
+.nuovo-torneo__back:hover { color: var(--clr-text); }
+
+.nuovo-torneo__hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.nuovo-torneo__title {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: var(--fw-black);
+  color: var(--clr-text);
+  margin: 0;
+  line-height: 1.1;
+}
+
+.nuovo-torneo__subtitle {
+  font-size: var(--text-sm);
+  color: var(--clr-text-muted);
+  margin: 0;
+}
+
+/* ─── Type cards grid ─────────────────────────────────────── */
+.nuovo-torneo__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sp-3);
+}
+
+@media (max-width: 360px) {
+  .nuovo-torneo__grid { grid-template-columns: 1fr; }
+}
+
+.type-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  padding: var(--sp-4);
+  background: var(--clr-surface);
+  border: 1.5px solid var(--clr-border);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  text-align: left;
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast),
+    transform 80ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.type-card:hover,
+.type-card:focus-visible {
+  border-color: var(--clr-primary);
+  box-shadow: var(--shadow-glow-primary);
+  outline: none;
+}
+
+.type-card:active { transform: scale(0.97); }
+
+.type-card__icon {
+  font-size: var(--text-2xl);
+  line-height: 1;
+}
+
+.type-card__label {
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: var(--fw-bold);
+  color: var(--clr-text);
+}
+
+.type-card__desc {
+  font-size: var(--text-xs);
+  color: var(--clr-text-muted);
+  line-height: 1.5;
+}
+
+.type-card__hint {
+  margin-top: var(--sp-1);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-semi);
+  color: var(--clr-accent);
+  font-family: var(--font-display);
+}

@@ -1,0 +1,51 @@
+version: '3.9'
+
+# ─── Stack di test isolato ───────────────────────────────────────────────────
+#
+# Usato per eseguire i test unitari e di integrazione in un ambiente pulito.
+# Non interferisce con il docker-compose.yml principale (porte diverse).
+#
+# Utilizzo:
+#   docker compose -f docker-compose.test.yml up -d
+#   cd backend && npm run test:ci
+#   docker compose -f docker-compose.test.yml down -v
+#
+# Oppure usa lo script: ./scripts/run-tests.sh
+
+services:
+  # ─── PostgreSQL test ───────────────────────────────────────────────────────
+  postgres-test:
+    image: postgres:15-alpine
+    container_name: blades-crew-postgres-test
+    environment:
+      POSTGRES_USER: beyblade_test
+      POSTGRES_PASSWORD: beyblade_test
+      POSTGRES_DB: beyblade_test
+    ports:
+      - '5433:5432'          # porta diversa per non collidere con dev
+    tmpfs:
+      - /var/lib/postgresql/data  # RAM disk: più veloce, dati non persistiti
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U beyblade_test -d beyblade_test']
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # ─── MinIO test ────────────────────────────────────────────────────────────
+  minio-test:
+    image: minio/minio:latest
+    container_name: blades-crew-minio-test
+    command: server /data --console-address ":9002"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - '9001:9000'          # porta API S3 (diversa da 9000 dev)
+      - '9002:9002'          # console web
+    tmpfs:
+      - /data                # RAM disk: non persistito
+    healthcheck:
+      test: ['CMD', 'mc', 'ready', 'local']
+      interval: 5s
+      timeout: 3s
+      retries: 5

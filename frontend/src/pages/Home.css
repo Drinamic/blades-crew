@@ -1,0 +1,121 @@
+.home-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-6);
+}
+
+/* ─── Greeting hero ───────────────────────────── */
+.home-page__greeting {
+  padding: var(--sp-4) 0 var(--sp-2);
+  position: relative;
+}
+
+.home-page__hello {
+  font-size: var(--text-sm);
+  color: var(--clr-text-muted);
+  margin-bottom: 4px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-family: var(--font-display);
+  font-weight: var(--fw-semi);
+}
+
+.home-page__username {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: var(--fw-black);
+  line-height: 1.1;
+  background: linear-gradient(125deg, var(--clr-text) 30%, var(--clr-primary) 70%, var(--clr-accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: none;
+}
+
+/* ─── Loading ─────────────────────────────────── */
+.home-page__loading {
+  display: flex;
+  justify-content: center;
+  padding: var(--sp-12) 0;
+  color: var(--clr-primary);
+}
+
+/* ─── Error ───────────────────────────────────── */
+.home-page__error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  background: rgba(255,77,109,0.08);
+  border: 1px solid rgba(255,77,109,0.2);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  color: var(--clr-danger);
+  animation: fadeIn 220ms ease both;
+}
+
+/* ─── Tournament grid ─────────────────────────── */
+.home-page__grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+/* ─── Recent notifications ────────────────────── */
+.home-page__notifs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.home-notif {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--radius-md);
+  background: var(--clr-surface);
+  border: 1.5px solid var(--clr-border);
+  border-left: 3px solid var(--clr-border-hover);
+  font-size: var(--text-sm);
+  transition: border-color var(--transition-fast);
+  animation: fadeIn 220ms ease both;
+}
+
+.home-notif--unread {
+  background: var(--clr-surface-2);
+  border-color: var(--clr-border-hover);
+}
+
+.home-notif--challenge { border-left-color: var(--clr-danger);  }
+.home-notif--result    { border-left-color: var(--clr-success); }
+.home-notif--badge     { border-left-color: var(--clr-primary); }
+.home-notif--mission   { border-left-color: var(--clr-accent);  }
+
+.home-notif__title {
+  font-family: var(--font-display);
+  font-weight: var(--fw-semi);
+  color: var(--clr-text);
+}
+
+.home-notif__message {
+  color: var(--clr-text-muted);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+}
+
+/* ── Push permission banner ─────────────────────────────────────────────── */
+.home-page__push-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  background: linear-gradient(135deg, rgba(232,255,58,0.06), rgba(58,240,255,0.04));
+  border: 1px solid rgba(232,255,58,0.2);
+  border-radius: var(--radius-lg);
+  font-size: var(--text-sm);
+  color: var(--clr-text-muted);
+  animation: slideInUp 300ms cubic-bezier(0.34,1.56,0.64,1) both;
+}

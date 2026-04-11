@@ -1,0 +1,238 @@
+/* ─── Overlay ────────────────────────────────────── */
+
+.avatar-catalog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-4);
+  animation: fadeIn 180ms ease;
+}
+
+/* ─── Modal ──────────────────────────────────────── */
+
+.avatar-catalog {
+  width: 100%;
+  max-width: 420px;
+  background: var(--clr-surface);
+  border: 1.5px solid var(--clr-border);
+  border-radius: var(--radius-xl);
+  padding: var(--sp-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  animation: popIn 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Limite altezza con scroll solo sulla griglia */
+  max-height: 92dvh;
+}
+
+/* ─── Header ─────────────────────────────────────── */
+
+.avatar-catalog__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.avatar-catalog__title {
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: var(--fw-bold);
+  color: var(--clr-text);
+  line-height: 1.2;
+}
+
+.avatar-catalog__subtitle {
+  font-size: var(--text-xs);
+  color: var(--clr-text-muted);
+  margin-top: 2px;
+}
+
+.avatar-catalog__close {
+  background: var(--clr-surface-2);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  color: var(--clr-text-muted);
+  font-size: var(--text-sm);
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.avatar-catalog__close:hover {
+  background: var(--clr-surface-3);
+  color: var(--clr-text);
+}
+
+/* ─── Preview ────────────────────────────────────── */
+
+.avatar-catalog__preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-shrink: 0;
+}
+
+.avatar-catalog__preview-img {
+  width: 96px;
+  height: 96px;
+  border-radius: var(--radius-full);
+  object-fit: cover;
+  border: 2.5px solid var(--clr-primary);
+  box-shadow: var(--shadow-glow-primary);
+  transition: src 200ms;
+}
+
+.avatar-catalog__preview-placeholder {
+  width: 96px;
+  height: 96px;
+  border-radius: var(--radius-full);
+  background: var(--clr-surface-2);
+  border: 2.5px dashed var(--clr-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+}
+
+.avatar-catalog__preview-name {
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-semi);
+  color: var(--clr-text-muted);
+  text-transform: capitalize;
+  letter-spacing: 0.03em;
+  text-align: center;
+}
+
+/* ─── Grid ───────────────────────────────────────── */
+
+.avatar-catalog__grid {
+  display: grid;
+  /* Auto-fill: le colonne si adattano alla larghezza disponibile */
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: var(--sp-2);
+  overflow-y: auto;
+  /* Scroll solo sulla grid; header/preview/actions restano fissi */
+  max-height: 46dvh;
+  /* Padding perimetrale per evitare il clipping del box-shadow sui bordi */
+  padding: 3px;
+}
+
+/* ─── Item ───────────────────────────────────────── */
+
+.avatar-catalog__item {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--clr-surface-2);
+  border: 2px solid var(--clr-border);
+  border-radius: var(--radius-lg);
+  padding: 0;
+  cursor: pointer;
+  /* overflow:hidden per clip immagine ai bordi arrotondati */
+  overflow: hidden;
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+  /* Nessun transform — evita qualsiasi overlap nel grid */
+}
+
+.avatar-catalog__item:not(:disabled):hover {
+  border-color: var(--clr-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--clr-primary) 35%, transparent);
+}
+
+.avatar-catalog__item--active {
+  border-color: var(--clr-primary) !important;
+  box-shadow: var(--shadow-glow-primary);
+}
+
+.avatar-catalog__item--current {
+  border-color: var(--clr-accent);
+}
+
+/* Stato bloccato */
+.avatar-catalog__item--locked {
+  cursor: not-allowed;
+}
+
+.avatar-catalog__item--locked .avatar-catalog__item-img {
+  filter: grayscale(1) brightness(0.45);
+}
+
+.avatar-catalog__item-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Overlay lucchetto */
+.avatar-catalog__item-lock {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  background: rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+}
+
+/* Badge avatar corrente */
+.avatar-catalog__item-current-badge {
+  position: absolute;
+  bottom: 3px;
+  right: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-full);
+  background: var(--clr-primary);
+  color: #000;
+  font-size: 0.6rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  line-height: 1;
+}
+
+/* ─── Actions ────────────────────────────────────── */
+
+.avatar-catalog__actions {
+  display: flex;
+  gap: var(--sp-2);
+  flex-shrink: 0;
+}
+
+.avatar-catalog__actions > * {
+  flex: 1;
+}
+
+/* ─── Animations ─────────────────────────────────── */
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes popIn {
+  from { transform: scale(0.92); opacity: 0; }
+  to   { transform: scale(1);    opacity: 1; }
+}
