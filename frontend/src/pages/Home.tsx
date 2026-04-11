@@ -8,7 +8,6 @@ import { SectionHeader, Spinner, EmptyState, Button } from '../components/ui';
 import { TournamentCard } from '../components/TournamentCard';
 import { useTournaments } from '../hooks/useTournaments';
 import { useAuthContext } from '../context/AuthContext';
-import { useToast } from '../context/ToastContext';
 import { useFCM } from '../context/FCMContext';
 import { notificationsService } from '../services/notificationsService';
 import { AppNotification, Tournament } from '../types';
@@ -18,7 +17,6 @@ export function HomePage() {
   const navigate = useNavigate();
   const { user } = useAuthContext();
   const { tournaments, isLoading, error, lastUpdated, refetch } = useTournaments();
-  const { addToast } = useToast();
   const { permissionStatus, requestPermission } = useFCM();
 
   const [recentNotifs, setRecentNotifs] = useState<AppNotification[]>([]);
@@ -27,14 +25,10 @@ export function HomePage() {
   useEffect(() => {
     notificationsService.getMy().then((notifs) => {
       setRecentNotifs(notifs.slice(0, 5));
-      // Show unread notifications as global toasts
-      notifs.filter((n) => !n.read).slice(0, 3).forEach((n) => {
-        addToast(n.type, n.title, n.message);
-      });
     }).finally(() => {
       setNotifsLoaded(true);
     });
-  }, [addToast]);
+  }, []);
 
   const active  = tournaments.filter((t) => t.status === 'active');
   const pending = tournaments.filter((t) => t.status === 'pending');

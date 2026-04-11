@@ -12,9 +12,7 @@ import {
   subscribeFcmMessages,
   FcmPayload,
 } from '../services/fcmService';
-import { useToast } from './ToastContext';
 import { useAuthContext } from './AuthContext';
-import { NotificationType } from '../types';
 
 // Evento DOM custom emesso sui messaggi FCM: le pagine possono
 // ascoltarlo per triggerare un refresh immediato dei dati.
@@ -29,16 +27,8 @@ interface FCMContextValue {
 
 const FCMContext = createContext<FCMContextValue | null>(null);
 
-// Mappa tipo notifica FCM → tipo toast
-function toToastType(fcmType: string): NotificationType {
-  if (fcmType === 'match_completed') return 'result';
-  if (fcmType === 'badge_unlocked')  return 'badge';
-  return 'info';
-}
-
 export function FCMProvider({ children }: { children: ReactNode }) {
   const { isAuthenticated } = useAuthContext();
-  const { addToast } = useToast();
 
   const [permissionStatus, setPermissionStatus] =
     useState<FcmPermissionStatus>('idle');
@@ -105,11 +95,8 @@ export function FCMProvider({ children }: { children: ReactNode }) {
     if (unsub) unsubRef.current = unsub;
   }
 
-  /** Handler messaggi FCM in foreground → toast + evento DOM */
+  /** Handler messaggi FCM in foreground → evento DOM */
   function handleFcmMessage(payload: FcmPayload): void {
-    addToast(toToastType(payload.type), payload.title, payload.body);
-
-    // Dispatcha evento DOM per refresh automatico delle pagine interessate
     window.dispatchEvent(
       new CustomEvent(FCM_UPDATE_EVENT, { detail: payload.data }),
     );

@@ -8,23 +8,21 @@ import './Notifiche.css';
 export function NotifichePage() {
   const { notifications, unreadCount, loading, markRead, markAllRead } = useNotifications();
 
+  const unread = notifications.filter((n) => !n.read);
+
   return (
     <PageLayout header={<TopBar title="Notifiche" />}>
       <div className="notifiche-page animate-fade-in">
 
         {/* Header row: count + mark-all */}
-        {!loading && notifications.length > 0 && (
+        {!loading && unread.length > 0 && (
           <div className="notifiche-page__toolbar">
             <span className="notifiche-page__count">
-              {unreadCount > 0
-                ? `${unreadCount} non ${unreadCount === 1 ? 'letta' : 'lette'}`
-                : 'Tutte lette'}
+              {unreadCount} non {unreadCount === 1 ? 'letta' : 'lette'}
             </span>
-            {unreadCount > 0 && (
-              <Button variant="ghost" size="sm" onClick={markAllRead}>
-                Segna tutto come letto
-              </Button>
-            )}
+            <Button variant="ghost" size="sm" onClick={markAllRead}>
+              Segna tutto come letto
+            </Button>
           </div>
         )}
 
@@ -36,18 +34,18 @@ export function NotifichePage() {
         )}
 
         {/* Empty state */}
-        {!loading && notifications.length === 0 && (
+        {!loading && unread.length === 0 && (
           <EmptyState
             icon="🔔"
-            title="Nessuna notifica"
-            description="Le notifiche di match, risultati e badge appariranno qui."
+            title="Tutto in pari"
+            description="Nessuna notifica non letta."
           />
         )}
 
         {/* List */}
-        {!loading && notifications.length > 0 && (
+        {!loading && unread.length > 0 && (
           <div className="notifiche-page__list">
-            {notifications.map((n) => (
+            {unread.map((n) => (
               <NotificationItem key={n.id} notification={n} onMarkRead={markRead} />
             ))}
           </div>
