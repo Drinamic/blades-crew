@@ -161,6 +161,7 @@ export class MissionEngineService {
   /**
    * dailyStreak: imposta il progresso direttamente al valore corrente dello streak
    * (logica set-based, non delta).
+   * Completamento missione e sblocco avatar sono atomici (transazione).
    */
   private async applyStreak(
     um: { id: string; progress: number; mission: { name: string; rewardAvatarId: string | null; condition: unknown } },
@@ -172,20 +173,35 @@ export class MissionEngineService {
     if (newProgress === um.progress) return;
 
     const completed = newProgress >= condition.target;
-    await this.prisma.userMission.update({
-      where: { id: um.id },
-      data: { progress: newProgress, completed, completedAt: completed ? new Date() : null },
+    const now = new Date();
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.userMission.update({
+        where: { id: um.id },
+        data: { progress: newProgress, completed, completedAt: completed ? now : null },
+      });
+
+      if (completed && um.mission.rewardAvatarId) {
+        await tx.avatarCatalog.upsert({
+          where: { userId_avatarId: { userId, avatarId: um.mission.rewardAvatarId } },
+          create: { userId, avatarId: um.mission.rewardAvatarId, unlocked: true, unlockedAt: now, equipped: false },
+          update: { unlocked: true, unlockedAt: now },
+        });
+      }
     });
 
     if (completed) {
       this.logger.log(`Missione "${um.mission.name}" completata (dailyStreak).`);
-      await this.awardMissionReward(userId, um.mission);
+      if (um.mission.rewardAvatarId) {
+        this.logger.log(`Avatar sbloccato: missione "${um.mission.name}", utente ${userId}.`);
+      }
     }
   }
 
   /**
    * allFinishTypes: conta i tipi distinti di finish vinti dall'utente.
    * Il progresso viene impostato come valore assoluto (non delta).
+   * Completamento missione e sblocco avatar sono atomici (transazione).
    */
   private async updateAllFinishTypes(
     um: { id: string; progress: number; mission: { name: string; rewardAvatarId: string | null; condition: unknown } },
@@ -202,14 +218,28 @@ export class MissionEngineService {
     if (newProgress <= um.progress) return;
 
     const completed = newProgress >= condition.target;
-    await this.prisma.userMission.update({
-      where: { id: um.id },
-      data: { progress: newProgress, completed, completedAt: completed ? new Date() : null },
+    const now = new Date();
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.userMission.update({
+        where: { id: um.id },
+        data: { progress: newProgress, completed, completedAt: completed ? now : null },
+      });
+
+      if (completed && um.mission.rewardAvatarId) {
+        await tx.avatarCatalog.upsert({
+          where: { userId_avatarId: { userId, avatarId: um.mission.rewardAvatarId } },
+          create: { userId, avatarId: um.mission.rewardAvatarId, unlocked: true, unlockedAt: now, equipped: false },
+          update: { unlocked: true, unlockedAt: now },
+        });
+      }
     });
 
     if (completed) {
       this.logger.log(`Missione "${um.mission.name}" completata (allFinishTypes).`);
-      await this.awardMissionReward(userId, um.mission);
+      if (um.mission.rewardAvatarId) {
+        this.logger.log(`Avatar sbloccato: missione "${um.mission.name}", utente ${userId}.`);
+      }
     }
   }
 
@@ -235,6 +265,11 @@ export class MissionEngineService {
     });
   }
 
+  /**
+   * Incrementa il progresso di una missione di `delta` unità.
+   * Completamento missione e sblocco avatar sono atomici (transazione):
+   * se l'upsert del catalogo avatar fallisce, il completamento viene rollbackato.
+   */
   private async applyDelta(
     um: {
       id: string;
@@ -247,36 +282,28 @@ export class MissionEngineService {
     const condition = um.mission.condition as unknown as MissionCondition;
     const newProgress = um.progress + delta;
     const completed = newProgress >= condition.target;
+    const now = new Date();
 
-    await this.prisma.userMission.update({
-      where: { id: um.id },
-      data: { progress: newProgress, completed, completedAt: completed ? new Date() : null },
+    await this.prisma.$transaction(async (tx) => {
+      await tx.userMission.update({
+        where: { id: um.id },
+        data: { progress: newProgress, completed, completedAt: completed ? now : null },
+      });
+
+      if (completed && um.mission.rewardAvatarId) {
+        await tx.avatarCatalog.upsert({
+          where: { userId_avatarId: { userId, avatarId: um.mission.rewardAvatarId } },
+          create: { userId, avatarId: um.mission.rewardAvatarId, unlocked: true, unlockedAt: now, equipped: false },
+          update: { unlocked: true, unlockedAt: now },
+        });
+      }
     });
 
     if (completed) {
       this.logger.log(`Missione "${um.mission.name}" completata.`);
-      await this.awardMissionReward(userId, um.mission);
+      if (um.mission.rewardAvatarId) {
+        this.logger.log(`Avatar sbloccato: missione "${um.mission.name}", utente ${userId}.`);
+      }
     }
-  }
-
-  /**
-   * Sblocca l'avatar reward della missione per l'utente.
-   * Usa avatarCatalog.upsert per essere idempotente: nessun crash su duplicato.
-   * Se rewardAvatarId è null, non fa nulla.
-   */
-  private async awardMissionReward(
-    userId: string,
-    mission: { name: string; rewardAvatarId: string | null },
-  ): Promise<void> {
-    if (!mission.rewardAvatarId) return;
-
-    const now = new Date();
-    await this.prisma.avatarCatalog.upsert({
-      where: { userId_avatarId: { userId, avatarId: mission.rewardAvatarId } },
-      create: { userId, avatarId: mission.rewardAvatarId, unlocked: true, unlockedAt: now, equipped: false },
-      update: { unlocked: true, unlockedAt: now },
-    });
-
-    this.logger.log(`Avatar sbloccato: missione "${mission.name}", utente ${userId}.`);
   }
 }

@@ -66,11 +66,12 @@ export function ProfiloPage() {
 
         if (newRewards.length > 0) {
           setAvatarUnlockQueue(newRewards);
-          // Claim retroattivo + aggiorna lista avatar
-          missionsService.claimRewards()
-            .then(() => refreshAvatars())
-            .catch(() => refreshAvatars());
         }
+
+        // Sempre: claim retroattivo + refresh catalogo (idempotente)
+        missionsService.claimRewards()
+          .then(() => refreshAvatars())
+          .catch(() => refreshAvatars());
       })
       .finally(() => setMissionsLoading(false));
   }, [user, refreshAvatars]);

@@ -121,19 +121,21 @@
 
 .avatar-catalog__grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  /* Auto-fill: le colonne si adattano alla larghezza disponibile */
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
   gap: var(--sp-2);
   overflow-y: auto;
-  /* Assicura scroll solo sulla grid, header/preview/actions restano fissi */
+  /* Scroll solo sulla grid; header/preview/actions restano fissi */
   max-height: 46dvh;
-  padding-right: 2px; /* spazio per la scrollbar */
+  /* Padding perimetrale per evitare il clipping del box-shadow sui bordi */
+  padding: 3px;
 }
 
 /* ─── Item ───────────────────────────────────────── */
 
 .avatar-catalog__item {
   position: relative;
-  aspect-ratio: 1;
+  aspect-ratio: 1 / 1;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -142,18 +144,17 @@
   border-radius: var(--radius-lg);
   padding: 0;
   cursor: pointer;
+  /* overflow:hidden per clip immagine ai bordi arrotondati */
   overflow: hidden;
   transition:
     border-color var(--transition-fast),
-    transform var(--transition-fast),
     box-shadow var(--transition-fast);
-  /* Touch target minimo consigliato */
-  min-height: 64px;
+  /* Nessun transform — evita qualsiasi overlap nel grid */
 }
 
 .avatar-catalog__item:not(:disabled):hover {
   border-color: var(--clr-primary);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--clr-primary) 30%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--clr-primary) 35%, transparent);
 }
 
 .avatar-catalog__item--active {

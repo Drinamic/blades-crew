@@ -135,7 +135,7 @@ export class MissionsService {
   /**
    * Sblocca retroattivamente tutti gli avatar reward per le missioni già completate.
    * Idempotente: usa upsert, sicuro da chiamare più volte.
-   * Serve per missioni completate prima che rewardAvatarId fosse impostato.
+   * Garantisce che il catalogo avatar dell'utente sia sempre allineato con lo stato delle missioni.
    */
   async claimMyRewards(userId: string): Promise<void> {
     const completed = await this.prisma.userMission.findMany({
@@ -144,7 +144,10 @@ export class MissionsService {
         completed: true,
         mission: { rewardAvatarId: { not: null } },
       },
-      select: { mission: { select: { rewardAvatarId: true } } },
+      select: {
+        completedAt: true,
+        mission: { select: { rewardAvatarId: true } },
+      },
     });
 
     if (completed.length === 0) return;
@@ -162,10 +165,13 @@ export class MissionsService {
               userId,
               avatarId: um.mission.rewardAvatarId!,
               unlocked: true,
-              unlockedAt: now,
+              unlockedAt: um.completedAt ?? now,
               equipped: false,
             },
-            update: { unlocked: true },
+            update: {
+              unlocked: true,
+              unlockedAt: um.completedAt ?? now,
+            },
           }),
         ),
     );
