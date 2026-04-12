@@ -270,7 +270,8 @@ describe('TournamentsDetailPage', () => {
     it('renders ClassificaTable when standings exist', async () => {
       const standings: StandingEntry[] = [
         {
-          rank: 1,
+          id: 'se1',
+          groupId: 'MAIN',
           user: { id: 'u1', username: 'p1', email: 'p1@t.com', role: 'USER', createdAt: '' },
           points: 10,
           wins: 5,

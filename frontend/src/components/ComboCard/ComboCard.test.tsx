@@ -4,9 +4,22 @@ import { Combo } from '../../types';
 
 const makeCombo = (overrides: Partial<Combo> = {}): Combo => ({
   id: 'combo-1',
-  blade:  { id: 'b1', name: 'Dran Sword', type: 'attack',  userId: 'u1', createdAt: '2026-01-01' },
-  racket: { id: 'r1', name: 'Dran Shield', type: 'defense', userId: 'u1', createdAt: '2026-01-01' },
-  bit:    { id: 't1', name: 'Point',       type: 'balance', userId: 'u1', createdAt: '2026-01-01' },
+  blade: {
+    id: 'b1', bladeCatalogId: 'bc1',
+    bladeCatalog: { id: 'bc1', name: 'Dran Sword', slug: 'dran-sword', type: 'ATTACK', weight: 10, balance: 5, stamina: 5, power: 8, burst: 3 },
+    totalWins: 0, totalLosses: 0, totalUsage: 0,
+    ownerId: 'u1', createdAt: '2026-01-01', updatedAt: '2026-01-01',
+  },
+  racket: {
+    id: 'r1', racketCatalogId: 'rc1',
+    racketCatalog: { id: 'rc1', name: 'Dran Shield', slug: 'dran-shield', type: 'DEFENSE' },
+    ownerId: 'u1', createdAt: '2026-01-01', updatedAt: '2026-01-01',
+  },
+  bit: {
+    id: 't1', bitCatalogId: 'bc2',
+    bitCatalog: { id: 'bc2', name: 'Point', slug: 'point', type: 'BALANCE' },
+    ownerId: 'u1', createdAt: '2026-01-01', updatedAt: '2026-01-01',
+  },
   userId: 'u1',
   createdAt: '2026-01-01',
   ...overrides,

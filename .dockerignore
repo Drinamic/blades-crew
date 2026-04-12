@@ -1,0 +1,44 @@
+# ─── Dipendenze ───────────────────────────────────────────────────────────────
+**/node_modules
+
+# ─── Build output locali ──────────────────────────────────────────────────────
+backend/dist
+frontend/dist
+
+# ─── Variabili d'ambiente ─────────────────────────────────────────────────────
+**/.env
+**/.env.*
+**/.env.local
+
+# ─── Test e coverage ──────────────────────────────────────────────────────────
+backend/test
+backend/tests
+backend/coverage
+backend/**/*.spec.ts
+backend/**/*.e2e-spec.ts
+frontend/src/**/*.test.*
+frontend/src/**/*.spec.*
+
+# ─── Tooling (non necessario in produzione) ──────────────────────────────────
+**/.eslintrc*
+**/eslint.config.*
+**/.prettierrc*
+**/.editorconfig
+
+# ─── Git ──────────────────────────────────────────────────────────────────────
+.git
+.gitignore
+.gitattributes
+
+# ─── CI/CD ────────────────────────────────────────────────────────────────────
+.github
+
+# ─── Documentazione ───────────────────────────────────────────────────────────
+**/*.md
+
+# ─── Log ──────────────────────────────────────────────────────────────────────
+**/*.log
+**/npm-debug.log*
+
+# ─── Memoria Claude ───────────────────────────────────────────────────────────
+.claude

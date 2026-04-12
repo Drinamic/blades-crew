@@ -17,16 +17,7 @@ vi.mock('../../services/authService', () => ({
   },
 }));
 
-const mockAuth = authService as {
-  isAuthenticated: ReturnType<typeof vi.fn>;
-  getStoredUser:   ReturnType<typeof vi.fn>;
-  me:              ReturnType<typeof vi.fn>;
-  login:           ReturnType<typeof vi.fn>;
-  register:        ReturnType<typeof vi.fn>;
-  saveToken:       ReturnType<typeof vi.fn>;
-  saveUser:        ReturnType<typeof vi.fn>;
-  logout:          ReturnType<typeof vi.fn>;
-};
+const mockAuth = vi.mocked(authService);
 
 const fakeUser = { id: 'u1', username: 'alice', email: 'alice@test.com', role: 'USER' as const, createdAt: '2026-01-01' };
 

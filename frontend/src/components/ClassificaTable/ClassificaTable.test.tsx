@@ -3,7 +3,8 @@ import { ClassificaTable } from './index';
 import { StandingEntry } from '../../types';
 
 const makeEntry = (rank: number, username: string, id: string, overrides: Partial<StandingEntry> = {}): StandingEntry => ({
-  rank,
+  id,
+  groupId: 'MAIN',
   user: { id, username, email: `${username}@test.com`, role: 'USER', createdAt: '2026-01-01' },
   points: 10 - rank,
   wins: 3,
