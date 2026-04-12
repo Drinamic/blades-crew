@@ -18,10 +18,11 @@ async function bootstrap() {
     }),
   );
 
-  // CORS — da configurare più restrittivamente in produzione
+  // CORS — origin:true riflette l'Origin della richiesta (necessario con credentials:true)
+  // Impostare CORS_ORIGIN=https://miodominio.it per restringere in produzione
   app.enableCors({
-    origin: process.env.CORS_ORIGIN ?? '*',
-		credentials: true,
+    origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',') : true,
+    credentials: true,
     methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
   });

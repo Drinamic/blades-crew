@@ -14,7 +14,9 @@ declare module 'axios' {
   }
 }
 
-const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
+// In produzione (immagine unificata) BASE_URL è vuoto → URL relativo /api/...
+// In sviluppo locale impostare VITE_API_URL=http://localhost:3000 nel proprio .env.local
+const BASE_URL = import.meta.env.VITE_API_URL ?? '';
 
 const apiClient: AxiosInstance = axios.create({
   baseURL: `${BASE_URL}/api`,
