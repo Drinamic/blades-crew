@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { ServeStaticModule } from '@nestjs/serve-static';
+import { join } from 'path';
 import { PrismaModule } from './prisma/prisma.module';
 import { StorageModule } from './storage/storage.module';
 import { AuthModule } from './auth/auth.module';
@@ -23,6 +25,12 @@ import { AvatarsModule } from './avatars/avatars.module';
   imports: [
     // Configurazione globale da .env
     ConfigModule.forRoot({ isGlobal: true }),
+
+    // Frontend React (SPA) — servito da NestJS su tutto ciò che non è /api
+    ServeStaticModule.forRoot({
+      rootPath: join(__dirname, '..', 'public'),
+      exclude: ['/api/(.*)'],
+    }),
 
     // Infrastruttura globale
     PrismaModule,

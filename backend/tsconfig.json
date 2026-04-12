@@ -24,5 +24,6 @@
     "strictBindCallApply": false,
     "noFallthroughCasesInSwitch": false
   },
-  "exclude": ["node_modules", "dist", "tests", "**/*.spec.ts", "test"]
+  "exclude": ["node_modules", "dist", "tests", "**/*.spec.ts", "test"],
+  "include": ["src"]
 }
