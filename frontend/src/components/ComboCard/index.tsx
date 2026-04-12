@@ -36,7 +36,7 @@ export function ComboCard({ combo, isSelectedForTournament, onDelete }: ComboCar
   const racketCatalog = combo.racket.racketCatalog;
   const bitCatalog    = combo.bit.bitCatalog;
 
-  const dominantType  = bladeCatalog.type.toLowerCase();
+  const dominantType  = bladeCatalog?.type.toLowerCase() ?? 'balance';
   const accentColor   = TYPE_ACCENT[dominantType] ?? TYPE_ACCENT.balance;
   const typeClass     = TYPE_CLASS[dominantType]  ?? TYPE_CLASS.balance;
 
@@ -44,7 +44,7 @@ export function ComboCard({ combo, isSelectedForTournament, onDelete }: ComboCar
   const wins        = combo.winRate != null && combo.usageCount != null
     ? Math.round(combo.winRate * combo.usageCount) : null;
   const usageCount  = combo.usageCount ?? 0;
-  const displayName = combo.name ?? bladeCatalog.name;
+  const displayName = combo.name ?? bladeCatalog?.name ?? 'Combo';
 
   /* ── expand: animate height ── */
   useEffect(() => {
@@ -96,8 +96,8 @@ export function ComboCard({ combo, isSelectedForTournament, onDelete }: ComboCar
         <div className="combo-card__icon">
           {!imgError ? (
             <img
-              src={getAssetUrl('blades', bladeCatalog.slug)}
-              alt={bladeCatalog.name}
+              src={getAssetUrl('blades', bladeCatalog?.slug ?? '')}
+              alt={bladeCatalog?.name ?? ''}
               onError={() => setImgError(true)}
               className="combo-card__icon-img"
             />
@@ -140,9 +140,9 @@ export function ComboCard({ combo, isSelectedForTournament, onDelete }: ComboCar
           {/* Left: parts list */}
           <div className="combo-card__parts">
             <p className="combo-card__section-label">Componenti</p>
-            <PartRow icon="⚔️" label="Blade"  name={bladeCatalog.name}  />
-            <PartRow icon="🛡️" label="Racket" name={racketCatalog.name} />
-            <PartRow icon="🔩" label="Bit"    name={bitCatalog.name}    />
+            <PartRow icon="⚔️" label="Blade"  name={bladeCatalog?.name  ?? '—'} />
+            <PartRow icon="🛡️" label="Racket" name={racketCatalog?.name ?? '—'} />
+            <PartRow icon="🔩" label="Bit"    name={bitCatalog?.name    ?? '—'} />
           </div>
 
           <div className="combo-card__divider-v" />

@@ -10,7 +10,7 @@ const baseTournament: Tournament = {
   currentParticipants: 6,
   maxParticipants: 8,
   description: 'Torneo di test',
-  config: null,
+  config: {},
   createdAt: '2026-01-01T00:00:00Z',
 };
 
