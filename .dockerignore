@@ -9,6 +9,8 @@ frontend/dist
 **/.env
 **/.env.*
 **/.env.local
+# Eccezione: .env.production non contiene segreti, necessario per il build Vite
+!frontend/.env.production
 
 # ─── Test e coverage ──────────────────────────────────────────────────────────
 backend/test
