@@ -1,4 +1,4 @@
-import { Injectable, Logger, NotFoundException, ForbiddenException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException, ForbiddenException, ConflictException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateRacketDto } from './dto/create-racket.dto';
 
@@ -24,6 +24,14 @@ export class RacketsService {
     if (!catalog) {
       throw new NotFoundException(`RacketCatalog ${dto.racketCatalogId} non trovato.`);
     }
+
+    const existing = await this.prisma.racket.findFirst({
+      where: { ownerId, racketCatalogId: dto.racketCatalogId },
+    });
+    if (existing) {
+      throw new ConflictException(`Hai già aggiunto "${catalog.name}" al tuo inventario.`);
+    }
+
     return this.prisma.racket.create({
       data: {
         racketCatalog: { connect: { id: dto.racketCatalogId } },

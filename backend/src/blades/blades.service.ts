@@ -3,6 +3,7 @@ import {
   Logger,
   NotFoundException,
   ForbiddenException,
+  ConflictException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateBladeDto } from './dto/create-blade.dto';
@@ -34,6 +35,14 @@ export class BladesService {
     if (!catalog) {
       throw new NotFoundException(`BladeCatalog ${dto.bladeCatalogId} non trovato.`);
     }
+
+    const existing = await this.prisma.blade.findFirst({
+      where: { ownerId, bladeCatalogId: dto.bladeCatalogId },
+    });
+    if (existing) {
+      throw new ConflictException(`Hai già aggiunto "${catalog.name}" al tuo inventario.`);
+    }
+
     return this.prisma.blade.create({
       data: {
         bladeCatalog: { connect: { id: dto.bladeCatalogId } },

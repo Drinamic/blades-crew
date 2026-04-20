@@ -1,4 +1,4 @@
-import { Injectable, Logger, NotFoundException, ForbiddenException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException, ForbiddenException, ConflictException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateBitDto } from './dto/create-bit.dto';
 
@@ -24,6 +24,14 @@ export class BitsService {
     if (!catalog) {
       throw new NotFoundException(`BitCatalog ${dto.bitCatalogId} non trovato.`);
     }
+
+    const existing = await this.prisma.bit.findFirst({
+      where: { ownerId, bitCatalogId: dto.bitCatalogId },
+    });
+    if (existing) {
+      throw new ConflictException(`Hai già aggiunto "${catalog.name}" al tuo inventario.`);
+    }
+
     return this.prisma.bit.create({
       data: {
         bitCatalog: { connect: { id: dto.bitCatalogId } },

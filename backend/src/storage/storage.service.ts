@@ -80,6 +80,8 @@ export class StorageService implements OnModuleInit {
   private endpoint: string;
   private port: number;
   private useSSL: boolean;
+  /** URL base pubblica (es. "https://bladescrew.drinamic.it/storage"), senza trailing slash */
+  private publicBaseUrl: string | undefined;
 
   constructor(private readonly config: ConfigService) {}
 
@@ -87,6 +89,9 @@ export class StorageService implements OnModuleInit {
     this.endpoint = this.config.get<string>('MINIO_ENDPOINT', 'localhost');
     this.port = Number(this.config.get<number>('MINIO_PORT', 9000));
     this.useSSL = this.config.get<string>('MINIO_USE_SSL', 'false') === 'true';
+
+    const rawPublicUrl = this.config.get<string>('MINIO_PUBLIC_URL');
+    this.publicBaseUrl = rawPublicUrl?.replace(/\/+$/, ''); // rimuove trailing slash
 
     const accessKey = this.config.getOrThrow<string>('MINIO_ACCESS_KEY');
     const secretKey = this.config.getOrThrow<string>('MINIO_SECRET_KEY');
@@ -234,20 +239,46 @@ export class StorageService implements OnModuleInit {
 
   // ─── Helpers ─────────────────────────────────────────────────────────────
 
-  /** Costruisce l'URL pubblica MinIO per un oggetto */
+  /**
+   * Costruisce l'URL pubblica di un oggetto MinIO.
+   *
+   * - Se MINIO_PUBLIC_URL è configurato, usa quello come base
+   *   → es. "https://bladescrew.drinamic.it/storage/avatars/uuid.jpg"
+   * - Altrimenti fallback all'endpoint interno (utile in sviluppo locale)
+   *   → es. "http://localhost:9000/avatars/uuid.jpg"
+   */
   buildPublicUrl(bucket: MinioBucket, objectName: string): string {
+    if (this.publicBaseUrl) {
+      return `${this.publicBaseUrl}/${bucket}/${objectName}`;
+    }
     const protocol = this.useSSL ? 'https' : 'http';
     return `${protocol}://${this.endpoint}:${this.port}/${bucket}/${objectName}`;
   }
 
   /**
    * Estrae bucket e objectName da un URL pubblico MinIO.
-   * Restituisce null se l'URL non è riconoscibile.
+   * Supporta sia il formato pubblico (con path prefix da MINIO_PUBLIC_URL)
+   * sia il vecchio formato interno (http://minio:9000/bucket/file).
+   * Restituisce null se l'URL non è riconoscibile o il bucket non è valido.
    */
   parsePublicUrl(url: string): { bucket: MinioBucket; objectName: string } | null {
     try {
       const parsed = new URL(url);
-      const parts = parsed.pathname.split('/').filter(Boolean);
+      let parts = parsed.pathname.split('/').filter(Boolean);
+
+      // Se MINIO_PUBLIC_URL ha un path prefix (es. /storage), strippalo
+      // così sia gli URL pubblici che quelli interni vengono gestiti uniformemente
+      if (this.publicBaseUrl) {
+        const basePath = new URL(this.publicBaseUrl).pathname; // es. "/storage"
+        const baseParts = basePath.split('/').filter(Boolean);  // ["storage"]
+        if (
+          baseParts.length > 0 &&
+          parts.slice(0, baseParts.length).join('/') === baseParts.join('/')
+        ) {
+          parts = parts.slice(baseParts.length);
+        }
+      }
+
       if (parts.length < 2) return null;
 
       const bucket = parts[0] as MinioBucket;
