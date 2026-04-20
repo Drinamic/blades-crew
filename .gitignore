@@ -58,6 +58,8 @@ coverage/
 .env.*
 **/.env
 **/.env.*
+# Eccezione: .env.production non contiene segreti, solo URL pubblici
+!frontend/.env.production
 
 # =========================
 # Temp
