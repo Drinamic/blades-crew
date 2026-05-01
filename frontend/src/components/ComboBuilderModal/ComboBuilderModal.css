@@ -15,20 +15,13 @@
 /* Desktop (≥ 560 px): centred card */
 @media (min-width: 560px) {
   .modal-backdrop--builder .modal {
-    height: 90vh;
+    height: auto;
     max-height: 90vh;
     border-radius: var(--radius-xl);
   }
 }
 
-/* ─── Selected state for catalog cards inside builder ── */
-.catalog-card--selected {
-  border-color: var(--clr-primary);
-  box-shadow: var(--shadow-glow-primary);
-  background: var(--clr-primary-dim);
-}
-
-/* ─── Preview strip ──────────────────────────────────── */
+/* ─── Preview strip ──────────────────────────────── */
 .builder-preview {
   display: flex;
   align-items: center;
@@ -101,14 +94,15 @@
   font-weight: var(--fw-semi);
 }
 
-/* ─── Picker sections ────────────────────────────────── */
-.builder-sections {
+/* ─── Slot list ──────────────────────────────────── */
+.builder-slots {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-5);
+  gap: var(--sp-4);
 }
 
-.builder-section__label {
+/* ─── Single slot ────────────────────────────────── */
+.part-slot__label {
   font-family: var(--font-display);
   font-size: var(--text-xs);
   font-weight: var(--fw-semi);
@@ -118,36 +112,92 @@
   margin: 0 0 var(--sp-2);
 }
 
-.builder-section__empty {
+.part-slot__btn {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  width: 100%;
+  background: var(--clr-surface-2);
+  border: 1.5px solid var(--clr-border);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-3) var(--sp-3);
+  cursor: pointer;
+  text-align: left;
+  transition:
+    border-color var(--transition-fast),
+    background var(--transition-fast);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.part-slot__btn:hover {
+  border-color: var(--clr-primary);
+  background: var(--clr-primary-dim);
+}
+
+.part-slot__btn:active {
+  transform: scale(0.98);
+}
+
+/* Selected state */
+.part-slot__btn:has(.part-slot__name) {
+  border-color: var(--clr-primary);
+}
+
+.part-slot__img-wrap {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--clr-surface-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.part-slot__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.part-slot__info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.part-slot__name {
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: var(--fw-bold);
+  color: var(--clr-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.part-slot__placeholder {
+  flex: 1;
   font-size: var(--text-sm);
   color: var(--clr-text-subtle);
   font-style: italic;
-  padding: var(--sp-2) 0;
-  margin: 0;
 }
 
-.builder-section__row {
-  display: flex;
-  gap: var(--sp-2);
-  overflow-x: auto;
-  padding-bottom: var(--sp-2);
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
-  scrollbar-color: var(--clr-border) transparent;
-}
-
-.builder-section__row::-webkit-scrollbar {
-  height: 3px;
-}
-.builder-section__row::-webkit-scrollbar-thumb {
-  background: var(--clr-border-hover);
-  border-radius: 2px;
-}
-
-/* Fixed-width picker cards inside the row */
-.builder-section__row .catalog-card {
+.part-slot__chevron {
+  font-size: var(--text-lg);
+  color: var(--clr-text-subtle);
   flex-shrink: 0;
-  width: 104px;
+  line-height: 1;
+}
+
+/* ─── Selected state for catalog cards ───────────── */
+.catalog-card--selected {
+  border-color: var(--clr-primary);
+  box-shadow: var(--shadow-glow-primary);
+  background: var(--clr-primary-dim);
 }
 
 /* Checkmark on selected picker card */
@@ -168,7 +218,7 @@
   animation: popIn 250ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
-/* ─── Footer ─────────────────────────────────────────── */
+/* ─── Footer ─────────────────────────────────────── */
 .builder-footer {
   padding: var(--sp-3) var(--sp-4);
   border-top: 1px solid var(--clr-border);

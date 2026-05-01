@@ -23,6 +23,10 @@ export function PageLayout({ children, header, noPadding }: PageLayoutProps) {
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
+    // Don't navigate when the swipe originates inside a modal or scrollable container
+    const target = e.target as HTMLElement;
+    if (target.closest('.modal-backdrop')) return;
+
     const dx = touchStartX.current - e.changedTouches[0].clientX;
     const dy = Math.abs(touchStartY.current - e.changedTouches[0].clientY);
 

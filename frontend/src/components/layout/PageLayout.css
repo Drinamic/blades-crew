@@ -2,9 +2,10 @@
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-	width: 100%;
+  width: 100%;
   max-width: 480px;
   margin-inline: auto;
+  overflow-x: hidden;
 }
 
 .page-layout__header {
