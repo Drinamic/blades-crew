@@ -8,12 +8,12 @@ export const statsService = {
   },
 
   async getMyBladeStats(): Promise<BladeStats[]> {
-    const { data } = await apiClient.get<BladeStats[]>('/stats/blades');
+    const { data } = await apiClient.get<BladeStats[]>('/stats/me/blades');
     return data;
   },
 
   async getMyComboStats(): Promise<ComboStats[]> {
-    const { data } = await apiClient.get<ComboStats[]>('/stats/combos');
+    const { data } = await apiClient.get<ComboStats[]>('/stats/me/combos');
     return data;
   },
 };

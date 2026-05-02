@@ -157,18 +157,17 @@ export class StatsService {
 
     return combos.map((combo) => {
       const totalMatches = combo.totalWins + combo.totalLosses;
+      const winRate = totalMatches > 0 ? combo.totalWins / totalMatches : 0;
       return {
-        id: combo.id,
-        blade: combo.blade?.bladeCatalog,
-        racket: combo.racket?.racketCatalog,
-        bit: combo.bit?.bitCatalog,
-        totalWins: combo.totalWins,
-        totalLosses: combo.totalLosses,
-        totalUsage: combo.totalUsage,
-        totalMatches,
-        winrate: totalMatches > 0
-          ? Math.round((combo.totalWins / totalMatches) * 100) / 100
-          : 0,
+        combo: {
+          ...combo,
+          usageCount: combo.totalUsage,
+          winRate,
+        },
+        wins: combo.totalWins,
+        losses: combo.totalLosses,
+        usageCount: combo.totalUsage,
+        winRate,
         isSignificant: totalMatches >= 3,
       };
     });
