@@ -106,6 +106,66 @@
 }
 
 /* ── Push permission banner ─────────────────────────────────────────────── */
+/* ── Update banner ──────────────────────────────── */
+.home-page__update-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  background: linear-gradient(135deg, rgba(232,255,58,0.08), rgba(58,240,255,0.06));
+  border: 1px solid rgba(232,255,58,0.35);
+  border-radius: var(--radius-lg);
+  font-size: var(--text-sm);
+  color: var(--clr-text-muted);
+  animation: slideInUp 300ms cubic-bezier(0.34,1.56,0.64,1) both;
+}
+
+/* ── Check update button ─────────────────────────── */
+.home-page__update-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  width: 100%;
+  padding: var(--sp-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--clr-border);
+  background: transparent;
+  color: var(--clr-text-subtle);
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition:
+    color var(--transition-fast),
+    border-color var(--transition-fast),
+    background var(--transition-fast);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.home-page__update-check:hover:not(:disabled) {
+  color: var(--clr-text-muted);
+  border-color: var(--clr-border-hover);
+  background: var(--clr-surface);
+}
+
+.home-page__update-check:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.home-page__update-check-spin {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* ── Push permission banner ─────────────────────────────────────────────── */
 .home-page__push-banner {
   display: flex;
   align-items: center;

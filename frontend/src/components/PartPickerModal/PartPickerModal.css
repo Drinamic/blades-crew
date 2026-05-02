@@ -1,0 +1,28 @@
+.modal-backdrop--picker {
+  z-index: 10000;
+}
+
+.modal--picker {
+  max-height: 80vh;
+}
+
+@media (min-width: 480px) {
+  .modal--picker {
+    max-height: 70vh;
+  }
+}
+
+.picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: var(--sp-3);
+}
+
+.picker-empty {
+  font-size: var(--text-sm);
+  color: var(--clr-text-subtle);
+  font-style: italic;
+  text-align: center;
+  padding: var(--sp-8) 0;
+  margin: 0;
+}

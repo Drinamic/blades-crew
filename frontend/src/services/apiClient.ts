@@ -61,11 +61,19 @@ apiClient.interceptors.response.use(
         ? serverMessage[0]
         : serverMessage ?? error.message ?? 'Errore di rete';
 
-      toastEmitter.emit({
-        type: 'error',
-        title: status ? `Errore ${status}` : 'Errore di rete',
-        message: String(message),
-      });
+      if (status === 409) {
+        toastEmitter.emit({
+          type: 'info',
+          title: String(message),
+          message: '',
+        });
+      } else {
+        toastEmitter.emit({
+          type: 'error',
+          title: status ? `Errore ${status}` : 'Errore di rete',
+          message: String(message),
+        });
+      }
     }
 
     return Promise.reject(error);

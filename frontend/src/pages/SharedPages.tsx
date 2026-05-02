@@ -16,7 +16,8 @@ import { useBitCatalog } from '../hooks/useBitCatalog';
 import { useToast } from '../context/ToastContext';
 import { useCombos } from '../hooks/useCombos';
 import { ComboBuilderModal } from '../components/ComboBuilderModal';
-import { UserStats, BladeStats, ComboStats, CreateComboPayload } from '../types';
+import { ComboDetailModal } from '../components/ComboDetailModal';
+import { Combo, UserStats, BladeStats, ComboStats, CreateComboPayload } from '../types';
 import './SharedPages.css';
 
 // ─── INVENTARIO ────────────────────────────────────────────────
@@ -262,7 +263,8 @@ export function InventarioPage() {
 export function ComboPage() {
   const { addToast } = useToast();
   const { combos, loading, error, refresh, createCombo, deleteCombo } = useCombos();
-  const [showBuilder, setShowBuilder] = useState(false);
+  const [showBuilder, setShowBuilder]             = useState(false);
+  const [selectedCombo, setSelectedCombo]         = useState<Combo | null>(null);
   const [registeredComboIds, setRegisteredComboIds] = useState<Set<string>>(new Set());
 
   // Tournament registrations are independent of combo CRUD — fetch separately
@@ -293,6 +295,14 @@ export function ComboPage() {
           onClose={() => setShowBuilder(false)}
           onCreated={handleCreate}
         />
+        {selectedCombo && (
+          <ComboDetailModal
+            combo={selectedCombo}
+            isSelectedForTournament={registeredComboIds.has(selectedCombo.id)}
+            onClose={() => setSelectedCombo(null)}
+            onDelete={handleDelete}
+          />
+        )}
 
         {loading ? (
           <div className="shared-page__loading"><Spinner size="lg" /></div>
@@ -330,6 +340,7 @@ export function ComboPage() {
                   combo={c}
                   isSelectedForTournament={registeredComboIds.has(c.id)}
                   onDelete={handleDelete}
+                  onOpen={setSelectedCombo}
                 />
               ))}
             </div>

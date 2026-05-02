@@ -52,10 +52,18 @@ export class CombosService {
 
   /** Tutte le combo di un utente con statistiche */
   async findByOwner(userId: string) {
-    return this.prisma.combo.findMany({
+    const combos = await this.prisma.combo.findMany({
       where: { userId },
       include: COMBO_INCLUDE,
       orderBy: { createdAt: 'desc' },
+    });
+    return combos.map((combo) => {
+      const totalMatches = combo.totalWins + combo.totalLosses;
+      return {
+        ...combo,
+        usageCount: combo.totalUsage,
+        winRate: totalMatches > 0 ? combo.totalWins / totalMatches : 0,
+      };
     });
   }
 
