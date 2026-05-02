@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faRotate } from '@fortawesome/free-solid-svg-icons';
+import { faRotate, faArrowsRotate } from '@fortawesome/free-solid-svg-icons';
 import { PageLayout } from '../components/layout/PageLayout';
 import { TopBar } from '../components/layout/TopBar';
 import { SectionHeader, Spinner, EmptyState, Button } from '../components/ui';
@@ -9,6 +9,8 @@ import { TournamentCard } from '../components/TournamentCard';
 import { useTournaments } from '../hooks/useTournaments';
 import { useAuthContext } from '../context/AuthContext';
 import { useFCM } from '../context/FCMContext';
+import { useSwUpdate } from '../hooks/useSwUpdate';
+import { useToast } from '../context/ToastContext';
 import { notificationsService } from '../services/notificationsService';
 import { AppNotification, Tournament } from '../types';
 import './Home.css';
@@ -18,6 +20,10 @@ export function HomePage() {
   const { user } = useAuthContext();
   const { tournaments, isLoading, error, lastUpdated, refetch } = useTournaments();
   const { permissionStatus, requestPermission } = useFCM();
+
+  const { addToast } = useToast();
+  const { needRefresh, checkForUpdates, updateNow } = useSwUpdate();
+  const [checking, setChecking] = useState(false);
 
   const [recentNotifs, setRecentNotifs] = useState<AppNotification[]>([]);
   const [notifsLoaded, setNotifsLoaded] = useState(false);
@@ -34,6 +40,18 @@ export function HomePage() {
   const pending = tournaments.filter((t) => t.status === 'pending');
 
   const handleAction = (t: Tournament) => navigate(`/tornei/${t.id}`);
+
+  const handleCheckUpdate = async () => {
+    setChecking(true);
+    const result = await checkForUpdates();
+    setChecking(false);
+    if (result === 'current') {
+      addToast('success', 'Aggiornamenti', 'App aggiornata alla versione più recente.');
+    } else if (result === 'offline') {
+      addToast('info', 'Offline', 'Connettiti a Internet per verificare gli aggiornamenti.');
+    }
+    // 'updated': needRefresh diventa true → il banner appare automaticamente
+  };
 
   return (
     <PageLayout header={
@@ -76,6 +94,16 @@ export function HomePage() {
             <span>🔔 Vuoi ricevere notifiche push per sfide e badge?</span>
             <Button variant="primary" size="sm" onClick={requestPermission}>
               Attiva
+            </Button>
+          </div>
+        )}
+
+        {/* Banner nuova versione disponibile */}
+        {needRefresh && (
+          <div className="home-page__update-banner">
+            <span>🚀 Nuova versione disponibile</span>
+            <Button variant="primary" size="sm" onClick={updateNow}>
+              Aggiorna ora
             </Button>
           </div>
         )}
@@ -145,6 +173,20 @@ export function HomePage() {
             description="Torna più tardi per vedere i prossimi tornei."
           />
         )}
+
+        {/* Controlla aggiornamenti */}
+        <button
+          className="home-page__update-check"
+          onClick={handleCheckUpdate}
+          disabled={checking}
+          aria-label="Controlla aggiornamenti app"
+        >
+          <FontAwesomeIcon
+            icon={faArrowsRotate}
+            className={checking ? 'home-page__update-check-spin' : ''}
+          />
+          {checking ? 'Verifica in corso…' : 'Controlla aggiornamenti'}
+        </button>
       </div>
     </PageLayout>
   );
