@@ -1,6 +1,4 @@
 .topbar {
-  position: sticky;
-  top: 0;
   z-index: 90;
   background: var(--clr-bg);
   border-bottom: 1px solid var(--clr-border);
@@ -12,20 +10,21 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 56px;
+  height: 68px;         /* era 56px — header più grande */
   gap: var(--sp-3);
+  padding-inline: var(--sp-5);
 }
 
 .topbar__titles {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
   min-width: 0;
 }
 
 .topbar__title {
   font-family: var(--font-display);
-  font-size: var(--text-md);
+  font-size: var(--text-lg);   /* era text-md (17px) → ora 20px */
   font-weight: var(--fw-bold);
   color: var(--clr-text);
   line-height: 1.2;
@@ -67,12 +66,10 @@
   opacity: 0.7;
 }
 
-/* Bell button: relative positioning for badge */
 .topbar__btn--bell {
   position: relative;
 }
 
-/* Logout button: danger color on hover */
 .topbar__btn--logout:hover {
   color: var(--clr-danger);
   background: rgba(255, 77, 109, 0.10);

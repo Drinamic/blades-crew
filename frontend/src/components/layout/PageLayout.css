@@ -1,24 +1,24 @@
 .page-layout {
   display: flex;
   flex-direction: column;
-  min-height: 100dvh;
+  height: 100dvh;       /* fisso: impedisce al body di diventare scroll container */
   width: 100%;
   max-width: 480px;
   margin-inline: auto;
-  overflow-x: hidden;
+  overflow: hidden;     /* solo il contenuto interno scrolla */
 }
 
 .page-layout__header {
-  position: sticky;
-  top: 0;
+  flex-shrink: 0;       /* non si comprime mai */
   z-index: 90;
 }
 
 .page-layout__content {
   flex: 1;
+  min-height: 0;        /* critico: permette al flex item di scorrere anziché espandersi */
   overflow-y: auto;
   padding: var(--sp-4);
-  /* Reserve space for bottom nav + safe area */
+  /* Riserva spazio per bottom nav + safe area */
   padding-bottom: calc(var(--nav-height) + var(--nav-safe) + var(--sp-4));
   animation: fadeIn 220ms ease both;
 }

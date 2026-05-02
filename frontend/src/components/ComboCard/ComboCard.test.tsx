@@ -1,4 +1,5 @@
 import { render, screen, fireEvent } from '@testing-library/react';
+import { vi } from 'vitest';
 import { ComboCard } from './index';
 import { Combo } from '../../types';
 
@@ -26,21 +27,14 @@ const makeCombo = (overrides: Partial<Combo> = {}): Combo => ({
 });
 
 describe('ComboCard', () => {
-  it('renders part names on front face', () => {
+  it('renders the blade name as display name', () => {
     render(<ComboCard combo={makeCombo()} />);
     expect(screen.getByText('Dran Sword')).toBeInTheDocument();
-    expect(screen.getByText('Dran Shield')).toBeInTheDocument();
-    expect(screen.getByText('Point')).toBeInTheDocument();
   });
 
-  it('renders "Combo senza nome" when no name given', () => {
-    render(<ComboCard combo={makeCombo({ name: undefined })} />);
-    expect(screen.getAllByText('Combo senza nome').length).toBeGreaterThan(0);
-  });
-
-  it('renders combo name when provided', () => {
+  it('renders a custom combo name when provided', () => {
     render(<ComboCard combo={makeCombo({ name: 'My Best Combo' })} />);
-    expect(screen.getAllByText('My Best Combo').length).toBeGreaterThan(0);
+    expect(screen.getByText('My Best Combo')).toBeInTheDocument();
   });
 
   it('shows "In torneo" badge when isSelectedForTournament', () => {
@@ -53,14 +47,20 @@ describe('ComboCard', () => {
     expect(screen.queryByText('In torneo')).not.toBeInTheDocument();
   });
 
-  it('flips card on click', () => {
-    render(<ComboCard combo={makeCombo()} />);
-    const card = screen.getByRole('button');
-    // Before flip: shows "Tocca per i dettagli"
-    expect(screen.getByText(/tocca per i dettagli/i)).toBeInTheDocument();
-    fireEvent.click(card);
-    // After flip: shows back hint
-    expect(screen.getByText(/torna alla vista/i)).toBeInTheDocument();
+  it('calls onOpen with the combo when header is clicked', () => {
+    const onOpen = vi.fn();
+    const combo  = makeCombo();
+    render(<ComboCard combo={combo} onOpen={onOpen} />);
+    fireEvent.click(screen.getByRole('button', { name: /apri dettaglio/i }));
+    expect(onOpen).toHaveBeenCalledWith(combo);
+  });
+
+  it('calls onOpen via Enter key', () => {
+    const onOpen = vi.fn();
+    const combo  = makeCombo();
+    render(<ComboCard combo={combo} onOpen={onOpen} />);
+    fireEvent.keyDown(screen.getByRole('button', { name: /apri dettaglio/i }), { key: 'Enter' });
+    expect(onOpen).toHaveBeenCalledWith(combo);
   });
 
   it('shows win rate percentage when provided', () => {
@@ -68,20 +68,13 @@ describe('ComboCard', () => {
     expect(screen.getByText('75%')).toBeInTheDocument();
   });
 
+  it('shows "—" for win rate when no stats', () => {
+    render(<ComboCard combo={makeCombo({ winRate: undefined })} />);
+    expect(screen.getByText('—')).toBeInTheDocument();
+  });
+
   it('shows usage count when provided', () => {
     render(<ComboCard combo={makeCombo({ usageCount: 12 })} />);
     expect(screen.getByText('12')).toBeInTheDocument();
-  });
-
-  it('shows "Ancora nessuna partita" when no stats', () => {
-    render(<ComboCard combo={makeCombo({ winRate: undefined, usageCount: undefined })} />);
-    expect(screen.getByText(/ancora nessuna partita/i)).toBeInTheDocument();
-  });
-
-  it('is keyboard accessible (Enter toggles flip)', () => {
-    render(<ComboCard combo={makeCombo()} />);
-    const card = screen.getByRole('button');
-    fireEvent.keyDown(card, { key: 'Enter' });
-    expect(screen.getByText(/torna alla vista/i)).toBeInTheDocument();
   });
 });

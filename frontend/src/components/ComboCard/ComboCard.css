@@ -1,12 +1,9 @@
 /* ═══════════════════════════════════════════════════════════════
-   ComboCard — Accordion / Drawer pattern
-   Pattern: header sempre visibile → click → body si espande
-   Niente flip 3D: le statistiche sono leggibili al primo sguardo
+   ComboCard — Summary card
+   Click sull'header apre ComboDetailModal
    ═══════════════════════════════════════════════════════════════ */
 
-/* ─── Type color tokens ────────────────────────────────────────
-   Ogni card imposta --combo-accent via JS; le classi di tipo
-   forniscono anche la versione "dim" (sfondo tenue).           */
+/* ─── Type color tokens ─────────────────────────────────────── */
 
 .combo-card.t-attack  { --combo-accent: var(--clr-danger);  --combo-accent-dim: rgba(255,77,109,0.1); }
 .combo-card.t-defense { --combo-accent: var(--clr-accent);  --combo-accent-dim: rgba(58,240,255,0.08); }
@@ -44,12 +41,7 @@
   box-shadow: var(--shadow-card-hover);
 }
 
-.combo-card--expanded {
-  border-color: var(--combo-accent, var(--clr-primary));
-  box-shadow: 0 0 0 1px var(--combo-accent, var(--clr-primary)),
-              var(--shadow-card-active);
-}
-
+/* Il combinator prima è pieno quando la combo è in torneo */
 .combo-card--tournament::before {
   opacity: 1;
 }
@@ -58,7 +50,7 @@
 
 .combo-card__header {
   display: grid;
-  grid-template-columns: 48px 1fr auto auto;
+  grid-template-columns: 48px 1fr auto;
   align-items: center;
   gap: var(--sp-3);
   padding: var(--sp-3) var(--sp-4);
@@ -89,7 +81,6 @@
   position: relative;
 }
 
-/* Vetro sottile sul icon */
 .combo-card__icon::after {
   content: '';
   position: absolute;
@@ -135,7 +126,7 @@
 .combo-card__meta-row {
   display: flex;
   align-items: center;
-	flex-direction: column;
+  flex-direction: column;
   gap: var(--sp-2);
 }
 
@@ -151,7 +142,6 @@
   color: var(--combo-accent, var(--clr-primary));
 }
 
-/* Fallback per tipi senza classe .t-* specifica */
 .combo-card__type-pill--attack  { background: rgba(255,77,109,0.1);  color: var(--clr-danger);  }
 .combo-card__type-pill--defense { background: rgba(58,240,255,0.08); color: var(--clr-accent);  }
 .combo-card__type-pill--stamina { background: rgba(58,255,158,0.08); color: var(--clr-success); }
@@ -164,7 +154,7 @@
   font-weight: var(--fw-medium);
 }
 
-/* ── Quick stats (header, sempre visibili) ── */
+/* ── Quick stats (sempre visibili sull'header) ── */
 
 .combo-card__quick-stats {
   display: flex;
@@ -188,167 +178,6 @@
 }
 
 .combo-card__q-stat-lbl {
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--clr-text-subtle);
-}
-
-/* ── Chevron ── */
-
-.combo-card__chevron {
-  width: 28px;
-  height: 28px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--clr-text-subtle);
-  flex-shrink: 0;
-  transition:
-    transform var(--transition-base) cubic-bezier(0.4,0,0.2,1),
-    color var(--transition-fast);
-}
-
-.combo-card__chevron svg {
-  width: 14px;
-  height: 14px;
-}
-
-.combo-card--expanded .combo-card__chevron {
-  transform: rotate(180deg);
-  color: var(--combo-accent, var(--clr-primary));
-}
-
-/* ─── EXPANDABLE BODY ──────────────────────────────────────── */
-
-.combo-card__body {
-  max-height: 0;
-  overflow: hidden;
-  /* max-height è animata via JS (scrollHeight) */
-  transition: max-height 0.36s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.combo-card__body-inner {
-  border-top: 1px solid var(--clr-border);
-  padding: var(--sp-4) var(--sp-4) var(--sp-4) calc(var(--sp-4) + 3px);
-  display: grid;
-  grid-template-columns: 1fr 1px 1fr;
-  gap: 0;
-}
-
-.combo-card__divider-v {
-  background: var(--clr-border);
-  width: 1px;
-  margin: 0 var(--sp-4);
-}
-
-/* ─── Parts list (sinistra) ───────────────────────────────── */
-
-.combo-card__section-label {
-  font-family: var(--font-display);
-  font-size: 10px;
-  font-weight: var(--fw-semi);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--clr-text-subtle);
-  margin-bottom: var(--sp-2);
-}
-
-.combo-card__part-row {
-  display: flex;
-	justify-content: space-between;
-  align-items: center;
-	width: 100%;
-  gap: var(--sp-2);
-  padding: var(--sp-1) 0;
-  border-bottom: 1px solid var(--clr-border);
-}
-
-.combo-card__part-row span {
-	width: 100%;
-	font-size: var(--text-sm);
-	color: var(--clr-text);
- }
-
-.combo-card__part-row:last-child {
-  border-bottom: none;
-}
-
-/* ─── Stats (destra) ──────────────────────────────────────── */
-
-.combo-card__stats {
-  /* padding già gestito dal body-inner grid gap */
-}
-
-/* Win rate bar */
-.combo-card__winbar-wrap {
-  margin-bottom: var(--sp-3);
-}
-
-.combo-card__winbar-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin-bottom: var(--sp-2);
-}
-
-.combo-card__winbar-pct {
-  font-family: var(--font-display);
-  font-size: 1.75rem;
-  font-weight: var(--fw-black);
-  color: var(--combo-accent, var(--clr-primary));
-  line-height: 1;
-}
-
-.combo-card__winbar-sub {
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--clr-text-subtle);
-}
-
-.combo-card__winbar-track {
-  height: 6px;
-  background: rgba(255,255,255,0.07);
-  border-radius: var(--radius-full);
-  overflow: hidden;
-}
-
-.combo-card__winbar-fill {
-  height: 100%;
-  background: var(--combo-accent, var(--clr-primary));
-  border-radius: var(--radius-full);
-  width: 0;
-  /* Animazione attivata via JS al momento dell'espansione */
-  transition: width 0.75s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s;
-}
-
-/* Mini stat grid */
-.combo-card__stat-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--sp-2);
-  margin-top: var(--sp-2);
-}
-
-.combo-card__mini-stat {
-  background: var(--clr-surface-2, rgba(255,255,255,0.04));
-  border-radius: var(--radius-sm);
-  padding: var(--sp-2) var(--sp-2);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.combo-card__mini-stat-val {
-  font-family: var(--font-display);
-  font-size: var(--text-base);
-  font-weight: var(--fw-bold);
-  color: var(--clr-text);
-  line-height: 1;
-}
-
-.combo-card__mini-stat-lbl {
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -471,19 +300,9 @@
   to   { opacity: 1; }
 }
 
-/* ─── Responsive: single column su mobile ─────────────────── */
+/* ─── Responsive ─────────────────────────────────────────── */
 
 @media (max-width: 480px) {
-  .combo-card__body-inner {
-    grid-template-columns: 1fr;
-  }
-  .combo-card__divider-v {
-    display: none;
-  }
-  .combo-card__stats {
-    padding-top: var(--sp-3);
-    border-top: 1px solid var(--clr-border);
-  }
   .combo-card__quick-stats {
     gap: var(--sp-3);
   }
